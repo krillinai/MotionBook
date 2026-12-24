@@ -1,0 +1,11 @@
+{
+  "name": "终端荧绿",
+  "bg": "#101310",
+  "ink": "#E1E7DF",
+  "accent": "#BCFC35",
+  "bar": "#2C3728",
+  "second": "#4A5B42",
+  "muted": "#B7C4AF",
+  "light": "#BCFC35",
+  "dark": true
+}

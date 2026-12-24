@@ -1,0 +1,5 @@
+[
+  { "id": "lime", "name": "Terminal Lime", "accent": "#BCFC35" },
+  { "id": "ice", "name": "Glacier", "accent": "#75D9FF" },
+  { "id": "amber", "name": "Amber", "accent": "#FFBE52" }
+]
