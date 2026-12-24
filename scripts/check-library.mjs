@@ -1,47 +1,49 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { deepStrictEqual } from 'node:assert/strict';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const required = [
-  'MotionWall.tsx',
-  'OneChange.tsx',
-  'BootRace.tsx','BootWorkbench.ts',
-  'ActionContinuity.tsx',
-  'EvidenceReading.tsx',
-  'ArchiveReading.tsx',
-  'StudyPalette.ts',
-  'ChartMarks.ts',
-  'LayerStack.tsx',
-  'TechNumbers.tsx',
-  'TechCompare.tsx',
-  'DiagramShots.tsx',
-  'CrossEpisode.tsx',
-  'MarketStories.tsx',
-  'LedgerRelay.ts',
-  'Explain.tsx', 'DepthStage.tsx',
-  'Showcase.tsx', 'NarrativeBeats.tsx',
-  'ChapterMarker.tsx',
-  'discovery.ts',
-  'recommend.ts',
-  'Continuity.tsx',
-  'Cues.tsx',
-  'Data.tsx',
-  'Focus.tsx',
-  'FeedbackLoop.tsx',
-  'InterviewDiagrams.tsx',
-  'Reasoning.tsx',
-  'TimeStories.tsx',
-  'Lists.tsx',
-  'Packaging.tsx',
-  'PhoneApproval.tsx',
-  'Screens.tsx',
-  'Titles.tsx',
-  'catalog.tsx',
+  'catalog.tsx', 'index.ts', 'discovery.ts', 'recommend.ts', 'wall-timing.json',
+  'src/screens/MotionWall.tsx',
+  'src/diagrams/OneChange.tsx',
+  'src/editorial/BootRace.tsx','src/editorial/BootWorkbench.ts',
+  'src/diagrams/ActionContinuity.tsx',
+  'src/editorial/EvidenceReading.tsx',
+  'src/editorial/ArchiveReading.tsx',
+  'src/core/StudyPalette.ts',
+  'src/core/ChartMarks.ts',
+  'src/diagrams/LayerStack.tsx',
+  'src/charts/TechNumbers.tsx',
+  'src/charts/TechCompare.tsx',
+  'src/charts/DiagramShots.tsx',
+  'src/diagrams/CrossEpisode.tsx',
+  'src/diagrams/MarketStories.tsx',
+  'src/charts/LedgerRelay.ts',
+  'src/diagrams/Explain.tsx', 'src/core/DepthStage.tsx',
+  'src/screens/Showcase.tsx', 'src/editorial/NarrativeBeats.tsx',
+  'src/titles/ChapterMarker.tsx',
+  'src/registry/discovery.ts',
+  'src/registry/recommend.ts',
+  'src/screens/Continuity.tsx',
+  'src/titles/Cues.tsx',
+  'src/charts/Data.tsx',
+  'src/screens/Focus.tsx',
+  'src/diagrams/FeedbackLoop.tsx',
+  'src/diagrams/InterviewDiagrams.tsx',
+  'src/diagrams/Reasoning.tsx',
+  'src/charts/TimeStories.tsx',
+  'src/titles/Lists.tsx',
+  'src/core/Packaging.tsx',
+  'src/screens/PhoneApproval.tsx',
+  'src/screens/Screens.tsx',
+  'src/titles/Titles.tsx',
+  'src/registry/catalog.tsx',
   'motion.ts',
-  'theme.ts',
-  'ui.tsx',
-  'case-scenes.tsx',
+  'src/core/theme.ts',
+  'src/core/ui.tsx',
+  'src/editorial/case-scenes.tsx',
   'THIRD-PARTY-NOTICES.md',
 ];
 
@@ -49,7 +51,7 @@ for (const file of required) {
   if (!existsSync(join(root, file))) throw new Error(`Missing library file: ${file}`);
 }
 
-const source = readFileSync(join(root, 'catalog.tsx'), 'utf8');
+const source = readFileSync(join(root, 'src/registry/catalog.tsx'), 'utf8');
 for (const component of [
   'MotionWall',
   'OneChange',
@@ -109,6 +111,40 @@ for (const component of [
     throw new Error(`Missing executable component: ${component}`);
 }
 
-const variants = [...readFileSync(join(root, 'discovery.ts'), 'utf8').matchAll(/params:\s*\{variant:\s*(\d+)/g)].map(match=>Number(match[1]));
+const variants = [...readFileSync(join(root, 'src/registry/discovery.ts'), 'utf8').matchAll(/params:\s*\{variant:\s*(\d+)/g)].map(match=>Number(match[1]));
 if (variants.join(',') !== '1,2,3') throw Error('Missing or duplicate chapter variant');
-console.log('library ok: component catalog and three chapter variants');
+
+const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+for (const [alias, file] of Object.entries(pkg.browser)) {
+  if (!existsSync(join(root, file))) throw Error(`Missing browser target: ${alias} -> ${file}`);
+}
+
+const index = readFileSync(join(root, 'docs/catalog.md'), 'utf8');
+const ids = [...source.matchAll(/\bid:\s*'([A-Z]\w*)'/g)].map(m => m[1]);
+const rows = [...index.matchAll(/^\| [^|]+ \| `([A-Z]\w*)` \|/gm)].map(m => m[1]);
+deepStrictEqual(rows.sort(), ids.sort(), 'Component index is out of date');
+const readme = readFileSync(join(root, 'README.md'), 'utf8');
+const gifs = [...readme.matchAll(/<img src="docs\/previews\/([^"/]+\.gif)"/g)].map(m => m[1]);
+deepStrictEqual(gifs.sort(), readdirSync(join(root, 'docs/previews')).filter(f => f.endsWith('.gif')).sort(),
+  'Each gallery GIF should appear once in the README');
+
+for (const file of ['README.md', 'docs/guide.md', 'docs/catalog.md']) {
+  const doc = readFileSync(join(root, file), 'utf8');
+  const links = doc.matchAll(/\]\(([^)]+)\)|(?:href|src)="([^"]+)"/g);
+  for (const [, md, html] of links) {
+    const link = md ?? html;
+    if (/^(?:https?:|mailto:)/.test(link)) continue;
+    const [path, anchor] = link.split('#');
+    const target = path ? resolve(root, dirname(file), path) : join(root, file);
+    if (relative(root, target).startsWith('..') || !existsSync(target)) {
+      throw Error(`Broken local link in ${file}: ${link}`);
+    }
+    if (anchor && target.endsWith('.md')) {
+      const headings = readFileSync(target, 'utf8').matchAll(/^#+ (.+)$/gm);
+      if (![...headings].some(([, title]) => title.toLowerCase().replaceAll(' ', '-') === anchor)) {
+        throw Error(`Missing section in ${file}: ${link}`);
+      }
+    }
+  }
+}
+console.log('library ok: component catalog, chapter variants, browser aliases and docs');

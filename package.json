@@ -3,7 +3,22 @@
   "version": "0.1.0",
   "private": false,
   "type": "module",
-  "description": "Reusable Remotion motion components for Auteur.",
+  "description": "MotionBook: editable titles, charts, diagrams and transitions for Remotion.",
+  "browser": {
+    "./Continuity": "./src/screens/Continuity.tsx",
+    "./Cues": "./src/titles/Cues.tsx",
+    "./Editorial": "./src/editorial/Editorial.tsx",
+    "./EvidenceReading": "./src/editorial/EvidenceReading.tsx",
+    "./Explain": "./src/diagrams/Explain.tsx",
+    "./Lists": "./src/titles/Lists.tsx",
+    "./MarketStories": "./src/diagrams/MarketStories.tsx",
+    "./NarrativeBeats": "./src/editorial/NarrativeBeats.tsx",
+    "./ShotLayers": "./src/editorial/ShotLayers.tsx",
+    "./Showcase": "./src/screens/Showcase.tsx",
+    "./Titles": "./src/titles/Titles.tsx",
+    "./theme": "./src/core/theme.ts",
+    "./ui": "./src/core/ui.tsx"
+  },
   "scripts": {
     "check": "tsc -p tsconfig.json",
     "check:library": "node scripts/check-library.mjs",
@@ -12,12 +27,15 @@
   "peerDependencies": {
     "three": "0.180.0",
     "react": "19.2.4",
+    "react-dom": "19.2.4",
     "remotion": "4.0.515"
   },
   "devDependencies": {
     "@types/three": "0.180.0",
     "three": "0.180.0",
     "@types/react": "19.2.17",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
     "remotion": "4.0.515",
     "typescript": "5.9.3"
   }

@@ -2,9 +2,7 @@
   "compilerOptions": {
     "target": "ES2022", "module": "ESNext", "moduleResolution": "Bundler",
     "jsx": "react-jsx", "strict": true, "noEmit": true,
-    "resolveJsonModule": true, "skipLibCheck": true,
-    "baseUrl": ".",
-    "paths": { "@auteur/motion-packs/*": ["./*"] }
+    "resolveJsonModule": true, "skipLibCheck": true
   },
-  "include": ["./", "../studio/motion.tsx"]
+  "include": ["*.ts", "*.tsx", "src"]
 }
