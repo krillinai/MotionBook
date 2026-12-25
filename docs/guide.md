@@ -1,6 +1,6 @@
 # MotionBook guide
 
-[Gallery](../README.md#gallery) · [Component index](catalog.md) · [Definitions](../src/registry/catalog.tsx) · [Chapter styles](../src/registry/discovery.ts)
+[Gallery](../README.md#gallery) · [Compare settings](../README.md#compare-settings) · [Component index](catalog.md) · [Definitions](../src/registry/catalog.tsx) · [Chapter styles](../src/registry/discovery.ts)
 
 ## Start with a preset
 

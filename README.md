@@ -9,11 +9,11 @@ Set the copy, data, timing and accent color in code.
 
 <p>
   <a href="docs/catalog.md"><img src="docs/brand/components.svg" height="22" alt="101 components"></a>
-  <a href="#gallery"><img src="docs/brand/previews.svg" height="22" alt="39 animated previews"></a>
+  <a href="#gallery"><img src="docs/brand/previews.svg" height="22" alt="42 animated previews"></a>
   <a href="docs/guide.md"><img src="docs/brand/format.svg" height="22" alt="16:9 landscape"></a>
 </p>
 
-[**Quick start**](#quick-start) · [Gallery](#gallery) · [Component index](docs/catalog.md) · [Guide](docs/guide.md)
+[**Quick start**](#quick-start) · [Gallery](#gallery) · [Compare settings](#compare-settings) · [Component index](docs/catalog.md) · [Guide](docs/guide.md)
 
 </div>
 
@@ -197,6 +197,51 @@ export function CounterScene() {
 `initial(spec)` creates an independent preset. `validate` checks the fields and ranges. The `roll` parameter sets the counter duration in milliseconds. The shot still lasts 81 frames, leaving time to read the result. Start with a fresh preset when switching components.
 
 ## Customize a shot
+
+### Compare settings
+
+Each row plays three versions of the same shot in sync. Only the parameter under the preview changes.
+
+**Timing · `StarGain`**
+
+Set `preset.params.roll` to `300`, `900` or `1800` milliseconds. Half a second in, the counters read 98.6%, 83.6% and 54.2%. All finish at 98.6%. A shorter roll gives viewers more time to read the result within the same shot.
+
+<a href="docs/previews/compare-roll.gif"><img src="docs/previews/compare-roll.gif" width="100%" alt="The same completion counter reaches 98.6% in 300, 900 or 1800 milliseconds"></a>
+
+**Chapter style · `ChapterMarker`**
+
+Keep the title **Workflow** and chapter **3 of 5**. Set `preset.params.variant` to `1` for a number fill, `2` for a keypress or `3` for a progress ring.
+
+<a href="docs/previews/compare-variant.gif"><img src="docs/previews/compare-variant.gif" width="100%" alt="Chapter three appears as a filled number, a pressed key and a progress ring"></a>
+
+**Chart focus · `ShareRing`**
+
+Set `preset.params.pick` to `1`, `2` or `3` to highlight Inference (52%), Training (32%) or Testing (16%). The slices stay the same size, so you can follow the narration without changing the data.
+
+<a href="docs/previews/compare-pick.gif"><img src="docs/previews/compare-pick.gif" width="100%" alt="One allocation chart highlights Inference, Training or Testing with identical underlying data"></a>
+
+In [Your first shot](#your-first-shot), replace the lines from `const spec` through `validate(preset)` with this block. Each array follows the previews from left to right. Change `counters[0]` to `chapters[1]` for the keypress or `charts[2]` for Testing.
+
+```ts
+function compare(id: string, field: string, values: number[], base = {}) {
+  const spec = catalog.find(item => item.id === id)!;
+  return values.map(value => {
+    const preset = initial(spec);
+    Object.assign(preset.params, base, {[field]: value});
+    validate(preset);
+    return preset;
+  });
+}
+
+const counters = compare('StarGain', 'roll', [300, 900, 1800], {
+  label: 'Completion', value: 98.6, unit: '%',
+});
+const chapters = compare('ChapterMarker', 'variant', [1, 2, 3]);
+const charts = compare('ShareRing', 'pick', [1, 2, 3]);
+
+const preset = counters[0];
+const spec = catalog.find(item => item.id === preset.component)!;
+```
 
 ### One counter, three readings
 
