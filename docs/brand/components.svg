@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 24" width="128" height="24">
+  <rect width="128" height="24" rx="5" fill="#232923"/>
+  <path fill="#bcfc35" d="M5 0h33v24H5q-5 0-5-5V5q0-5 5-5Z"/>
+  <g font-family="Arial,sans-serif" font-size="12" font-weight="bold" text-anchor="middle">
+    <text x="19" y="16.5" fill="#101310">101</text>
+    <text x="83" y="16.5" fill="#f0f4ee">Components</text>
+  </g>
+</svg>

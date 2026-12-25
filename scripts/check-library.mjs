@@ -124,9 +124,18 @@ const ids = [...source.matchAll(/\bid:\s*'([A-Z]\w*)'/g)].map(m => m[1]);
 const rows = [...index.matchAll(/^\| [^|]+ \| `([A-Z]\w*)` \|/gm)].map(m => m[1]);
 deepStrictEqual(rows.sort(), ids.sort(), 'Component index is out of date');
 const readme = readFileSync(join(root, 'README.md'), 'utf8');
-const gifs = [...readme.matchAll(/<img src="docs\/previews\/([^"/]+\.gif)"/g)].map(m => m[1]);
-deepStrictEqual(gifs.sort(), readdirSync(join(root, 'docs/previews')).filter(f => f.endsWith('.gif')).sort(),
-  'Each gallery GIF should appear once in the README');
+const featured = [...readme.matchAll(/<img src="docs\/previews\/([^"/]+\.gif)"/g)].map(m => m[1]);
+const indexed = [...index.matchAll(/\]\(previews\/([^)/]+\.gif)\)/g)].map(m => m[1]);
+const previews = new Set([...featured, ...indexed]);
+deepStrictEqual([...previews].sort(), readdirSync(join(root, 'docs/previews')).filter(f => f.endsWith('.gif')).sort(),
+  'Each preview should be reachable from the README or the component index');
+if (featured.length !== new Set(featured).size || featured.length % 3 !== 0) {
+  throw Error('Expected three distinct previews per README row');
+}
+const badge = readFileSync(join(root, 'docs/brand/previews.svg'), 'utf8');
+if (!badge.includes(`>${featured.length}</text>`) || !readme.includes(`alt="${featured.length} 个动图预览"`)) {
+  throw Error('README preview count is out of date');
+}
 
 for (const file of ['README.md', 'docs/guide.md', 'docs/catalog.md']) {
   const doc = readFileSync(join(root, file), 'utf8');

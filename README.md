@@ -1,14 +1,27 @@
-# MotionBook
+<div align="center">
 
-MotionBook 是一套面向解说视频的 **React / Remotion 动效组件**。把一列数据变成排行榜，把一段原文里的关键句划亮，或让一个数字跟着口播滚到终点。动效画面默认使用英文，文案、数据和强调色都可以改。
+<h1><img src="docs/brand/motionbook.svg" width="374" alt="MotionBook"></h1>
 
-[动效预览](#动效预览) · [怎么选](#怎么选) · [快速开始](#快速开始) · [改造示例](#改造示例) · [完整索引](docs/catalog.md) · [常见问题](#常见问题)
+**解说视频动效库 · React + Remotion**
+
+让数字跟着口播滚动，让关键词从原文里跳出来。<br>
+默认英文，可自由替换文案、数据和强调色。
+
+<p>
+  <a href="docs/catalog.md"><img src="docs/brand/components.svg" height="22" alt="101 个组件"></a>
+  <a href="#动效预览"><img src="docs/brand/previews.svg" height="22" alt="39 个动图预览"></a>
+  <a href="docs/guide.md"><img src="docs/brand/format.svg" height="22" alt="16:9 横屏"></a>
+</p>
+
+[**快速开始**](#快速开始) · [预览](#动效预览) · [组件索引](docs/catalog.md) · [使用指南](docs/guide.md)
+
+</div>
 
 ## 动效预览
 
-[开场](#开场与强调) · [章节](#章节与转场) · [数字](#数字与图表) · [结构](#结构与流程) · [界面](#界面与操作) · [趋势](#趋势与规模) · [文档](#文档与表格) · [时间](#时间与进度)
+[开场](#开场与强调) · [章节](#章节与转场) · [数字](#数字与图表) · [结构](#结构与流程) · [界面](#界面与操作) · [趋势](#趋势与规模) · [文档](#文档与表格) · [时间](#时间与进度) · [榜单](#榜单与评测) · [字幕](#字幕与观点) · [卡片](#卡片与清单) · [素材](#素材与转场)
 
-点击动图放大，点击名称看源码。以下是组件渲染的片段，数据、界面和命令均为示例。
+点击动图放大，点击名称看源码。[更多动效按名称预览](docs/catalog.md)。数据、界面和命令均为示例。
 
 ### 开场与强调
 
@@ -89,6 +102,48 @@ MotionBook 是一套面向解说视频的 **React / Remotion 动效组件**。�
   <a href="docs/previews/clock.gif"><img src="docs/previews/clock.gif" width="32%" alt="一万组并行任务等待三十天，实际经过一天"></a>
   <a href="docs/previews/timeline.gif"><img src="docs/previews/timeline.gif" width="32%" alt="比较两段已知时间跨度，末行展开未确定的预测"></a>
 </p>
+
+### 榜单与评测
+
+[榜单竞速](src/charts/TechCompare.tsx) · [点图放大](src/charts/TechCompare.tsx) · [倒序翻牌](src/titles/Lists.tsx)
+
+<p>
+  <a href="docs/previews/cap-race.gif"><img src="docs/previews/cap-race.gif" width="32%" alt="四家公司逐年换位，追踪 Nova 升至第一名"></a>
+  <a href="docs/previews/model-board.gif"><img src="docs/previews/model-board.gif" width="32%" alt="放大评分区间，比较前两名相差的 1.8 个百分点"></a>
+  <a href="docs/previews/rank-reveal.gif"><img src="docs/previews/rank-reveal.gif" width="32%" alt="从第三名开始揭晓，最终点亮 Echo 的 4832 分"></a>
+</p>
+
+### 字幕与观点
+
+[文字接力](src/editorial/NarrativeBeats.tsx) · [关键词划线](src/titles/Cues.tsx) · [引语开场](src/editorial/case-scenes.tsx)
+
+<p>
+  <a href="docs/previews/word-relay.gif"><img src="docs/previews/word-relay.gif" width="32%" alt="Read、Plan、Act 依次让位，最后带出 From idea to action"></a>
+  <a href="docs/previews/keyword-caption.gif"><img src="docs/previews/keyword-caption.gif" width="32%" alt="字幕 Spot the details 中的 details 随节奏划亮"></a>
+  <a href="docs/previews/interview-hook.gif"><img src="docs/previews/interview-hook.gif" width="32%" alt="时钟转动，展开引语 Start with the question"></a>
+</p>
+
+### 卡片与清单
+
+[翻牌揭晓](src/diagrams/Explain.tsx) · [卡片换焦](src/charts/DiagramShots.tsx) · [核对清单](src/titles/Cues.tsx)
+
+<p>
+  <a href="docs/previews/factor-deck.gif"><img src="docs/previews/factor-deck.gif" width="32%" alt="三张卡片依次翻开，揭晓 GPUs、Racks、Power"></a>
+  <a href="docs/previews/card-spotlight.gif"><img src="docs/previews/card-spotlight.gif" width="32%" alt="五个阶段并排，焦点从训练移到测试和部署"></a>
+  <a href="docs/previews/evidence-checklist.gif"><img src="docs/previews/evidence-checklist.gif" width="32%" alt="依次勾选核对来源、检查文字与检查声音"></a>
+</p>
+
+### 素材与转场
+
+[全屏展开](src/screens/Screens.tsx) · [前后对比](src/screens/Showcase.tsx) · [动态素材墙](src/screens/MotionWall.tsx)
+
+<p>
+  <a href="docs/previews/screen-expand.gif"><img src="docs/previews/screen-expand.gif" width="32%" alt="从显示器画面推入全屏 Studio 窗口"></a>
+  <a href="docs/previews/before-after.gif"><img src="docs/previews/before-after.gif" width="32%" alt="分割线滑过画面，并排对照 Take A 和 Take B"></a>
+  <a href="docs/previews/motion-wall.gif"><img src="docs/previews/motion-wall.gif" width="32%" alt="主画面退入倾斜的素材墙，再从原位回到全屏"></a>
+</p>
+
+[查看完整动效索引](docs/catalog.md) · [看同一组件的三种配色](#同一个数字组件的三种用法) · [返回预览顶部](#动效预览)
 
 ## 怎么选
 

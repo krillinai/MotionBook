@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="MotionBook">
+  <rect width="96" height="96" rx="22" fill="#BCFC35"/>
+  <g fill="#101310" transform="translate(7 0) skewX(-8)">
+    <path d="M15 73V20l30 14v26l-15-8v14z"/>
+    <path d="M51 34l30-14v53l-15-7V52l-15 8z"/>
+    <path d="M51 20l20-9v6l-20 9z"/>
+  </g>
+</svg>
