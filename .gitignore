@@ -1,3 +1,5 @@
 node_modules
 dist/
+website/public/generated/
+website/gallery.json
 .DS_Store
