@@ -37,29 +37,3 @@ export const CashSplit=flat([.15,1.04,2.05,3.12,4.66],(c,d,t,k,hi)=>{
   const show=k(4,.54);c.save();c.globalAlpha=show;c.translate(960,928+12*(1-show));
   if(d.showResult)text(c,`${d.amount} ${d.unit} = ${net} ${d.unit} + ${fee} ${d.unit}`,0,1,67,1040,ink);c.restore();
 });
-
-export function issuance(d:Params){
-  const old=+d.old,held=+d.held,extra=+d.extra,total=old+extra;
-  if(![held,old,extra].every(Number.isInteger)||!(held>0&&held<=old&&extra>0&&total<=120))throw Error('Use positive whole shares. Holdings cannot exceed the original total. The new total cannot exceed 120.');
-  const pct=(n:number)=>`${Number((held*100/n).toFixed(1))}%`;
-  return {held,old,total,extra,before:pct(old),after:pct(total)};
-}
-export const EquityIssue=flat([.1,1.1,2.65,4.36,5.37],(c,d,t,k,hi)=>{
-  clear(c);
-  const {held,old,total,extra,before,after}=issuance(d);
-  if(d.showTitle)text(c,d.title,147,113,72,1540,study.text,'left');
-  text(c,d.owner,146,245,65,794,study.text,'left');
-  const unit=888/total;
-  for(const [i,n] of [old,total].entries()){
-    const y=432+i*258,show=k(i*2,.74),lock=k(i*2+1,.5);
-    c.save();c.globalAlpha=.24+.76*show;
-    text(c,i?'After':'Before',146,y,51,195,study.muted,'left');
-    block(c,398,y-31,unit*old,62,study.line,6);
-    block(c,398,y-31,unit*held,62,hi.accent,6);
-    if(i)block(c,398+unit*old,y-31,unit*extra*show,62,study.silver,6);
-    text(c,`${held} / ${n} shares`,397,y+94,43,490,study.muted,'left');
-    if(i&&d.showNotes)text(c,`+${extra} shares`,1286,y+94,43,352,study.silver,'right');
-    c.globalAlpha=lock;text(c,i?after:before,1776,y,103,410,i?hi.accent:study.text,'right');c.restore();
-  }
-  if(d.showResult){c.globalAlpha=k(4,.5);text(c,`Unchanged: ${held} shares`,960,935,55,1380,study.text)}
-});

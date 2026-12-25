@@ -28,7 +28,7 @@ export function ProjectTag({ rank, children, value, style }: {
       ...style,
     }}>
       {numbered && <span style={{
-        ...numberBlock, borderRadius: 0, flex: `0 0 ${tag.width}px`, height: '100%',
+        ...numberBlock, borderRadius: 0, flex: `0 0 ${tag.width}px`, alignSelf:'stretch',
         display: 'grid', placeItems: 'center', fontSize: 45,
       }}>{rank}</span>}
       {children}

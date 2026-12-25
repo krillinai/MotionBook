@@ -1,5 +1,5 @@
 import React, { ReactNode } from 'react';
-import { AbsoluteFill } from 'remotion';
+import { AbsoluteFill, useVideoConfig } from 'remotion';
 import { clamp, mix, p, q, quintic, requireTimes, springAt, textWidth, typed } from '../../motion';
 import { center, MacWindow, textBase, useT } from '../core/ui';
 import { S } from '../core/theme';
@@ -21,12 +21,26 @@ export function DockTitle({
   out?: number;
 }) {
   const t = useT();
+  const {width,height}=useVideoConfig();
   requireTimes(at, fly, out);
   const w = packaging.tag.width + packaging.tag.gap + 34 + (icon ? 58 + packaging.tag.gap : 0) + textWidth(label, 40) * 1.03;
-  if (w > 960) throw new RangeError('Shorten the dock title');
   const intro = p(t,at,at+.38);
   const dock = q(t,fly,fly+.55);
   const leave = q(t,out,out+.32);
+  if(width<=height || w>960){
+    const portrait=height>width, side=width<=height?62:70, top=portrait?128:62;
+    const tagWidth=Math.min(width-2*side,Math.max(260,w+36));
+    const zoom=mix(Math.min(2.1,(width-2*side)/tagWidth),1,dock);
+    return <ProjectTag rank={number} style={{
+      position:'absolute',left:mix(width/2,side,dock),top:mix(height*.46,top,dock)+68*(1-intro)-50*leave,
+      width:tagWidth,height:'auto',minHeight:packaging.tag.height,alignItems:'stretch',
+      transformOrigin:'top left',transform:`translate(${-50*(1-dock)*zoom}%,${-50*(1-dock)*zoom}%) scale(${zoom})`,
+      opacity:intro*(1-leave),zIndex:60,boxShadow:S.capsuleShadow,whiteSpace:'normal',
+    }}>
+      {icon&&<span style={{...center,flex:'0 0 58px'}}>{icon}</span>}
+      <span style={{alignSelf:'center',fontSize:42,lineHeight:1.15,paddingBlock:18,overflowWrap:'anywhere',textWrap:'balance'}}>{label}</span>
+    </ProjectTag>;
+  }
   const scale = mix(Math.min(2,1620/w),1,dock);
   return (
     <ProjectTag rank={number}
@@ -108,6 +122,17 @@ export function ChapterWindow({
     size = phraseSize(lead, keyword, 112),
     h = 218;
   requireTimes(0.5, expand);
+  const {width,height}=useVideoConfig(),compact=width<=height;
+  if(compact){
+    const open=quintic(t,expand,expand+.66);
+    return <AbsoluteFill style={center}>
+      <div style={{position:'relative',width:960,height:540,borderRadius:22,overflow:'hidden',opacity:open,transform:`scale(${.5+.5*open})`}}>{children}</div>
+      <div style={{position:'absolute',width:920,fontSize:72,textAlign:'center',fontWeight:800,background:S.dark,
+        padding:32,overflowWrap:'anywhere',opacity:q(t,.2,.6),transform:`translateY(${open*340}px) scale(${1-.35*open})`}}>
+        {lead}<span style={{color:S.accent}}>{keyword}</span>
+      </div>
+    </AbsoluteFill>;
+  }
   const u = quintic(t, expand, expand + 0.66),
     w = mix(h, textWidth(lead + keyword, size) + 190, quintic(t, 0.12, 0.52));
   return (

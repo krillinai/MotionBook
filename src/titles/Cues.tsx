@@ -1,4 +1,5 @@
 import React from 'react';
+import {useVideoConfig} from 'remotion';
 import { abs, Box, useT } from '../core/ui';
 import { p, q, requireTimes, textWidth } from '../../motion';
 import { S } from '../core/theme';
@@ -110,23 +111,31 @@ export function KeywordCaption({
   marks,
   size = 51,
   y = 941,
+  width = 1920,
 }: {
   text: string;
   marks: readonly WordMark[];
   size?: number;
   y?: number;
+  width?: number;
 }) {
   const t = useT(),
     { parts, tail } = splitCaption(text, marks);
-  if (size <= 0 || textWidth(text, size) > 1728)
+  const video=useVideoConfig();
+  const compact=width===1920 && video.width<=video.height;
+  if(compact){
+    width=video.width;
+    size=Math.min(y>720?56:86,820/Math.max(1,...marks.map(m=>textWidth(m.word,1))));
+  }
+  if (size <= 0 || (!compact && textWidth(text, size) > width*.9))
     throw new RangeError('Split the caption, do not shrink its font');
   return (
     <div
       style={{
         position: 'absolute',
         left: 0,
-        width: 1920,
-        top: y,
+        width,
+        ...(compact?(y>720?{bottom:video.height*.12}:{top:'50%',transform:'translateY(-50%)'}):{top:y}),
         display: 'flex',
         justifyContent: 'center',
         zIndex: 50,
@@ -141,7 +150,7 @@ export function KeywordCaption({
           padding: '7px 28px 11px',
           fontWeight: 600,
           color: '#fff',
-          whiteSpace: 'pre',
+          ...(compact?{whiteSpace:'pre-wrap',textAlign:'center',maxWidth:width-130,textWrap:'balance',overflowWrap:'anywhere'}:{whiteSpace:'pre'}),
         }}
       >
         {parts.map(({ prefix, word, at }, i) => {

@@ -5,12 +5,8 @@ import {archived, chapterStyles, componentInfo} from './discovery';
 const actions: [RegExp, string][] = [
   [/tilted (?:gallery|wall)|(?:moving|motion|media) wall/, 'MotionWall'],
   [/(?:change|vary) (?:only |just )?one (?:variable|condition)/, 'OneChange'],
-  [/boot (?:speed|times?|race)|dual clock/, 'BootRace'],
-  [/move .*(?:row|entry|text).*column/, 'MoveToGrid'],
   [/(?:route|forward|escalate).*(?:ticket|request)|request.*handed off/, 'RequestFork'],
   [/turn (?:the )?pages|flip through/, 'PageTurn'],
-  [/open (?:the |a )?(?:file|document|report)/, 'DocumentOpen'],
-  [/stack of (?:paper|documents)/, 'PaperStack'],
   [/adjacent (?:rows|entries)/, 'ListExpand'],
   [/trace .*curve|mark a data point/, 'CurveTrace'],
   [/zoom.*(?:archive|photo)/, 'Focus'],
@@ -21,17 +17,15 @@ const actions: [RegExp, string][] = [
   [/(?:token|model|api).*price.*(?:history|versions)/, 'TokenSteps'],
   [/(?:model|ai|coding).*benchmark|humaneval/, 'ModelBoard'],
   [/(?:annual|yearly|rocket).*launch/, 'CadenceGrid'],
-  [/exploded view|separate .*layers/, 'ChipExplode'],
-  [/fly over .*chip array/, 'ChipFlyover'],
   [/stock.*(?:event|earnings|release)|earnings.*stock/, 'StockEvent'],
   [/(?:token|inference|api).*(?:price|cost|budget)/, 'TokenPrice'],
   [/rank(?:s|ings?)? (?:change|shift)|change.*rankings/, 'RankShift'],
   [/stacked area/, 'AreaLayers'],
+  [/exploded view|separate .*layers/, 'ChipExplode'],
   [/percentage (?:change|gain|drop)/, 'DeltaMeasure'],
   [/group.*(?:per.person|average|ledger)/, 'CrowdLedger'],
   [/arc.*columns|columns.*arc/, 'ColumnArc'],
   [/cards?.*(?:spotlight|focus)/, 'CardSpotlight'],
-  [/post.money|funding.*ownership/, 'FundingPartition'],
   [/zoom.*report|report.*final column/, 'ReportZoom'],
   [/payment.*intermediary/, 'BillBridge'],
   [/gains.*losses|negative.*positive columns/, 'OffsetColumns'],
@@ -39,7 +33,6 @@ const actions: [RegExp, string][] = [
   [/stacked bars|market share over time/, 'MarketStack'],
   [/five (?:levels|tiers)/, 'TierPyramid'],
   [/split .*payment|platform fee/, 'CashSplit'],
-  [/dilution|issue new shares/, 'EquityIssue'],
   [/(?:table|ledger).*(?:ring|donut)/, 'LedgerRelay'],
   [/cross.*(?:limit|threshold)/, 'LimitLine'],
   [/highlight.*(?:trend|line chart)/, 'TrendBand'],
@@ -65,11 +58,11 @@ const actions: [RegExp, string][] = [
   [/(?:each|per) (?:cell|square)/, 'ScaleGrid'],
   [/parallel (?:tasks|groups|tests|experiments)|groups of experiments/, 'ParallelClock'],
   [/compress.*(?:time|years?|months?|days?)|(?:years?|days?|months?) (?:to|into) \d/, 'TimeFold'],
-  [/(?:agents|robots).*(?:parallel|split|reroute|divide)/, 'AgentReroute'],
 ];
 const broad: [RegExp, string][] = [
+  [/approval|permission/, 'PhoneApproval'],
   [/agents/, 'AgentGrid'], [/iteration|feedback/, 'FeedbackLoop'], [/forecast/, 'PredictionGap'],
-  [/approval|permission/, 'PhoneApproval'], [/click/, 'Pointer'], [/rank|leaderboard/, 'RankReveal'],
+  [/rank|leaderboard/, 'RankReveal'],
   [/stars|growth/, 'StarGain'], [/data|number|percent|compare/, 'CompareBars'],
   [/website|interface/, 'ScreenExpand'], [/steps|first.*then/, 'StepChain'],
   [/zoom|detail/, 'Focus'], [/chapter/, 'ChapterMarker'], [/keyword/, 'KeywordReveal'],
@@ -123,10 +116,6 @@ export function suggestMotion(line: string, examples: ReadonlyMap<string, Exampl
     if (!copies) return review('Adjust the calendar grouping.');
     const unit = spans[0][2] === 'year' ? 'yr' : spans[0][2] === 'month' ? 'mo' : 'day';
     params = {block: before / copies, copies, target, unit, title: 'Workload'};
-  } else if (id === 'AgentReroute') {
-    const count = input.match(/\b(\d+) (agents|robots)\b/);
-    if (invalidCount || !count) return review('Check the group size.');
-    params = {perGroup: +count[1] / 100, task: 'One task', unit: count[2]};
   } else if (id === 'ParallelClock') {
     const groups = input.match(/\b(\d+) (?:parallel )?(?:groups|tasks|tests|experiments)\b/);
     const elapsed = input.match(/\b(\d+) days? (?:elapsed|passed)\b/);
@@ -137,8 +126,6 @@ export function suggestMotion(line: string, examples: ReadonlyMap<string, Exampl
     const checks: Record<string, string> = {
       MotionWall: 'Check that the main action starts after the clip returns to full screen.',
       OneChange: 'Change only one condition, pause for a prediction and verify the outcome.',
-      BootRace: 'Check both deadlines, success counts and boot times. Use a landscape frame.',
-      MoveToGrid: 'Check both columns, the moved item and error counts against equal totals.',
       RequestFork: 'Verify the notification, exception and default route.',
     };
     return review(checks[spec.id] ?? (info.reuse === 'Replace media' ? 'Replace the media.' : 'Enter the parameters for this shot.'));

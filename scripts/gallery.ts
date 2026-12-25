@@ -34,7 +34,7 @@ for (const spec of active) {
     const page = delay.indexOf(Math.max(...delay));
     await sharp(gif, {page}).webp({quality: 94}).toFile(`${target}/${asset}.webp`);
     await writeFile(`${target}/${asset}.gif`, gif);
-    entries.push({key, family, order, asset, id: spec.id, name: style?.name ?? spec.name,
+    entries.push({key, family, order, asset, seconds:spec.seconds, id: spec.id, name: style?.name ?? spec.name,
       group: spec.group, search: [componentInfo(spec).text, style?.alias, style?.params.title,
         style?.description].join(' ').toLowerCase()});
   }

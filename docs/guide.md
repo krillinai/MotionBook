@@ -53,7 +53,6 @@ Keep one accent while following a metric across shots. To distinguish chapters, 
 | Highlight a share | `ShareRing` | Use three mutually exclusive categories covering the whole. Set the first two percentages and let the third take the remainder. Select a slice with `pick`. |
 | Trace a share to its source | `LedgerRelay` | Set `x`, `y` and `z` to three values each. Select row 1 to 3 with `row`. Each entry must contribute at least 0.1% of the final column total. `carry: 0` keeps the table visible; `1` follows a value into the chart. Without WebGL2, the shot falls back to a flat comparison. |
 | Split a payment | `CashSplit` | `amount` and `fee` are positive integers in the same unit. The streams represent the fee and the remainder, not the number of people paid. |
-| Explain a structure | `ChipExplode` | Set `layers` to 3 through 9. The drawing illustrates structure, not measured thickness or material use. |
 
 `RateCalendar` uses 365.25 days per year, not a business calendar. `ParallelClock` shows elapsed time; do not multiply it by the number of groups. `OneChange` requires all other conditions to stay fixed. Arrows in `RequestFork` show routes, not traffic volume.
 

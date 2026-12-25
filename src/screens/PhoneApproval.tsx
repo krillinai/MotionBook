@@ -1,5 +1,5 @@
 import React, { CSSProperties } from 'react';
-import { AbsoluteFill, Img, staticFile } from 'remotion';
+import { AbsoluteFill, Img, staticFile, useVideoConfig } from 'remotion';
 import { S } from '../core/theme';
 import { mix, p, q, quintic, springAt, typed, requireTimes, textWidth } from '../../motion';
 import { useT } from '../core/ui';
@@ -337,12 +337,15 @@ export function PhoneApproval({
   const rise = quintic(t, cues.enter, cues.enter + 0.65),
     open = quintic(t, cues.open, cues.open + 0.37);
   const dim = q(t, cues.notify, cues.notify + 0.21);
+  const {width,height}=useVideoConfig();
+  const compact=width<=height;
   // The bottom extends past the canvas. Only the upper 740 px carry story content.
   return (
     <AbsoluteFill style={{ opacity: rise, color: S.ink }}>
       <div
         style={{
-          ...at(427, 142 + 790 * (1 - rise) - 55 * open),
+          ...at(compact?width/2-533:427, (compact?height*.14:142) + (compact?height:790) * (1 - rise) - 55 * open),
+          ...(compact?{transform:'scale(.86)',transformOrigin:'top center'}:{}),
           width: 1066,
           height: 2100,
           borderRadius: 158,

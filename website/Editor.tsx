@@ -1,7 +1,9 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {Player} from '@remotion/player';
-import {Check, Code2, Download, Link, RotateCcw, X, ImagePlus} from 'lucide-react';
-import {catalog, colors, Composition, fps, validate, type Preset, type Spec} from '../catalog';
+import {Preview} from './Live';
+import {formats,curves,reflows,studyFor,type Format,type Curve} from '../src/studies';
+import {Transport,useClock,reduced} from './Playback';
+import {Check, Copy, Code2, Download, Link, RotateCcw, X, ImagePlus, Maximize2, Minimize2} from 'lucide-react';
+import {studioCatalog, colors, fps, validate, type Preset, type Spec} from '../catalog';
 import {chapterStyles} from '../discovery';
 import {defaults, readLink, shareURL, snippet} from './preset';
 import type gallery from './gallery.json';
@@ -40,7 +42,7 @@ function Fields({spec, draft, update}: {spec: Spec; draft: Preset; update: (p: P
 
 type Props = {item: typeof gallery[number]; entries: typeof gallery; config?: string; close: () => void};
 export default function Editor({item, entries, config, close}: Props) {
-  const spec = catalog.find(s => s.id === item.id)!;
+  const spec = studioCatalog.find(s => s.id === item.id)!;
   const family = entries.filter(c => c.family === item.family);
   const [start] = useState(() => readLink(spec, item.key, config));
   const [draft, setDraft] = useState(start.preset);
@@ -50,6 +52,25 @@ export default function Editor({item, entries, config, close}: Props) {
   const [files, setFiles] = useState<string[]>([]);
   const fileInput = useRef<HTMLInputElement>(null);
   const count = slots[spec.id];
+  const format=preset.format??'16:9';
+  const [width,height]=formats[format];
+  const [loop,setLoop]=useState(true);
+  const [expanded,setExpanded]=useState(false);
+  const clock=useClock(Math.round(spec.seconds*fps),true,preset.speed,loop,Math.round(spec.poster*fps));
+  useEffect(()=>{if(!reduced())clock.replay();},[]);
+  useEffect(()=>{
+    function shortcut(e:KeyboardEvent){
+      if(e.code!=='Space'||e.repeat||e.target instanceof HTMLElement&&e.target.closest('input,select,textarea,button,a'))return;
+      e.preventDefault();clock.toggle();
+    }
+    window.addEventListener('keydown',shortcut);
+    return ()=>window.removeEventListener('keydown',shortcut);
+  },[clock.running,clock.frame===clock.frames-1]);
+  const looks=[
+    {name:'Punch',accent:colors[0].accent,curve:'Snap',speed:1.25},
+    {name:'Drift',accent:colors[1].accent,curve:'Glide',speed:.75},
+    {name:'Pop',accent:colors[5].accent,curve:'Natural',speed:1},
+  ] as const;
   useEffect(() => () => files.forEach(url => URL.revokeObjectURL(url)), [files]);
   useEffect(() => {
     if (!notice) return;
@@ -59,7 +80,9 @@ export default function Editor({item, entries, config, close}: Props) {
   function update(next: Preset) {
     setDraft(next);
     setNotice('');
-    try {validate(next); setPreset(next); setError('');}
+    try {
+      validate(next); setPreset(next); setError('');
+    }
     catch (err) {setError((err as Error).message);}
   }
   const inputProps = useMemo(() => {
@@ -78,32 +101,48 @@ export default function Editor({item, entries, config, close}: Props) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setNotice('Preset downloaded');
   }
-  return <div className="editor">
+  return <div className={expanded?'editor expanded':'editor'}>
     <div className="editorTop">
       {family.length > 1 ? <select aria-label="Component" value={item.key} onChange={e => location.hash = e.target.value}>
         {family.map(c => <option key={c.key} value={c.key}>{c.name}</option>)}</select>
         : <h1>{spec.id === 'ChapterMarker' ? chapterStyles[Number(preset.params.variant)-1].name : item.name}</h1>}
       <button className="icon" title="Close" onClick={close}><X size={20}/></button>
     </div>
-    <div className="stage">
-      <Player component={Composition} inputProps={inputProps} compositionWidth={1920} compositionHeight={1080}
-        durationInFrames={Math.round(spec.seconds*fps)} fps={fps} playbackRate={preset.speed} controls loop
-        autoPlay={!matchMedia('(prefers-reduced-motion: reduce)').matches} initiallyMuted showVolumeControls={false}
-        hideControlsWhenPointerDoesntMove={750}
-        initialFrame={matchMedia('(prefers-reduced-motion: reduce)').matches ? Math.round(spec.poster*fps) : 0}
-        style={{width:'100%', aspectRatio:'16/9'}}/>
+    <div className="monitor">
+      <div className="formats" role="group" aria-label="Aspect ratio">
+        {(Object.keys(formats) as Format[]).map(f=><button key={f} aria-pressed={format===f} onClick={()=>update({...draft,format:f})}>{f}</button>)}
+        <small>{width} × {height}</small>
+        <button className="icon" title={expanded?'Show settings':'Expand preview'} onClick={()=>setExpanded(!expanded)}>
+          {expanded?<Minimize2 size={17}/>:<Maximize2 size={17}/>}
+        </button>
+      </div>
+      <div className="stage" tabIndex={0} role="group" aria-label="Motion preview">
+        <div style={{width:`min(100%, ${100*width/height}cqh)`,aspectRatio:width/height}}>
+          <Preview {...inputProps} frame={clock.frame} frames={clock.frames}/>
+        </div>
+      </div>
+      <Transport clock={clock} loop={loop} setLoop={setLoop} rate={preset.speed}/>
     </div>
     <aside>
       <div className="settingsHead"><strong>Settings</strong><button className="icon" title="Reset settings" onClick={() => {
-        update(defaults(spec, item.key)); setFiles([]);
+        update(defaults(spec, item.key)); setFiles([]); clock.seek(Math.round(spec.poster*fps));
       }}><RotateCcw size={16}/></button></div>
+      <div className="looks" role="group" aria-label="Style presets">
+        {looks.map(({name,...look})=><button key={name} aria-pressed={draft.accent===look.accent&&draft.speed===look.speed&&(draft.curve??'Natural')===look.curve}
+          onClick={()=>{update({...draft,...look});if(!reduced())clock.replay();}}>
+          <i style={{background:look.accent}}/>{name}</button>)}
+      </div>
       <div className="swatches" role="group" aria-label="Accent">
         {colors.map(c => <button key={c.id} title={c.name} aria-pressed={draft.accent === c.accent}
           style={{background:c.accent}} onClick={() => update({...draft,accent:c.accent})}>
           {draft.accent === c.accent && <Check size={16} strokeWidth={3}/>}</button>)}
       </div>
+      <div className="timing">
+      <label>Easing<select value={draft.curve??'Natural'} onChange={e=>update({...draft,curve:e.target.value as Curve})}>
+        {curves.filter(c=>c!=='Linear'||studyFor(spec.id)).map(c=><option key={c}>{c}</option>)}</select></label>
       <label>Speed<select aria-label="Speed" value={draft.speed} onChange={e => update({...draft,speed:Number(e.target.value)})}>
-        {[0.5,0.75,1,1.25,1.5,2].map(n => <option key={n} value={n}>{n}x</option>)}</select></label>
+        {[0.5,0.75,1,1.25,1.5,2].map(n => <option key={n} value={n}>{n}x</option>)}</select></label></div>
+      <Fields spec={spec} draft={draft} update={update}/>
       {count && <div className="media">
         <input hidden ref={fileInput} type="file" multiple={count > 1} accept="image/png,image/jpeg,image/webp" onChange={e => {
           const list = Array.from(e.target.files ?? []); e.target.value = '';
@@ -115,13 +154,13 @@ export default function Editor({item, entries, config, close}: Props) {
         <button onClick={() => fileInput.current?.click()}><ImagePlus size={16}/>{count === 1 ? 'Choose image' : `Choose ${count} images`}</button>
         {!!files.length && <><button className="icon" title="Clear images" onClick={() => setFiles([])}><X size={16}/></button><small>Local preview only. Exports exclude images.</small></>}
       </div>}
-      <Fields spec={spec} draft={draft} update={update}/>
     </aside>
     <div className="actions">
-      <span role="status" className={error ? 'error' : ''}>{error || notice || `1920 × 1080  ·  ${(spec.seconds/preset.speed).toFixed(2)}s`}</span>
+      <span role="status" className={error ? 'error' : ''}>{error || notice || (!reflows(spec.id)&&format!=='16:9'?'Fitted landscape scene':'')}</span>
       <button className="icon" title="Copy link" disabled={!!error} onClick={() => copy(shareURL(preset), 'Link copied')}><Link size={17}/></button>
       <button className="icon" title="Download JSON" disabled={!!error} onClick={download}><Download size={17}/></button>
-      <button className="primary" disabled={!!error} onClick={() => copy(snippet(preset,spec.seconds,fps),'Code copied')}><Code2 size={17}/>Copy code</button>
+      <button className="icon" title="Copy code" disabled={!!error} onClick={() => copy(snippet(preset,spec.seconds,fps),'Code copied')}><Code2 size={17}/></button>
+      <button className="primary" disabled={!!error} onClick={()=>copy(JSON.stringify(preset,null,2),'Preset copied')}><Copy size={16}/>Copy preset</button>
     </div>
   </div>;
 }

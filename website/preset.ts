@@ -1,5 +1,6 @@
 import {initial, validate, type Preset, type Spec} from '../catalog';
 import {chapterStyles} from '../discovery';
+import {formats} from '../src/studies';
 
 const examples: Record<string, Preset['params']> = {
   GitHubTrendOpening: {title:'Top Downloads', metric:'This week', rows:'Atlas\t19830\nEcho\t14600\nVista\t9650\nPrism\t7210'},
@@ -15,12 +16,12 @@ export function defaults(spec: Spec, key: string) {
   return preset;
 }
 
-export function readLink(spec: Spec, key: string, config?: string) {
+export function readLink(spec: Spec, key: string, config?: string): {preset:Preset;warning?:string} {
   const preset = defaults(spec, key);
   if (!config) return {preset};
   try {
-    const {params, accent, speed} = JSON.parse(decodeURIComponent(config));
-    const next = {...preset, params, accent, speed};
+    const {params, accent, speed, format, curve} = JSON.parse(decodeURIComponent(config));
+    const next = {...preset, params, accent, speed, format, curve};
     validate(next);
     return {preset: next};
   } catch { return {preset, warning: 'Invalid link. Default settings restored.'}; }
@@ -33,6 +34,7 @@ export function shareURL(preset: Preset) {
 
 export function snippet(preset: Preset, seconds: number, fps: number) {
   const frames = Math.round(seconds * fps);
+  const [width,height]=formats[preset.format ?? '16:9'];
   return `import React from 'react';
 import {Composition, Freeze, useCurrentFrame} from 'remotion';
 import {Composition as Motion, type Preset} from './catalog';
@@ -47,7 +49,7 @@ function Shot() {
 }
 
 export function MotionBookScene() {
-  return <Composition id="${preset.component}" component={Shot} width={1920} height={1080}
+  return <Composition id="${preset.component}" component={Shot} width={${width}} height={${height}}
     fps={${fps}} durationInFrames={Math.ceil(${frames} / preset.speed)} />;
 }
 `;

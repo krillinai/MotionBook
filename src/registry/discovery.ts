@@ -9,17 +9,18 @@ function matchesWords(query: string, text: string) {
 
 const objects: Record<string, string> = {
   MotionWall:'Media',
+  ChipExplode:'Chip',PhoneApproval:'Message',
   OneChange:'Table',
-  BootRace:'Window',
-  MoveToGrid:'Grid',RequestFork:'Flowchart',
+
+  RequestFork:'Flowchart',
   DocumentPair:'Text',RecordFocus:'Table',
-  DocumentOpen:'Document',PageTurn:'Document',PaperStack:'Document',ListExpand:'Ranking',CurveTrace:'Chart',
+  PageTurn:'Document',ListExpand:'Ranking',CurveTrace:'Chart',
   StockEvent:'Chart',TokenPrice:'Number',RankShift:'Ranking',
   StockWindow:'Chart',CapRace:'Ranking',TokenSteps:'Number',ModelBoard:'Ranking',CadenceGrid:'Grid',
-  ChipFlyover:'Chip',ChipExplode:'Chip',
+
   AreaLayers:'Chart',DeltaMeasure:'Chart',CrowdLedger:'Table',ColumnArc:'Table',CardSpotlight:'Card',
-  FundingPartition:'Chart',ReportZoom:'Table',BillBridge:'Flowchart',OffsetColumns:'Table',ArticleSweep:'Text',MarketStack:'Chart',TierPyramid:'Chart',
-  CashSplit:'Flowchart',EquityIssue:'Chart',
+  ReportZoom:'Table',BillBridge:'Flowchart',OffsetColumns:'Table',ArticleSweep:'Text',MarketStack:'Chart',TierPyramid:'Chart',
+  CashSplit:'Flowchart',
   LedgerRelay:'Table',
   TrendBand:'Chart',LimitLine:'Chart',ShareRing:'Chart',AllocationShift:'Chart',LedgerReveal:'Table',RouteDetour:'Flowchart',SplitRejoin:'Flowchart',FactorDeck:'Card',
   EvidenceBoundary:'Chart',
@@ -29,20 +30,19 @@ const objects: Record<string, string> = {
   RateCalendar:'Timeline',SelectionWall:'Card',
   GalleryRelay:'Media',RegionLift:'Screenshot',ChatExchange:'Message',SubjectRelay:'Media',BeforeAfter:'Media',WindowStack:'Window',WordRelay:'Text',ScaleGrid:'Grid',
   KeywordReveal:'Text',KeywordCaption:'Text',InterviewHook:'Text',RenaissanceTurn:'Text',
-  SkydiveEmailQuestion:'Message',SkydiveReplyReveal:'Message',PhoneApproval:'Message',
-  StepChain:'Flowchart',GitHubWorkflowHandoff:'Flowchart',SkydiveTaskFlow:'Flowchart',FeedbackLoop:'Flowchart',GovernanceBridge:'Flowchart',
-  AgentGrid:'Grid',AgentReroute:'Grid',SiliconStory:'Chip',EvidenceChecklist:'Card',LogoGroups:'Card',CardMerge:'Card',
+
+  StepChain:'Flowchart',GitHubWorkflowHandoff:'Flowchart',FeedbackLoop:'Flowchart',
+  AgentGrid:'Grid',EvidenceChecklist:'Card',LogoGroups:'Card',CardMerge:'Card',
   CompareBars:'Chart',GitHubTrendOpening:'Chart',GitHubStarDifference:'Chart',StarGain:'Number',RankReveal:'Number',
   TimeFold:'Calendar',ParallelClock:'Clock',HorizonRuler:'Timeline',HorizonSteps:'Timeline',PredictionGap:'Timeline',
-  Focus:'Screenshot',ScreenshotSpot:'Screenshot',Pointer:'Screenshot',GitHubRepoEvidence:'Window',SkydiveInterfaceDemo:'Window',
+  Focus:'Screenshot',ScreenshotSpot:'Screenshot',
   TerminalRun:'Window',ScreenExpand:'Window',MorphWindow:'Window',ChapterWindow:'Window',DockTitle:'Text',ChapterMarker:'Number',
   MediaWall:'Media',SubjectBridge:'Media',Handoff:'Media',
 };
 
 export function sourceOf(s: Spec, example?: Example) {
   const source = example?.source ?? '';
-  if (/^GitHub/i.test(source || s.id)) return 'GitHub Weekly';
-  if (/^Skydive/i.test(source || s.id)) return 'Skydive';
+  if (/^GitHub/i.test(source)) return 'GitHub Weekly';
   if (/^Kling/i.test(source)) return 'Kling 4.5';
   if (/Dalio/i.test(source)) return 'Dalio interview';
   if (/Altman|a16z/i.test(source)) return 'Altman interview';
@@ -53,7 +53,7 @@ export function componentInfo(s: Spec, example?: Example) {
   const meta = motionMeta[s.id];
   const source = sourceOf(s, example);
   const object = objects[s.id] ?? 'Other';
-  const reuse = ['SiliconStory','AgentReroute','GitHubRepoEvidence','SkydiveInterfaceDemo','GovernanceBridge','RenaissanceTurn'].includes(s.id)
+  const reuse = ['RenaissanceTurn'].includes(s.id)
     ? 'Adapt scene' : example?.media.length ? 'Replace media' : 'Edit parameters';
   const text = [s.id,s.name,s.group,meta?.usage,meta?.description,meta?.adaptation,meta?.tags,object,source,example?.source,
     source === 'Altman interview' ? 'Interview analysis' : '',reuse].join(' ');
@@ -75,15 +75,17 @@ export const chapterStyles = [
 ];
 
 // Group only the gallery. Timeline and preset IDs always refer to the actual renderer.
-export const archived = new Set(['BootRace','ChipFlyover','SiliconStory','GovernanceBridge']);
+export const archived = new Set<string>();
 const parents = new Map(Object.entries({
-  PaperStack:'DocumentOpen', StockEvent:'CurveTrace', DeltaMeasure:'TrendBand',
+   StockEvent:'CurveTrace', DeltaMeasure:'TrendBand',
   ColumnArc:'LedgerReveal', ReportZoom:'LedgerReveal', BillBridge:'RouteDetour',
   GalleryRelay:'MediaWall', RankReveal:'GitHubTrendOpening', ChapterWindow:'KeywordReveal',
   ScreenshotSpot:'RegionLift', ScreenExpand:'MorphWindow', SubjectBridge:'SubjectRelay',
-  Handoff:'DockTitle', GitHubRepoEvidence:'Focus', GitHubWorkflowHandoff:'StepChain',
-  SkydiveTaskFlow:'StepChain', SkydiveInterfaceDemo:'MorphWindow', PredictionGap:'HorizonSteps',
+  Handoff:'DockTitle',  GitHubWorkflowHandoff:'StepChain',
+    PredictionGap:'HorizonSteps',
   AgentGrid:'ScaleGrid',
+  RecordFocus:'ListExpand',HorizonRuler:'HorizonSteps',WindowStack:'MediaWall',
+  RequestFork:'RouteDetour',
 }));
 export const familyOf = (id:string) => parents.get(id) ?? id;
 export function familyStyles(specs:Spec[], id:string) {
@@ -93,8 +95,8 @@ export function familyStyles(specs:Spec[], id:string) {
 const galleryPriority = new Map(['GitHubTrendOpening','ChapterMarker','KeywordReveal','DockTitle','StarGain',
   'CapRace','ModelBoard','AreaLayers','LedgerRelay',
   'WordRelay','BottleneckFlow','OneChange','RateCalendar','ParallelClock','FeedbackLoop',
-  'WindowStack','SelectionWall','LogoGroups','SkydiveEmailQuestion','HorizonSteps',
-  'RegionLift','BeforeAfter','RenaissanceTurn','SkydiveReplyReveal','PhoneApproval','GitHubStarDifference','CardMerge','EvidenceBoundary']
+  'WindowStack','SelectionWall','LogoGroups','HorizonSteps',
+  'RegionLift','BeforeAfter','PhoneApproval','RenaissanceTurn','GitHubStarDifference','CardMerge','EvidenceBoundary']
   .map((id,index)=>[id,index]));
 
 export function componentCards(specs:Spec[], examples:ReadonlyMap<string,Example>, query:string, group:string, accepts:(s:Spec)=>boolean=()=>true) {

@@ -1,5 +1,5 @@
 import React, {type ReactNode} from 'react';
-import {AbsoluteFill} from 'remotion';
+import {AbsoluteFill,useVideoConfig} from 'remotion';
 import {mix,p,q,textWidth,wipe} from '../../motion';
 import {S} from '../core/theme';
 import {useT} from '../core/ui';
@@ -37,20 +37,27 @@ function Line({value,max,width,t,start,accent=false}:{value:string;max:number;wi
 
 export function MotionWall({data,media,marks=defaults}:{data:Params;media:ReactNode[];marks?:number[]}) {
   const t=useT(),[a,b,c,d]=marks;
-  const {x,y,turn,back,front,w,cx,cy,roll,radius}=wallPose(t,+data.angle,+data.drift,marks);
+  const {width,height}=useVideoConfig(),compact=width<=height;
+  const pose=wallPose(t,+data.angle,+data.drift,marks);
+  const {turn,back,front,roll,radius}=pose;
+  const x=compact?pose.x-368:pose.x,y=compact?height*.15:pose.y,angle=turn*Math.PI/180;
+  const w=compact?mix(mix(904,tile,back),width,front):pose.w;
+  const cx=compact?540+(x*Math.cos(angle)-y*Math.sin(angle))*back*(1-front):pose.cx;
+  const cy=compact?mix(mix(height*.67,height/2+x*Math.sin(angle)+y*Math.cos(angle),back),height/2,front):pose.cy;
   const focus=1-back+front;
   const titleOut=q(t,a,a+.38),questionOut=q(t,c-.23,c+.06);
   const tracking=q(t,a+.12,b)*(1-q(t,c,c+.49));
   const tiles:ReactNode[]=[];
-  for(let r=-3;r<=3;r++) {
+  const extent=compact?5:3;
+  for(let r=-extent;r<=extent;r++) {
     const stagger=r%2*.45;
     const base=Math.round(-x/pitch-stagger);
     for(let col=base-3;col<=base+3;col++) {
       if(!r&&!col) continue;
       const u=x+(col+stagger)*pitch,v=y+r*row;
-      if(Math.abs(u)>1460||Math.abs(v)>980)continue;
+      if(Math.abs(u)>1460||Math.abs(v)>(compact?1440:980))continue;
       const index=((r*5+col+120)%12)+1;
-      tiles.push(<div key={`${r}/${col}`} style={{position:'absolute',left:960+u-tile/2,top:540+v-(row-22)/2,
+      tiles.push(<div key={`${r}/${col}`} style={{position:'absolute',left:width/2+u-tile/2,top:height/2+v-(row-22)/2,
         width:tile,height:row-22,overflow:'hidden',borderRadius:14}}>{media[index]}</div>);
     }
   }
@@ -65,7 +72,7 @@ export function MotionWall({data,media,marks=defaults}:{data:Params;media:ReactN
         width:40,height:40,border:`7px solid ${S.accent}`,borderWidth:'7px 0 0 7px',opacity:tracking,
         transform:`scale(${i%2?-1:1},${i>=2?-1:1})`}}/>)}
     </div>
-    {data.titles===1&&front<1&&<div style={{position:'absolute',left:112,top:516,transform:'translateY(-50%)',
+    {data.titles===1&&front<1&&<div style={{position:'absolute',left:compact?72:112,top:compact?height*.08:516,transformOrigin:'left top',transform:compact?height===width?'scale(.7)':'none':'translateY(-50%)',
       opacity:1-questionOut,textShadow:'0 8px 30px #0006'}}>
       <div style={{display:'flex',alignItems:'center',gap:20,fontFamily:S.mono,fontWeight:700,color:'white',
         fontSize:Math.min(37,590/textWidth(String(data.label),1)),marginBottom:24}}>

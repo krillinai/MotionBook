@@ -5,12 +5,12 @@
 **Motion graphics for narrated videos, built with React and Remotion**
 
 Count up to a number, highlight a phrase or walk through a chart.<br>
-Set the copy, data, timing and accent color in code.
+Edit the copy, data, timing and colors in the [online playground](https://krillinai.github.io/MotionBook/), then copy a preset or a Remotion scene.
 
 <p>
-  <a href="docs/catalog.md"><img src="docs/brand/components.svg" height="22" alt="101 components"></a>
+  <a href="docs/catalog.md"><img src="docs/brand/components.svg" height="22" alt="85 components"></a>
   <a href="#gallery"><img src="docs/brand/previews.svg" height="22" alt="42 animated previews"></a>
-  <a href="docs/guide.md"><img src="docs/brand/format.svg" height="22" alt="16:9 landscape"></a>
+  <a href="website/README.md"><img src="docs/brand/format.svg" height="22" alt="16:9, 9:16 and 1:1"></a>
 </p>
 
 [**Quick start**](#quick-start) · [Gallery](#gallery) · [Compare settings](#compare-settings) · [Component index](docs/catalog.md) · [Guide](docs/guide.md)
@@ -18,6 +18,10 @@ Set the copy, data, timing and accent color in code.
 </div>
 
 ## Gallery
+
+[Browse all 70 motions](https://krillinai.github.io/MotionBook/?view=all) or start with [8 featured picks](https://krillinai.github.io/MotionBook/). Related styles share one editor. Select a style from the menu above the preview, or search by name to open it directly.
+
+Try [Ranking Opener](https://krillinai.github.io/MotionBook/?view=all#GitHubTrendOpening). Paste a list of names and values, then switch between landscape (1920 × 1080), portrait (1080 × 1920) and square (1080 × 1080). **Copy code** uses the selected dimensions. [Playground guide](website/README.md)
 
 [Openers](#openers-and-emphasis) · [Chapters](#chapters-and-transitions) · [Numbers](#numbers-and-charts) · [Flows](#structures-and-flows) · [Interfaces](#interfaces-and-actions) · [Trends](#trends-and-scale) · [Documents](#documents-and-tables) · [Time](#time-and-progress) · [Rankings](#rankings-and-benchmarks) · [Captions](#captions-and-quotes) · [Cards](#cards-and-checklists) · [Media](#media-and-transitions)
 
@@ -55,21 +59,21 @@ Select a preview to enlarge it or a name to read the source. [Browse all compone
 
 ### Structures and Flows
 
-[Exploded Layers](src/diagrams/LayerStack.tsx) · [Payment Split](src/diagrams/MarketStories.tsx) · [Split and Rejoin](src/diagrams/Explain.tsx)
+[Process Bottleneck](src/editorial/NarrativeBeats.tsx) · [Payment Split](src/diagrams/MarketStories.tsx) · [Split and Rejoin](src/diagrams/Explain.tsx)
 
 <p>
-  <a href="docs/previews/layers.gif"><img src="docs/previews/layers.gif" width="32%" alt="Seven layers separate, highlight the middle layer and close"></a>
+  <a href="docs/previews/bottleneck-flow.gif"><img src="docs/previews/bottleneck-flow.gif" width="32%" alt="Work queues at a bottleneck and clears"></a>
   <a href="docs/previews/flow.gif"><img src="docs/previews/flow.gif" width="32%" alt="A $100 payment splits into $85 and $15 streams"></a>
   <a href="docs/previews/fork.gif"><img src="docs/previews/fork.gif" width="32%" alt="Chip purchases and extra power capacity feed into one budget request"></a>
 </p>
 
 ### Interfaces and Actions
 
-[Terminal Output](src/titles/Titles.tsx) · [Phone Approval](src/screens/PhoneApproval.tsx) · [Card Merge](src/screens/Screens.tsx)
+[Terminal Output](src/titles/Titles.tsx) · [Chat Replies](src/editorial/NarrativeBeats.tsx) · [Card Merge](src/screens/Screens.tsx)
 
 <p>
   <a href="docs/previews/terminal.gif"><img src="docs/previews/terminal.gif" width="32%" alt="A terminal types a command and zooms in on its output"></a>
-  <a href="docs/previews/phone.gif"><img src="docs/previews/phone.gif" width="32%" alt="A phone requests approval to send a preview"></a>
+  <a href="docs/previews/chat-exchange.gif"><img src="docs/previews/chat-exchange.gif" width="32%" alt="A question is followed by three replies"></a>
   <a href="docs/previews/merge.gif"><img src="docs/previews/merge.gif" width="32%" alt="Script, Review and Export appear before Review moves to the center"></a>
 </p>
 
@@ -85,10 +89,10 @@ Select a preview to enlarge it or a name to read the source. [Browse all compone
 
 ### Documents and Tables
 
-[Open Document](src/editorial/ArchiveReading.tsx) · [Passage Highlight](src/diagrams/CrossEpisode.tsx) · [Table Reveal](src/diagrams/Explain.tsx)
+[Expand Two Rows](src/editorial/ArchiveReading.tsx) · [Passage Highlight](src/diagrams/CrossEpisode.tsx) · [Table Reveal](src/diagrams/Explain.tsx)
 
 <p>
-  <a href="docs/previews/open.gif"><img src="docs/previews/open.gif" width="32%" alt="A file opens and the title Model report comes into focus"></a>
+  <a href="docs/previews/list-expand.gif"><img src="docs/previews/list-expand.gif" width="32%" alt="Two adjacent rows move into focus"></a>
   <a href="docs/previews/highlight.gif"><img src="docs/previews/highlight.gif" width="32%" alt="A sentence about a 50% input price cut stands out in its paragraph"></a>
   <a href="docs/previews/table.gif"><img src="docs/previews/table.gif" width="32%" alt="The Serve row reveals a June value of 132"></a>
 </p>
@@ -284,9 +288,9 @@ validate(preset);
 
 **Why do some shots show placeholders?** Screen, gallery and screenshot effects need your media. Presets store parameters, not files. Check the crop and focal point after replacing an asset. [Media and timing](docs/guide.md#media-and-timing)
 
-**Why are there fewer cards than IDs?** Related components share a card. Some legacy components are available only for existing projects. One ID, `ChapterMarker`, has three styles. [See the index](docs/catalog.md)
+**Why are there fewer cards than IDs?** Related components share a card. One ID, `ChapterMarker`, has three styles. [See the index](docs/catalog.md)
 
-**How do I export a video?** Render the registered composition from your Remotion project. MotionBook provides components and presets, not a standalone editor. `npm run check:all` only runs checks. The command in the terminal animation is sample copy.
+**How do I export a video?** Choose **Copy code** in the playground and register the scene in your Remotion project. Render the registered composition there. **Download JSON** saves an editable preset; it does not encode video.
 
 ## Source map
 

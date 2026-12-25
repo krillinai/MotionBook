@@ -102,9 +102,13 @@ function LiveInset({box:[x,y,w,h],show,children}:{box:Region;show:number;childre
   </AbsoluteFill>;
 }
 
-export function SpeakerCredit({name,title}:{name:string;title?:string}) {
+export function SpeakerCredit({name,title,inline=false}:{name:string;title?:string;inline?:boolean}) {
   const frame=useCurrentFrame(),{fps}=useVideoConfig();
   const t=(frame+1)/fps, enter=p(t,0,.4), sub=p(t,.09,.48);
+  if(inline)return <div style={{opacity:enter,transform:`translateX(${-26*(1-enter)}px)`,whiteSpace:'nowrap'}}>
+    <b style={{fontSize:Math.min(52,625/textWidth(name,1))}}>{name}</b>
+    {title&&<div style={{marginTop:6,color:S.muted,opacity:sub,fontSize:Math.min(34,625/textWidth(title,1))}}>{title}</div>}
+  </div>;
   return <AbsoluteFill style={{fontFamily:S.body,color:'#fafbf6',whiteSpace:'nowrap',pointerEvents:'none'}}>
     <AbsoluteFill style={{background:'radial-gradient(ellipse 890px 390px at 0 0,#050807d9,transparent)',opacity:enter}}/>
     <div style={{position:'absolute',left:103,top:83,padding:'16px 30px 18px',lineHeight:1.26,
@@ -154,11 +158,11 @@ function Metric({layer,show}:{layer:Extract<ShotLayer,{type:'metric'}>;show:numb
   </AbsoluteFill>;
 }
 
-function Locator({box:[x,y,w,h],amount}:{box:Region;amount:number}) {
+export function Locator({box:[x,y,w,h],amount,canvas=[1920,1080]}:{box:Region;amount:number;canvas?:[number,number]}) {
   const inset=10+20*(1-amount);
-  const width=1920*w+2*inset, height=1080*h+2*inset;
+  const width=canvas[0]*w+2*inset, height=canvas[1]*h+2*inset;
   const edge=Math.min(width*.29,height*.31,48);
-  return <div style={{position:'absolute',left:1920*x-inset,top:1080*y-inset,width,height,opacity:amount,
+  return <div style={{position:'absolute',left:canvas[0]*x-inset,top:canvas[1]*y-inset,width,height,opacity:amount,
     boxShadow:'0 0 0 2400px #070c095c,0 12px 32px #070c091c',borderRadius:10}}>
     {[0,1,2,3].map(i=><div key={i} style={{position:'absolute',width:edge,height:edge,
       [i%2?'right':'left']:0,[i>=2?'bottom':'top']:0,border:`5px solid ${S.accent}`,borderWidth:'5px 0 0 5px',

@@ -1,55 +1,95 @@
 import {lazy, Suspense, useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import {Bookmark, BookOpen, Github, Search, X, Play, ArrowUpRight} from 'lucide-react';
-import entries from './gallery.json';
+import {Bookmark, BookOpen, Github, Search, X, Play, ArrowUpRight, Pause, Repeat, RotateCcw, Columns2} from 'lucide-react';
+import {entries,featured} from './library';
+import {studyFor,studyPreset,reflows} from '../src/studies';
+import {StudyArt} from '../src/StudyArt';
+import {reduced,useClock} from './Playback';
+const Live=lazy(()=>import('./Live'));
+const Compare=lazy(()=>import('./Live').then(m=>({default:m.Compare})));
 import './style.css';
 
 const Editor = lazy(() => import('./Editor'));
 const repo = 'https://github.com/krillinai/MotionBook';
 const assets = `${import.meta.env.BASE_URL}generated/`;
-const categories = ['All', 'Openers', 'Chapters', 'Data', 'Processes', 'Interfaces', 'Media'];
+const categories = ['All', 'Multi-format', 'Type', 'Transitions', 'Openers', 'Chapters', 'Data', 'Processes', 'Interfaces', 'Media'];
 type Entry = typeof entries[number];
+const views = ['Featured','All motions','Compare','Saved'] as const;
+type View = typeof views[number];
+function currentView():View {
+  const value=new URLSearchParams(location.search).get('view');
+  return views.find(v=>v.split(' ')[0].toLowerCase()===value)??'Featured';
+}
 const storageKey = 'motionbook.saved.v1';
 
 function savedKeys(): string[] {
   try {
     const keys = JSON.parse(localStorage.getItem(storageKey) || '[]');
-    return Array.isArray(keys) ? keys : [];
+    return Array.isArray(keys) ? keys.filter(key=>entries.some(e=>e.key===key)) : [];
   } catch { return []; }
 }
 
-function Card({item, saved, toggle}: {item: Entry; saved: boolean; toggle: () => void}) {
-  const [active, setActive] = useState(false);
-  const link = useRef<HTMLAnchorElement>(null);
-  useEffect(() => {
-    if (!active) return;
-    const observer = new IntersectionObserver(([entry]) => {if (!entry.isIntersecting) setActive(false);});
-    observer.observe(link.current!);
-    return () => observer.disconnect();
-  }, [active]);
-  const src = assets + item.asset;
-  return <article>
-    <a ref={link} href={`#${item.key}`} onClick={() => setActive(false)}
-      onPointerEnter={e => e.pointerType === 'mouse' && !matchMedia('(prefers-reduced-motion: reduce)').matches && setActive(true)}
-      onPointerLeave={() => setActive(false)} onBlur={() => setActive(false)}>
-      <div className="art">
-        <img loading={item.order < 6 ? 'eager' : 'lazy'} src={`${src}.webp`} alt=""/>
-        {active && <img src={`${src}.gif`} alt=""/>}
-        <ArrowUpRight size={18}/>
-      </div>
-      <span>{item.name}</span>
+type Playback = {active:string; start:(key:string)=>void; rate:number; loop:boolean; blocked:boolean};
+function Card({item,saved,toggle,play}:{item:Entry;saved:boolean;toggle:()=>void;play:Playback}){
+  const ref=useRef<HTMLElement>(null);
+  const study=studyFor(item.id);
+  const poster=Math.round((study?.poster??0)*30);
+  const [visible,setVisible]=useState(false);
+  const frames=Math.round(item.seconds*30);
+  const active=play.active===item.key;
+  const clock=useClock(frames,visible&&active&&!play.blocked,play.rate,play.loop,poster);
+  useEffect(()=>{
+    const observer=new IntersectionObserver(([e])=>setVisible(e.isIntersecting));
+    observer.observe(ref.current!);
+    return ()=>observer.disconnect();
+  },[]);
+  useEffect(()=>{
+    if(active)clock.replay();else {clock.setRunning(false);clock.seek(poster);}
+  },[active]);
+  function replay(){if(active)clock.replay();else play.start(item.key);}
+  const Icon=active&&clock.running?Pause:Play;
+  return <article ref={ref}>
+    <a className="art" aria-label={'Edit '+item.name} href={'#'+item.key}
+      onPointerEnter={e=>{if(e.pointerType==='mouse'&&!reduced()&&!active)play.start(item.key);}}>
+      {study?<StudyArt preset={studyPreset(study)} progress={clock.frame/(frames-1)}/>:
+       <><img loading="lazy" src={assets+item.asset+'.webp'} alt=""/>
+       {visible&&active&&!play.blocked&&<Suspense fallback={null}><div className="live"><Live id={item.id} itemKey={item.key} frame={clock.frame}/></div></Suspense>}</>}
+      <span className="edit"><ArrowUpRight size={19}/></span>
+      {active&&<span className="progress" style={{width:100*clock.frame/(frames-1)+'%'}}/>}
     </a>
-    <button className="icon save" aria-label={`Save ${item.name}`} title={saved ? 'Remove from saved' : 'Save'}
-      aria-pressed={saved} onClick={toggle}><Bookmark size={17} fill={saved ? 'currentColor' : 'none'}/></button>
+    <div className="caption">
+      <button className="icon" title={(Icon===Play?'Play ':'Pause ')+item.name} onClick={()=>active?clock.toggle():replay()}><Icon size={15} fill="currentColor"/></button>
+      <a href={'#'+item.key}>{item.name}</a>
+      <small>{item.seconds.toFixed(1)}s</small>
+      <button className="icon" title={'Replay '+item.name} onClick={replay}><RotateCcw size={16}/></button>
+      <button className="icon" title={(saved?'Unsave ':'Save ')+item.name} aria-pressed={saved} onClick={toggle}><Bookmark size={17} fill={saved?'currentColor':'none'}/></button>
+    </div>
   </article>;
 }
 
+function Rate({value,change}:{value:number;change:(n:number)=>void}){
+  return <select className="rate" aria-label="Preview speed" value={value} onChange={e=>change(+e.target.value)}>
+    {[.25,.5,.75,1,1.5,2].map(n=><option key={n} value={n}>{n}x</option>)}</select>;
+}
 function App() {
   const [hash, setHash] = useState(location.hash.slice(1));
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
   const [saved, setSaved] = useState(savedKeys);
-  const [onlySaved, setOnlySaved] = useState(false);
+  const [view,setView]=useState<View>(currentView);
+  function switchView(next:View) {
+    const url=new URL(location.href);
+    if(next==='Featured')url.searchParams.delete('view');
+    else url.searchParams.set('view',next.split(' ')[0].toLowerCase());
+    history.replaceState(null,'',url);
+    setView(next);setCategory('All');setQuery('');
+  }
+  const onlySaved=view==='Saved';
+  const shelf=view==='Featured'?featured:entries;
+  const filters=view==='Featured'?categories.filter(c=>c==='All'||c==='Multi-format'||featured.some(e=>e.group.startsWith(c))):categories;
+  const [active,start]=useState(()=>reduced()?'':'Rise');
+  const [loop,setLoop]=useState(true);
+  const [rate,setRate]=useState(1);
   const search = useRef<HTMLInputElement>(null);
   const [key, config] = hash.split('?');
   const selected = entries.find(item => item.key === key);
@@ -61,14 +101,14 @@ function App() {
   useEffect(() => {
     const update = () => setHash(location.hash.slice(1));
     const shortcut = (event: KeyboardEvent) => {
-      if (!location.hash && event.key === '/' && document.activeElement !== search.current) {
+      if (view!=='Compare' && !location.hash && event.key === '/' && document.activeElement !== search.current) {
         event.preventDefault(); search.current?.focus();
       }
     };
     window.addEventListener('hashchange', update);
     window.addEventListener('keydown', shortcut);
     return () => {window.removeEventListener('hashchange', update); window.removeEventListener('keydown', shortcut);};
-  }, []);
+  }, [view]);
   useEffect(() => {
     if (selected) dialog.current?.showModal(); else dialog.current?.close();
     document.title = selected ? `${selected.name} | MotionBook` : 'MotionBook';
@@ -80,34 +120,43 @@ function App() {
   };
   const words = query.trim().toLowerCase();
   const matching = new Map<string, Entry>();
-  for (const item of entries) {
+  for (const item of shelf) {
     if (onlySaved && !saved.includes(item.key)) continue;
-    if (category !== 'All' && !item.group.startsWith(category)) continue;
-    const text = `${item.name.toLowerCase()} ${item.search}`;
+    if (category !== 'All' && !(category==='Multi-format'&&reflows(item.id)) && !item.group.startsWith(category)
+        && !(category==='Type' && /Keyword|Word|Caption|Title/.test(item.id))
+        && !(category==='Transitions' && item.group.includes('Transitions') && item.id!=='ChapterMarker')) continue;
+    const text = `${item.key.toLowerCase()} ${item.name.toLowerCase()} ${item.search}`;
     if (!words.split(/\s+/).every(word => text.includes(word))) continue;
     const slot = onlySaved ? item.key : item.family;
-    if (!matching.has(slot) || [item.name, item.id].some(s => s.toLowerCase() === words)) matching.set(slot, item);
+    const previous=matching.get(slot);
+    const exact=(entry:Entry)=>[entry.name,entry.key,entry.id].some(s=>s.toLowerCase()===words);
+    if (!previous || exact(item) || (!exact(previous)&&item.key===slot)) matching.set(slot,item);
   }
   return <>
     <header><div className="wrap bar">
       <a className="brand" href={import.meta.env.BASE_URL}><img src={`${assets}mark.svg`} alt="" width="33" height="33"/>MotionBook</a>
-      <div className="search"><Search size={17}/><input ref={search} aria-label="Search motions" placeholder="Search motions" value={query} onChange={e => setQuery(e.target.value)}
-        onKeyDown={e => {if (e.key === 'Escape') { setQuery(''); search.current?.blur(); }}}/>
-        {query ? <button className="icon" title="Clear search" onClick={() => setQuery('')}><X size={16}/></button> : <kbd>/</kbd>}
-      </div>
+      <nav aria-label="Views">{views.map(v=><button key={v} aria-pressed={view===v} onClick={()=>switchView(v)}>
+        {v==='Saved'?<Bookmark size={16}/>:v==='Compare'?<Columns2 size={16}/>:null}{v}</button>)}</nav>
       <div className="links"><a href={`${repo}/blob/main/docs/guide.md`} target="_blank" rel="noreferrer" aria-label="Guide"><BookOpen size={17}/><span>Guide</span></a>
         <a href={repo} target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={18}/><span>GitHub</span></a></div>
     </div></header>
     <main className="wrap">
-      <div className="filters"><nav aria-label="Categories">{categories.map(c => <button key={c} aria-pressed={category === c} onClick={() => setCategory(c)}>{c}</button>)}</nav>
-        <select aria-label="Category" value={category} onChange={e => setCategory(e.target.value)}>
-          {categories.map(c => <option key={c} value={c}>{c === 'All' ? 'All motions' : c}</option>)}
-        </select>
-        <button className="saved" aria-pressed={onlySaved} title="Saved motions" onClick={() => setOnlySaved(!onlySaved)}><Bookmark size={16}/><span>Saved</span></button>
+      <div className="heading">
+        <h1>{view==='Featured'?'Featured motions':view==='All motions'?view:onlySaved?'Saved motions':'Compare motions'}{view!=='Compare'&&<sup>{matching.size}</sup>}</h1>
+        {view!=='Compare'&&<div className="search"><Search size={18}/><input ref={search} aria-label="Search motions" placeholder="Search motions" value={query} onChange={e=>setQuery(e.target.value)}
+          onKeyDown={e=>{if(e.key==='Escape'){setQuery('');search.current?.blur();}}}/>
+          {query?<button className="icon" title="Clear search" onClick={()=>setQuery('')}><X size={16}/></button>:<kbd>/</kbd>}</div>}
+        {view==='Compare'&&<Rate value={rate} change={setRate}/>}
       </div>
-      <div className="grid">{Array.from(matching.values(), item => <Card key={item.key} item={item} saved={saved.includes(item.key)} toggle={() => toggle(item.key)}/>)}</div>
-      {!matching.size && <div className="empty">{onlySaved && !saved.length ? 'No saved motions yet' : 'No matching motions'}
-        <button onClick={() => {setQuery(''); setCategory('All'); setOnlySaved(false);}}>Show all</button></div>}
+      {view==='Compare'?<Suspense fallback={<p>Loading comparisons...</p>}><Compare enabled={!selected} rate={rate} loop={loop} setLoop={setLoop}/></Suspense>:<>
+      <div className="filters"><nav aria-label="Categories">{filters.map(c=><button key={c} aria-pressed={category===c} onClick={()=>setCategory(c)}>{c}</button>)}</nav>
+        <select aria-label="Category" value={category} onChange={e=>setCategory(e.target.value)}>{filters.map(c=><option key={c} value={c}>{c==='All'?'All categories':c}</option>)}</select>
+        <div className="tools"><button className="icon" title="Loop previews" aria-pressed={loop} onClick={()=>setLoop(!loop)}><Repeat size={18}/></button><Rate value={rate} change={setRate}/></div>
+      </div>
+      <div className="grid">{Array.from(matching.values(),item=><Card key={item.key} item={item} saved={saved.includes(item.key)} toggle={()=>toggle(item.key)} play={{active,start,rate,loop,blocked:!!selected}}/>)}</div>
+      {!matching.size&&<div className="empty">{onlySaved&&!saved.length?'No saved motions yet':'No matching motions'}
+        <button onClick={()=>{switchView('All motions');if(view==='Featured')setQuery(query);}}>
+          {view==='Featured'&&words?'Search all motions':'Show all motions'}</button></div>}</>}
     </main>
     <dialog ref={dialog} aria-label={selected?.name} onCancel={e => {e.preventDefault(); close();}}
       onClick={e => {if (e.target === dialog.current) close();}}>

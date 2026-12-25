@@ -1,7 +1,7 @@
 import React, { ReactNode } from 'react';
-import { AbsoluteFill, Img, staticFile } from 'remotion';
+import { AbsoluteFill, Img, staticFile, useVideoConfig } from 'remotion';
 import { abs, between, Box, Media, textBase, useT } from '../core/ui';
-import { clamp, mix, p, q, quintic, requireTimes, springAt } from '../../motion';
+import { clamp, mix, p, q, quintic, requireTimes, springAt, textWidth } from '../../motion';
 import { S } from '../core/theme';
 
 export function cropPose(source: { w: number; h: number }, target: Box, box: Box, u: number) {
@@ -54,6 +54,8 @@ export function ScreenshotSpot({
 }) {
   const t = useT();
   requireTimes(push, mark, lift);
+  const {width,height}=useVideoConfig();
+  if(width<=height)box={x:64,y:height*.2,w:width-128,h:height*.6};
   const { s, left, top } = cropPose(source, target, box, quintic(t, push, push + 0.6));
   const u = p(t, mark, mark + 0.35),
     v = p(t, lift, lift + 0.35);
@@ -128,6 +130,8 @@ export function CardMerge({
 }) {
   const t = useT();
   requireTimes(...cues, merge);
+  const {width,height}=useVideoConfig(),compact=width<=height;
+  const pitch=height*.29,thumbH=pitch-94,thumbW=thumbH*16/9;
   const m = quintic(t, merge, merge + 0.6),
     ks = cues.map((a) => clamp(springAt(t, a, 0.5)));
   const offset = 960 - (ks.reduce((s, k) => s + 600 * k, 0) - 40) / 2;
@@ -138,7 +142,10 @@ export function CardMerge({
         const focused = i === focusIndex;
         if (k === 0 || (!focused && m >= 0.625)) return null;
         const x = offset + ks.slice(0, i).reduce((s, e) => s + 600 * e, 0) - 280 * (1 - k);
-        const b = between(
+        const b = compact?between(
+          {x:(width-thumbW)/2,y:height*.07+i*pitch,w:thumbW,h:thumbH},
+          {x:60,y:height/2-270,w:960,h:540},m
+        ):between(
           { x, y: 232, w: 560, h: 315 },
           focused
             ? into
@@ -163,11 +170,11 @@ export function CardMerge({
               style={{
                 position: 'absolute',
                 left: b.x,
-                top: 581,
+                top: compact?b.y+b.h+12:581,
                 width: b.w,
                 textAlign: 'center',
                 opacity: 1 - clamp(m * 2.5),
-                ...textBase(66),
+                ...textBase(compact?Math.min(46,thumbW/textWidth(card.label,1)):66),
               }}
             >
               {card.label}
@@ -209,7 +216,7 @@ export function ScreenExpand({
             position: 'absolute',
             width: 130,
             height: 124,
-            left: 923,
+            left: 'calc(50% - 65px)',
             bottom: -124,
             background: S.line,
           }}
@@ -219,7 +226,7 @@ export function ScreenExpand({
             position: 'absolute',
             width: 465,
             height: 21,
-            left: 755,
+            left: 'calc(50% - 232.5px)',
             bottom: -142,
             borderRadius: 12,
             background: S.line,

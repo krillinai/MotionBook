@@ -1,5 +1,5 @@
 import React, { ReactNode } from 'react';
-import { AbsoluteFill } from 'remotion';
+import { AbsoluteFill, useVideoConfig } from 'remotion';
 import { abs, between, Box, useT } from '../core/ui';
 import { clamp, mix, p, q, quintic, requireTimes } from '../../motion';
 import { S } from '../core/theme';
@@ -30,7 +30,9 @@ export function windowPose(t: number, from: WindowPose, moves: readonly Move[]):
 
 type WindowProps = { from: WindowPose; moves: readonly Move[]; children: ReactNode };
 export function MorphWindow({ from, moves, children }: WindowProps) {
-  const b = windowPose(useT(), from, moves);
+  const {width,height}=useVideoConfig();
+  const pose = windowPose(useT(), from, moves);
+  const b=width<=height?{...pose,x:pose.x*width/1920,y:pose.y*height/1080,w:pose.w*width/1920,h:pose.h*height/1080}:pose;
   return (
     <div
       style={{
@@ -114,6 +116,10 @@ export function MediaWall({
 }) {
   const t = useT();
   wallCell(tiles.length, selected);
+  const {width,height}=useVideoConfig();
+  const compact=width<=height;
+  const cols=2,rows=Math.ceil(tiles.length/cols),gap=24;
+  const cw=(width-120-gap)/cols,ch=Math.min(cw,(height-160-gap*(rows-1))/rows);
   requireTimes(at, at + duration);
   const retreat = q(t, at, at + duration * 0.58);
   const mark = q(t, Math.max(0, at - 0.27), at + 0.01) * (1 - q(t, at, at + 0.45 * duration));
@@ -122,9 +128,10 @@ export function MediaWall({
       {tiles.map((tile, i) => {
         const hero = selected === i;
         if (!hero && retreat === 1) return null;
-        const b = wallCell(tiles.length, i);
+        const b = compact?{x:60+i%cols*(cw+gap),y:(height-rows*(ch+gap)+gap)/2+Math.floor(i/cols)*(ch+gap),
+          w:cw,h:ch,radius:20}:wallCell(tiles.length, i);
         const up = p(t, 0.035 * i, 0.035 * i + 0.34);
-        const box = hero ? windowPose(t, b, [{ at, duration, to: into }]) : b;
+        const box = hero ? windowPose(t, b, [{ at, duration, to: compact?{x:0,y:0,w:width,h:height,radius:0}:into }]) : b;
         const scale = hero ? 1 + 0.035 * mark : 1 - 0.13 * retreat;
         return (
           <div

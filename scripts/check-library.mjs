@@ -9,6 +9,8 @@ function checkLanguage(dir) {
   for (const entry of readdirSync(dir, {withFileTypes: true})) {
     if (['node_modules', '.git'].includes(entry.name) || entry.isSymbolicLink()) continue;
     const path = join(dir, entry.name);
+    // Localized screen copy is data. Keep source, including editor controls, English.
+    if (path === join(root, 'website/dist')) continue;
     const invalid = /[\p{Script=Han}\u3000-\u303f\uff01-\uff60]/u;
     if (invalid.test(entry.name)) throw Error(`Use an English filename: ${relative(root, path)}`);
     if (entry.isDirectory()) { checkLanguage(path); continue; }
@@ -22,14 +24,14 @@ checkLanguage(root);
 const required = [
   'catalog.tsx', 'index.ts', 'discovery.ts', 'recommend.ts', 'wall-timing.json',
   'src/screens/MotionWall.tsx',
+  'src/screens/PhoneApproval.tsx',
+  'src/diagrams/LayerStack.tsx',
   'src/diagrams/OneChange.tsx',
-  'src/editorial/BootRace.tsx','src/editorial/BootWorkbench.ts',
   'src/diagrams/ActionContinuity.tsx',
   'src/editorial/EvidenceReading.tsx',
   'src/editorial/ArchiveReading.tsx',
   'src/core/StudyPalette.ts',
   'src/core/ChartMarks.ts',
-  'src/diagrams/LayerStack.tsx',
   'src/charts/TechNumbers.tsx',
   'src/charts/TechCompare.tsx',
   'src/charts/DiagramShots.tsx',
@@ -51,7 +53,6 @@ const required = [
   'src/charts/TimeStories.tsx',
   'src/titles/Lists.tsx',
   'src/core/Packaging.tsx',
-  'src/screens/PhoneApproval.tsx',
   'src/screens/Screens.tsx',
   'src/titles/Titles.tsx',
   'src/registry/catalog.tsx',
@@ -81,16 +82,16 @@ deepStrictEqual(swatches.map(([, id, accent]) => ({id, accent})), colors.map(({i
 
 for (const component of [
   'MotionWall',
+  'PhoneApproval','ChipExplode',
   'OneChange',
-  'BootRace',
-  'MoveToGrid','RequestFork',
+  'RequestFork',
   'DocumentPair','RecordFocus',
-  'DocumentOpen','PageTurn','PaperStack','ListExpand','CurveTrace',
-  'ChipFlyover','ChipExplode','StockEvent','TokenPrice','RankShift',
+  'PageTurn','ListExpand','CurveTrace',
+  'StockEvent','TokenPrice','RankShift',
   'StockWindow','CapRace','TokenSteps','ModelBoard','CadenceGrid',
   'AreaLayers','DeltaMeasure','CrowdLedger','ColumnArc','CardSpotlight',
-  'FundingPartition','ReportZoom','BillBridge','OffsetColumns','ArticleSweep','MarketStack','TierPyramid',
-  'CashSplit','EquityIssue',
+  'ReportZoom','BillBridge','OffsetColumns','ArticleSweep','MarketStack','TierPyramid',
+  'CashSplit',
   'LedgerRelay',
   'FactorDeck','TrendBand','LimitLine','LedgerReveal','ShareRing','AllocationShift','RouteDetour','SplitRejoin',
   'GalleryRelay','RegionLift','ChatExchange','SubjectRelay','BeforeAfter','WindowStack','WordRelay','ScaleGrid',
@@ -100,8 +101,6 @@ for (const component of [
   'FeedbackLoop',
   'HorizonSteps',
   'AgentGrid',
-  'AgentReroute',
-  'SiliconStory',
   'HorizonRuler',
   'TimeFold',
   'RateCalendar','SelectionWall','BottleneckFlow','EvidenceDates','BranchElimination','EvidenceBoundary',
@@ -112,14 +111,12 @@ for (const component of [
   'TerminalRun',
   'RankReveal',
   'StepChain',
-  'PhoneApproval',
   'KeywordCaption',
   'ChapterWindow',
   'EvidenceChecklist',
   'LogoGroups',
   'Focus',
   'ScreenshotSpot',
-  'Pointer',
   'CardMerge',
   'ScreenExpand',
   'MorphWindow',
@@ -127,12 +124,7 @@ for (const component of [
   'Handoff',
   'GitHubTrendOpening',
   'GitHubStarDifference',
-  'GitHubRepoEvidence',
   'GitHubWorkflowHandoff',
-  'SkydiveEmailQuestion',
-  'SkydiveTaskFlow',
-  'SkydiveInterfaceDemo',
-  'SkydiveReplyReveal',
 ]) {
   if (!new RegExp(`\\bid:\\s*'${component}'`).test(source))
     throw new Error(`Missing executable component: ${component}`);

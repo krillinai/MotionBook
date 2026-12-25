@@ -1,71 +1,31 @@
 import React from 'react';
 import {textWidth} from '../../motion';
-import { AbsoluteFill, Img, OffthreadVideo } from 'remotion';
+import { AbsoluteFill, Freeze, Img, OffthreadVideo, useCurrentFrame, useVideoConfig } from 'remotion';
+import {StudyArt} from '../StudyArt';
+import {curves, ease, formats, reflows, studies, studyFor, studyPreset, type Curve, type Format} from '../studies';
+import {StackedScene} from '../StackedScene';
+import {CompactScene} from '../CompactScene';
 import { GalleryRelay, RegionLift, SubjectRelay, BeforeAfter, WindowStack } from '../screens/Showcase';
 import { BottleneckFlow, ChatExchange, WordRelay, ScaleGrid } from '../editorial/NarrativeBeats';
 import { RateCalendar, SelectionWall } from '../editorial/Editorial';
 import { EvidenceBoundary, EvidenceDates } from '../editorial/ShotLayers';
-import {
-  Frame,
-  S,
-  StarGain,
-  CompareBars,
-  RankReveal,
-  StepChain,
-  KeywordReveal,
-  KeywordCaption,
-  DockTitle,
-  ChapterWindow,
-  TerminalRun,
-  MediaWall,
-  SubjectBridge,
-  MorphWindow,
-  ScreenExpand,
-  CardMerge,
-  EvidenceChecklist,
-  PhoneApproval,
-  ScreenshotSpot,
-  Focus,
-  LogoGroups,
-  Pointer,
-  Handoff,
-  center,
-  useT,
-  q,
-  stageBox,
-} from '../../index';
+import {Frame, S, StarGain, CompareBars, RankReveal, StepChain, KeywordReveal, KeywordCaption, DockTitle, ChapterWindow, TerminalRun, MediaWall, SubjectBridge, MorphWindow, ScreenExpand, CardMerge, EvidenceChecklist, ScreenshotSpot, Focus, LogoGroups, Handoff, center, useT, q, stageBox} from '../../index';
 import palettes from '../core/palettes.json';
-import {
-  GitHubRepoEvidence,
-  GitHubStarDifference,
-  GitHubTrendOpening,
-  rankingData,
-  GitHubWorkflowHandoff,
-  SkydiveEmailQuestion,
-  SkydiveInterfaceDemo,
-  SkydiveReplyReveal,
-  SkydiveTaskFlow,
-  InterviewHook,
-  PredictionGap,
-  GovernanceBridge,
-  RenaissanceTurn,
-  caseSceneMeta,
-} from '../editorial/case-scenes';
+import {GitHubStarDifference, GitHubTrendOpening, rankingData, GitHubWorkflowHandoff, InterviewHook, PredictionGap, RenaissanceTurn, caseSceneMeta} from '../editorial/case-scenes';
 import { FeedbackLoop } from '../diagrams/FeedbackLoop';
 import { HorizonSteps, AgentGrid } from '../diagrams/InterviewDiagrams';
-import { AgentReroute, BranchElimination, SiliconStory, HorizonRuler } from '../diagrams/Reasoning';
+import {BranchElimination, HorizonRuler} from '../diagrams/Reasoning';
 import { TimeFold, ParallelClock } from '../charts/TimeStories';
 import {DocumentPair,RecordFocus,rowsOf} from '../editorial/EvidenceReading';
-import {MoveToGrid,RequestFork} from '../diagrams/ActionContinuity';
-import {BootRace,checkRace} from '../editorial/BootRace';
+import {RequestFork} from '../diagrams/ActionContinuity';
 import {MotionWall} from '../screens/MotionWall';
 import {OneChange} from '../diagrams/OneChange';
-import {DocumentOpen,PageTurn,PaperStack,ListExpand,CurveTrace,samples,valuesOf} from '../editorial/ArchiveReading';
+import {PageTurn, ListExpand, CurveTrace, samples, valuesOf} from '../editorial/ArchiveReading';
 import { ChapterMarker } from '../titles/ChapterMarker';
-import {CashSplit,EquityIssue,settlement,issuance} from '../diagrams/MarketStories';
-import {FundingPartition,ReportZoom,BillBridge,OffsetColumns,ArticleSweep,MarketStack,TierPyramid,validateCrossEpisode} from '../diagrams/CrossEpisode';
+import {CashSplit, settlement} from '../diagrams/MarketStories';
+import {ReportZoom, BillBridge, OffsetColumns, ArticleSweep, MarketStack, TierPyramid, validateCrossEpisode} from '../diagrams/CrossEpisode';
+import {PhoneApproval,ChipExplode} from '../../index';
 import {AreaLayers,DeltaMeasure,CrowdLedger,ColumnArc,CardSpotlight,validateDiagrams} from '../charts/DiagramShots';
-import {ChipFlyover,ChipExplode} from '../diagrams/LayerStack';
 import {StockEvent,TokenPrice,RankShift,validateTech} from '../charts/TechNumbers';
 import {StockWindow,CapRace,TokenSteps,ModelBoard,CadenceGrid,validateCompare} from '../charts/TechCompare';
 import {TrendBand,LimitLine,ShareRing,AllocationShift,LedgerReveal,LedgerRelay,RouteDetour,SplitRejoin,FactorDeck,validateExplanation} from '../diagrams/Explain';
@@ -128,14 +88,10 @@ export type MotionMeta = {
 
 export const motionMeta: Record<string, MotionMeta> = {
   MotionWall: { usage: 'Move between a clip and a collection', description: 'Pull a playing clip into a tilted wall, then return it to full screen.', adaptation: 'Keep the same subject playing. Background tiles may repeat and do not indicate quantity.', tags: ['tilted gallery','media wall','continuous zoom'] },
-  DocumentOpen: { usage: 'Introduce a source', description: 'Open a file, zoom in on its first page and highlight the title.', adaptation: 'Keep the file name separate from the title. A mock page is not an original document.', tags: ['archive reading','file','cover'] },
   PageTurn: { usage: 'Review selected pages', description: 'Flip through selected page numbers and hold on the last one.', adaptation: 'Use ascending page numbers and a matching image for each page when citing evidence.', tags: ['archive reading','page turn','book'] },
-  PaperStack: { usage: 'Return to a cover', description: 'Drop sheets into a stack and lift the camera back to the cover.', adaptation: 'Stack thickness does not indicate a page count.', tags: ['archive reading','3D','document'] },
   ListExpand: { usage: 'Adjacent list entries', description: 'Pull two neighboring entries out of a list without reordering them.', adaptation: 'Keep the original order and do not add ranks.', tags: ['archive reading','list','neighbors'] },
   CurveTrace: { usage: 'Read a data point', description: 'Draw a curve and pause at a selected reading.', adaptation: 'Supply evenly spaced nonnegative samples. Distinguish examples from measurements.', tags: ['archive reading','line chart','marker'] },
   OneChange: { usage: 'Prediction and testing', description: 'Change one condition, pause for a prediction, then reveal the outcome.', adaptation: 'Hold the subject and test criteria constant. The result may stay the same.', tags: ['science explainer','hypothesis','controlled experiment'] },
-  BootRace: { usage: 'Build limits and boot times', description: 'Compare two build deadlines and the time each system takes to boot.', adaptation: 'Use only when the left build times out, the right succeeds at least once, and both finish with more time.', tags: ['boot race','3D workbench','rack focus'] },
-  MoveToGrid: { usage: 'Edit accuracy', description: 'Move an entry between columns, then compare two groups of edits.', adaptation: 'Move rather than copy. Use equal totals. The grid does not identify individual errors.', tags: ['object continuity','edit count','move row'] },
   RequestFork: { usage: 'Exceptions and notifications', description: 'Follow a request down the default path or through an exception.', adaptation: 'Specify the condition, notification and both destinations. Arrows do not measure traffic.', tags: ['object continuity','route','ticket','handoff'] },
   DocumentPair: { usage: 'Compare two sources', description: 'Put two short excerpts side by side with their sources.', adaptation: 'Check that the excerpts are comparable. Titles alone do not establish a claim.', tags: ['originals','excerpts','comparison'] },
   RecordFocus: { usage: 'Scope of a test', description: 'Locate one record and reveal the result for that row.', adaptation: 'Keep two to five rows in order. Do not generalize a single result to the entire table.', tags: ['verification','review','record'] },
@@ -147,14 +103,12 @@ export const motionMeta: Record<string, MotionMeta> = {
   CadenceGrid: { usage: 'Annual launch counts', description: 'Build a grid of launches for each of four years.', adaptation: 'Use 0 to 180 launches per year and distinguish attempts from successful launches.', tags: ['rocket','space','frequency'] },
   TokenPrice: { usage: 'Inference costs', description: 'Compare two unit prices and the volume a fixed budget buys.', adaptation: 'Use one currency and one flat rate per million tokens. Exclude discounts and price tiers.', tags: ['AI','API','budget','price cut'] },
   RankShift: { usage: 'Compare two rankings', description: 'Connect company ranks across two periods.', adaptation: 'Keep company order fixed in the input. Rank values from high to low without ties.', tags: ['slope chart','leaderboard','overtake'] },
-  ChipFlyover: { usage: 'Locate a chip', description: 'Fly across a chip array and land on a single unit.', adaptation: 'Choose the entry direction. The array does not represent an actual count.', tags: ['chip','array','hardware'] },
   ChipExplode: { usage: 'Show internal structure', description: 'Separate stacked layers, highlight one and reassemble the stack.', adaptation: 'Use 3 to 9 layers. This diagram does not measure thickness or material use.', tags: ['chip','exploded view','3D'] },
   AreaLayers: { usage: 'Composition over time', description: 'Build three area layers and read the total for the final period.', adaptation: 'Use three additive series of 12 nonnegative values with matching dates and units.', tags: ['area chart','distribution','time series'] },
   DeltaMeasure: { usage: 'Relative change', description: 'Measure the percentage change between two points on a line.', adaptation: 'Use 12 nonnegative readings. The nonzero starting value is the denominator.', tags: ['growth','decline','delta'] },
   CrowdLedger: { usage: 'Per-person amounts', description: 'Divide ten figures into three groups and compare totals and averages.', adaptation: 'Keep all groups nonempty and enter totals, not averages.', tags: ['population','ledger','average'] },
   ColumnArc: { usage: 'Compare distant columns', description: 'Connect two cells in a table with a curved arrow.', adaptation: 'Enter three rows of three nonnegative values. The arc joins columns one and three in row two.', tags: ['finance','table','arrow'] },
   CardSpotlight: { usage: 'Focus on a sequence', description: 'Bring the middle three cards to the foreground in turn.', adaptation: 'Give all five cards distinct names. Positions two through four receive focus.', tags: ['deck','sequence','focus'] },
-  FundingPartition: { usage: 'Ownership after funding', description: 'Show how new investments change ownership, valuation and cash.', adaptation: 'Assume primary shares issued at one price with no fees or transfers. Use the same unit for all three investments and valuation.', tags: ['equity','financing','shareholders'] },
   ReportZoom: { usage: 'Reveal the final column', description: 'Move closer to a report and reveal the last column.', adaptation: 'Use three periods of nonnegative values. Check dates and units for both rows.', tags: ['table','earnings','report'] },
   BillBridge: { usage: 'Trace a payment', description: 'Reroute a payment through an intermediary.', adaptation: 'Read left to right. Arrows indicate direction, not amounts.', tags: ['cash flow','transfer','money'] },
   OffsetColumns: { usage: 'Compare signed amounts', description: 'Place losses on the left and gains on the right.', adaptation: 'Enter absolute values in one unit and verify the closing claim.', tags: ['offset','profit','loss'] },
@@ -166,7 +120,6 @@ export const motionMeta: Record<string, MotionMeta> = {
   ShareRing: { usage: 'Highlight one share', description: 'Pull a slice out of a ring and show its percentage.', adaptation: 'Use exactly three nonoverlapping categories that cover the whole.', tags: ['donut','pie chart','percentage'] },
   AllocationShift: { usage: 'Redistribute a fixed total', description: 'Divide a fixed area into three colored regions.', adaptation: 'Enter integer percentages for the first two shares. Keep the total fixed.', tags: ['allocation','shares','split'] },
   CashSplit: { usage: 'Split a payment', description: 'Divide one payment into two proportional streams.', adaptation: 'Enter the total and second payment as positive integers in the same unit.', tags: ['revenue','fee','cash flow'] },
-  EquityIssue: { usage: 'New share issuance', description: 'Expand the share count while keeping one holding fixed.', adaptation: 'Assume no new purchases by the existing holder. Use whole shares with at most 120 after issuance.', tags: ['equity','dilution','ownership'] },
   LedgerReveal: { usage: 'Read a report', description: 'Reveal a table column by column and pause on one row.', adaptation: 'Use consistent units and do not mix quarterly and cumulative totals.', tags: ['ledger','report','row'] },
   LedgerRelay: { usage: 'Trace a share to its source', description: 'Follow a row from the final column into a ring chart.', adaptation: 'Choose a row. The three final values must be additive, mutually exclusive and in one unit.', tags: ['budget','ring','table','breakdown'] },
   RouteDetour: { usage: 'Explain an indirect route', description: 'Replace a direct connection with a path through a third node.', adaptation: 'Verify direction and the reason a direct link is unavailable.', tags: ['intermediary','flow','routing'] },
@@ -187,9 +140,7 @@ export const motionMeta: Record<string, MotionMeta> = {
   RateCalendar: { usage: 'Estimate a duration', description: 'Rearrange a fixed count into a timeline based on a daily rate.', adaptation: 'Use a stated daily rate and 365.25 days per year, not a business calendar.', tags: ['daily rate','conversion','timeline'] },
   SelectionWall: { usage: 'Choose from a collection', description: 'Expand a question into candidates, group the shortlist and open one result.', tags: ['filter','selection','details'] },
   ChapterMarker: { usage: 'Introduce a chapter', description: 'Fill a number, press a key or advance a ring before revealing the title.', adaptation: 'Set the title, chapter number and total. The number cannot exceed the total.', tags: ['number fill','keycap','progress ring','chapter navigation'] },
-  AgentReroute: { usage: 'Reassign parallel work', description: 'Split a task three ways and redirect a blocked group to help another.', tags: ['agents','collaboration','reroute'] },
   AgentGrid: { usage: 'Show a group working together', description: 'Visualize a group as dots and shift attention to their shared goal.', tags: ['agents','scale','collaboration'] },
-  SiliconStory: { usage: 'Compare two designs', description: 'Place two chip generations side by side to explore design changes.', tags: ['chip','performance','hardware'] },
   HorizonRuler: { usage: 'Compare time spans', description: 'Keep the ruler fixed while two time spans shrink in sequence.', tags: ['timeline','forecast','ruler'] },
   HorizonSteps: { usage: 'Explain a forecast horizon', description: 'Show three spans and leave the last outcome open.', tags: ['year','forecast','timeline'] },
   FeedbackLoop: { usage: 'Explain iteration', description: 'Route the output back to the start as the next input.', tags: ['iteration','feedback','cycle'] },
@@ -210,7 +161,6 @@ export const motionMeta: Record<string, MotionMeta> = {
   LogoGroups: { usage: 'Compare groups of names', description: 'Reveal groups of brands or projects and highlight one group.', tags: ['logo','brand','collection'] },
   Focus: { usage: 'Inspect a detail', description: 'Show the entire frame before pushing in on a selected area.', adaptation: 'Replace the source image, confirm its origin and check the focus region.', tags: ['archive reading','photo','detail','zoom'] },
   ScreenshotSpot: { usage: 'Identify an interface element', description: 'Frame a key region on a screenshot and lift it into view.', tags: ['selection','screenshot','annotation'] },
-  Pointer: { usage: 'Demonstrate an interaction', description: 'Move the pointer to a control and show what happens after a click.', tags: ['cursor','button','click'] },
   CardMerge: { usage: 'Summarize several points', description: 'Gather several cards and bring the chosen one to the center.', tags: ['cards','summary','merge'] },
   ScreenExpand: { usage: 'Introduce a product screen', description: 'Push through a display into a full-screen view.', tags: ['monitor','product','screen'] },
   MorphWindow: { usage: 'Change framing', description: 'Move the same content between a window and full screen.', tags: ['window','transition','resize'] },
@@ -229,11 +179,14 @@ function Footage({
   input,
   index = 0,
   label,
+  preserve = false,
 }: {
   input: Input;
   index?: number;
   label?: string | number;
+  preserve?: boolean;
 }) {
+  const {width,height}=useVideoConfig();
   const file = input.media[index];
   const src = (input.mediaBase ?? '/motion-media/') + file;
   const poster = src.replace(/\.mp4$/, '.jpg');
@@ -252,7 +205,7 @@ function Footage({
   const style: React.CSSProperties = {
     width: '100%',
     height: '100%',
-    objectFit: 'cover',
+    objectFit: preserve && width<=height ? 'contain' : 'cover',
     display: 'block',
   };
   return (
@@ -348,7 +301,7 @@ function Signal({ name, index = 0 }: { name: string; index?: number }) {
 }
 function Dashboard({ title }: { title: string }) {
   return (
-    <AbsoluteFill style={{ background: S.windowBody, padding: 150, fontSize: 76 }}>
+    <AbsoluteFill style={{ background: S.windowBody, boxSizing: 'border-box', padding: 150, fontSize: 76 }}>
       <div style={{ fontWeight: 800, color: S.accent }}>Auteur Studio</div>
       {['Codec', 'Resolution', 'Sample rate', 'Aspect ratio'].map((k, i) => (
         <div
@@ -359,6 +312,7 @@ function Dashboard({ title }: { title: string }) {
             left: 360,
             width: 2110,
             height: 180,
+            boxSizing: 'border-box',
             padding: '0 45px',
             display: 'flex',
             alignItems: 'center',
@@ -371,39 +325,6 @@ function Dashboard({ title }: { title: string }) {
         </div>
       ))}
     </AbsoluteFill>
-  );
-}
-function Action({ title, result, input }: { title: string; result: string; input?: Input }) {
-  const on = q(useT(), 1.2, 1.42);
-  if (input?.point)
-    return (
-      <>
-        <Footage input={input} />
-        <Note label={on > 0.5 ? result : title} />
-        <Pointer from={[430, 420]} to={input.point} start={0.32} click={1.2} />
-      </>
-    );
-  return (
-    <>
-      <AbsoluteFill style={center}>
-        <div
-          style={{
-            ...center,
-            background: on > 0.5 ? S.dark : S.accent,
-            color: on > 0.5 ? S.accent : S.bg,
-            fontSize: 88,
-            fontWeight: 800,
-            width: 860,
-            height: 230,
-            borderRadius: 32,
-            transform: `scale(${1 - 0.07 * Math.sin(on * Math.PI)})`,
-          }}
-        >
-          {on > 0.5 ? result : title}
-        </div>
-      </AbsoluteFill>
-      <Pointer from={[390, 930]} to={[1250, 595]} start={0.32} click={1.2} />
-    </>
   );
 }
 
@@ -424,21 +345,10 @@ export const catalog: Spec[] = [
   {id:'OneChange',name:'Change One Variable',group:'Processes and Relationships',seconds:8.5,poster:7.2,
     fields:{context:layer('Setup and question','fixed','question'),explain:layer('Evidence','why'),
       fixed:text('Constant','30 min for all three',24),question:text('Prediction prompt','Earliest start?',22),before:text('Original condition','Sam free at 3',14),after:text('New condition','Sam busy at 3',14),original:text('Original outcome','15:00',14),result:text('New outcome','15:30',14),why:text('Evidence or limitation','All three are free at 3:30.',30)},draw:(data,m)=><OneChange data={data} marks={m?.marks}/>},
-  {id:'BootRace',name:'Dual Clock Test',group:'Data and Time',seconds:14.5,poster:13.9,
-    fields:{spatial:num('Stage: 0 flat, 1 3D, 2 rack focus',0,2),task:text('Test name','PC build',12),left:text('Left version (timeout)','Version A',12),right:text('Right version (completed)','Version B',12),desktop:text('Target desktop','Desktop',12),
-      short:num('Initial limit (min)',15,1439,1),long:num('Extended limit (min)',180,1440,2),hits:num('Right successes',4,999,1),tries:num('Right attempts',6,999,1),
-      secondsA:num('Left boot time (s)',90,3600,1),secondsB:num('Right boot time (s)',45,3600,1),lag:num('Reveal delay (ms)',1100,1600,700)},draw:(data,m)=><BootRace data={data} marks={m?.marks}/>},
-  {id:'MoveToGrid',name:'Column Transfer',group:'Data and Time',seconds:9,poster:2.9,
-    fields:{title:text('Document title','Quarterly plan',15),left:text('From column','This Q'),right:text('To column','Next Q'),item:text('Moved item','Update KPIs',12),
-      scope:text('Scope of edits','Draft edits',15),total:num('Total edits',120,1600,4),a:text('Group 1','Review 1',12),errorsA:num('Group 1 errors',12,1600),b:text('Group 2','Review 2',12),errorsB:num('Group 2 errors',0,1600)},draw:(data,m)=><MoveToGrid data={data} marks={m?.marks}/>},
   {id:'RequestFork',name:'Request Routing',group:'Processes and Relationships',seconds:8,poster:6.9,
     fields:{title:text('Routing rule','Manual review',16),normal:text('Default destination','Self-serve',10),alt:text('Alternate destination','Support',10),special:text('Exception','Dispute',10),common:text('Standard request','Tracking',10),notice:text('Notification','Notify user',16),caution:text('Qualifier','Routing can fail',22)},draw:(data,m)=><RequestFork data={data} marks={m?.marks}/>},
-  {id:'DocumentOpen',name:'Open Document',group:'Media and Results',seconds:3.2,poster:2.4,
-    fields:{file:text('File name','model.pdf',22),title:text('Document title','Model report',16)},draw:(data,m)=><DocumentOpen data={data} marks={m?.marks}/>},
   {id:'PageTurn',name:'Selected Pages',group:'Media and Results',seconds:4.2,poster:1.8,
     fields:{title:text('Document title','Model report',16),pages:text('Pages, comma-separated','1,2,5,9,14,21,26,32',119)},draw:(data,m)=><PageTurn data={data} marks={m?.marks}/>},
-  {id:'PaperStack',name:'Paper Stack',group:'Media and Results',seconds:3.8,poster:3.1,
-    fields:{title:text('Cover','Model report',12)},draw:(data,m)=><PaperStack data={data} marks={m?.marks}/>},
   {id:'ListExpand',name:'Expand Two Rows',group:'Data and Time',seconds:3.6,poster:2.8,
     fields:{rows:text('Row labels, comma-separated','NVIDIA,OpenAI,Anthropic,Meta,AMD',134),row:num('First expanded row',2,4,1)},draw:(data,m)=><ListExpand data={data} marks={m?.marks}/>},
   {id:'CurveTrace',name:'Trace a Curve',group:'Data and Time',seconds:4,poster:3.2,
@@ -465,8 +375,6 @@ export const catalog: Spec[] = [
     fields:{showTitle,showNotes,showResult,showSource,title:text('Model and billing basis','Nova AI · Input',18),unit:text('Currency','CNY',4),before:text('Old price','8',12),after:text('New price','2',12),budget:num('Fixed budget',100,1000000,1),source:text('Source and date','Sample data',24)},draw:(data,m)=><TokenPrice data={data} marks={m?.marks}/>},
   {id:'RankShift',name:'Rank Changes',group:'Data and Time',seconds:6,poster:5.5,
     fields:{showTitle,showNotes,showResult,showSource,title:text('Metric','Cloud revenue',16),unit:text('Unit','CNY 100M',8),start:text('Previous period','Q1'),end:text('Current period','Q2'),one:text('Company 1','Nova',12),two:text('Company 2','Peak',12),three:text('Company 3','Matrix',12),four:text('Company 4','Polar',12),before:text('Four previous values','84,71,58,39',60),after:text('Four current values','96,80,112,62',60),source:text('Source and date','Sample data',24)},draw:(data,m)=><RankShift data={data} marks={m?.marks}/>},
-  {id:'ChipFlyover',name:'Array Flyover',group:'Openers and Emphasis',seconds:6,poster:3.2,
-    fields:{showNotes:layer('Secondary label','detail'),label:text('Chip label','HBM',6),detail:text('Secondary label','MEMORY',12),direction:num('Start: 0 left, 1 right',0,1)},draw:(data,m)=><ChipFlyover data={data} marks={m?.marks}/>},
   {id:'ChipExplode',name:'Exploded Layers',group:'Processes and Relationships',seconds:6.4,poster:2.6,
     fields:{showNotes:layer('Secondary label','detail'),label:text('Chip label','HBM',6),detail:text('Secondary label','MEMORY',12),layers:num('Layer count',7,9,3)},draw:(data,m)=><ChipExplode data={data} marks={m?.marks}/>},
   {id:'AreaLayers',name:'Stacked Area',group:'Data and Time',seconds:6,poster:5.3,
@@ -481,9 +389,6 @@ export const catalog: Spec[] = [
     fields:{showTitle,showNotes:layer('Reference row','one','three','a','c'),title:text('Title','Operating profit',16),unit:text('Unit','10k CNY'),one:text('Top row','Storage',7),two:text('Target row','Compute',7),three:text('Bottom row','Network',7),q0:text('First period','Q1'),q1:text('Period 2','Q2'),q2:text('Period 3','Q3'),a:text('Top: three values','4.3,10.6,0.2',26),b:text('Middle: three values','1.1,16.4,53.7',26),c:text('Bottom: three values','0.5,2.0,0.4',26)},draw:(data,m)=><ColumnArc data={data} marks={m?.marks}/>},
   {id:'CardSpotlight',name:'Card Spotlight',group:'Processes and Relationships',seconds:7.2,poster:3.45,
     fields:{showTitle,showNotes:layer('Number'),title:text('Title','Model rollout',18),one:text('Left card','Data'),two:text('Focus 1','Training'),three:text('Focus 2','Testing'),four:text('Focus 3','Deploy'),five:text('Right card','Monitor')},draw:(data,m)=><CardSpotlight data={data} marks={m?.marks}/>},
-  {id:'FundingPartition',name:'Funding Breakdown',group:'Data and Time',seconds:6,poster:5.5,
-    fields:{showTitle:layer('Company','company'),showNotes:layer('Valuation and cash','reserve'),showResult,company:text('Company','Nova AI'),owner:text('Existing holders','Team',4),one:text('Investor 1','Chip',4),two:text('Investor 2','Cloud',5),three:text('Investor 3','Fund',4),unit:text('Unit','USD',3),pre:num('Pre-money valuation',100,9999,1),reserve:num('Opening cash',5,9999),a:num('Investment 1',30,9999,1),b:num('Investment 2',50,9999,1),c:num('Investment 3',20,9999,1)},
-    draw:(data,m)=><FundingPartition data={data} marks={m?.marks}/>},
   {id:'ReportZoom',name:'Report Zoom',group:'Data and Time',seconds:6,poster:5.3,
     fields:{showTitle,showNotes:layer('Reference row','base','b0','b1','b2'),title:text('Title','Cloud operating profit',30),unit:text('Unit','10k CNY',9),row:text('Target row','Cloud',5),base:text('Reference row','Prior',6),q0:text('Period 1','Q1'),q1:text('Period 2','Q2'),q2:text('Period 3','Q3'),a0:text('Target 1','6.7'),a1:text('Target 2','20.1'),a2:text('Target 3','57.2'),b0:text('Reference 1','4.3'),b1:text('Reference 2','10.6'),b2:text('Reference 3','19.8')},
     draw:(data,m)=><ReportZoom data={data} marks={m?.marks}/>},
@@ -505,9 +410,6 @@ export const catalog: Spec[] = [
   {id: 'CashSplit',name:'Payment Split',group:'Processes and Relationships',seconds:6.4,poster:5.6,
     fields:{showTitle,showResult:layer('Equation'),title:text('Title','Who gets paid?',17),payer:text('Payer','Rent',6),main:text('Recipient 1','Host',6),other:text('Recipient 2','Cloud',6),amount:num('Total amount',100,99999,2),fee:num('Second payment',15,99998,1),unit:text('Unit','USD',3)},
     draw:(data,m)=><CashSplit data={data} marks={m?.marks}/>},
-  {id: 'EquityIssue',name:'Share Dilution',group:'Data and Time',seconds:7.2,poster:6.3,
-    fields:{showTitle,showNotes,showResult,title:text('Title','Equity dilution',18),owner:text('Existing holders','R&D',5),old:num('Original shares',80,119,1),held:num('Shares held',48,119,1),extra:num('New shares',20,119,1)},
-    draw:(data,m)=><EquityIssue data={data} marks={m?.marks}/>},
   {id: 'LedgerRelay',name:'Table to Ring',group:'Data and Time',seconds:14.4,poster:13.4,
     fields:{showTitle:layer('Title','opening','title'),showNotes:layer('Notes','note1','note2','note3'),showResult:layer('Equation'),opening:text('Opening','Where does it go?',17),title:text('Table title','Lab budget',16),unit:text('Unit','USD',3),row:num('Row to follow',2,3,1),
       carry:{label:'Transition',value:0,min:0,max:1,options:['Keep table','Follow value']},
@@ -707,7 +609,7 @@ export const catalog: Spec[] = [
     fields: { label: text('Title', 'MotionBook', 18), rank: num('Number', 1, 99, 1) },
     draw: (p, m) => (
       <>
-        {m && <Footage input={m} />}
+        {m && <Footage input={m} preserve />}
         <DockTitle label={String(p.label)} number={+p.rank} out={2.8} />
       </>
     ),
@@ -838,7 +740,7 @@ export const catalog: Spec[] = [
     },
     draw: (p, m) => (
       <>
-        {m && <Footage input={m} />}
+        {m && <Footage input={m} preserve />}
         <KeywordCaption
           text={`${p.lead}${p.keyword}`}
           marks={[{ word: String(p.keyword), at: +p.time / 1000 }]}
@@ -988,15 +890,6 @@ export const catalog: Spec[] = [
     ),
   },
   {
-    id: 'Pointer',
-    name: 'Pointer Click',
-    group: 'Interfaces and Actions',
-    seconds: 2.4,
-    poster: 1.27,
-    fields: { label: text('Button', 'Generate'), result: text('After click', 'Done') },
-    draw: (p, m) => <Action input={m} title={String(p.label)} result={String(p.result)} />,
-  },
-  {
     id: 'CardMerge',
     name: 'Card Merge',
     group: 'Media and Results',
@@ -1095,7 +988,7 @@ export const catalog: Spec[] = [
     fields: { label: text('Title', 'Next up'), rank: num('Chapter number', 2, 99, 1) },
     draw: (p, m) => (
       <>
-        {m && <Footage input={m} />}
+        {m && <Footage input={m} preserve />}
         <Handoff enter="grow" exit="recede" exitDur={0.7}>
           <DockTitle label={String(p.label)} number={+p.rank} fly={4} />
         </Handoff>
@@ -1135,18 +1028,6 @@ export const catalog: Spec[] = [
     draw: (p) => <GitHubStarDifference first={+p.first} second={+p.second} third={+p.third} left={String(p.left)} right={String(p.right)} unit={String(p.unit)} />,
   },
   {
-    id: 'GitHubRepoEvidence',
-    name: 'Repository Zoom',
-    group: 'Interfaces and Actions',
-    seconds: 3.8,
-    poster: 2.2,
-    fields: {
-      name: text('Project name', 'Archify', 18),
-      description: text('Summary', 'Explore code and workflows',30),
-    },
-    draw: (p) => <GitHubRepoEvidence name={String(p.name)} description={String(p.description)} />,
-  },
-  {
     id: 'GitHubWorkflowHandoff',
     name: 'Workflow Handoff',
     group: 'Processes and Relationships', seconds: 4.8,
@@ -1159,58 +1040,6 @@ export const catalog: Spec[] = [
       heading:text('Introduction','Each step feeds the next',24),title:text('Workflow title','GitHub weekly recap',20),result:text('Takeaway','Data → Script → Video',24),
     },
     draw: (p) => <GitHubWorkflowHandoff heading={String(p.heading)} title={String(p.title)} result={String(p.result)} steps={[p.one, p.two, p.three, p.four].map(String)} />,
-  },
-  {
-    id: 'SkydiveEmailQuestion',
-    name: 'Inbox Question',
-    group: 'Openers and Emphasis', seconds: 3.2,
-    poster: 1.8,
-    fields: {
-      subject: text('Email subject', 'Can you plan this hike?', 28),
-      from:text('Sender 1','Leah',16),body:text('Email 1','Oregon Coast Trail in June?',48),
-      sender:text('Sender 2','Kate',16),topic:text('Second subject','Re: can you help?',28),message:text('Email 2','Can you map four days of climbing?',48),
-      question: text('Key question', 'Which route? How much climb?',28),
-    },
-    draw: (p) => <SkydiveEmailQuestion subject={String(p.subject)} question={String(p.question)} from={String(p.from)} body={String(p.body)} sender={String(p.sender)} topic={String(p.topic)} message={String(p.message)} />,
-  },
-  {
-    id: 'SkydiveTaskFlow',
-    name: 'Task Steps',
-    group: 'Processes and Relationships', seconds: 4.4,
-    poster: 2.9,
-    fields: {
-      one: text('Step 1', 'Read',12),
-      two: text('Step 2', 'Map',12),
-      three: text('Step 3', 'Elevation',12),
-      four: text('Step 4', 'Reply',12),
-      title:text('Workflow title','Skydive tasks',20),heading:text('Premise','Beyond a reply',18),result:text('Takeaway','A complete plan',18),
-    },
-    draw: (p) => <SkydiveTaskFlow heading={String(p.heading)} title={String(p.title)} result={String(p.result)} steps={[p.one, p.two, p.three, p.four].map(String)} />,
-  },
-  {
-    id: 'SkydiveInterfaceDemo',
-    name: 'Task Window',
-    group: 'Interfaces and Actions', seconds: 3.6,
-    poster: 2.3,
-    fields: {
-      label: text('Task name', 'Oregon Coast Trail', 26),
-      product:text('Product name','Skydive',20),task:text('Task input','Plan a hike and draft a reply.',48),
-      detail: text('Processing details', 'Map / Elevation / Days',28),
-    },
-    draw: (p) => <SkydiveInterfaceDemo label={String(p.label)} detail={String(p.detail)} product={String(p.product)} task={String(p.task)} />,
-  },
-  {
-    id: 'SkydiveReplyReveal',
-    name: 'Reply Summary',
-    group: 'Media and Results', seconds: 4.1,
-    poster: 2.85,
-    fields: {
-      title: text('Reply subject', 'Re: hiking plan', 24),
-      sender:text('Sender','Skydive',16),first:text('Result 1','Route'),a:text('Summary 1','Oregon Coast Trail',30),
-      second:text('Result 2','Climb'),b:text('Summary 2','Daily elevation gain',30),
-      reply: text('Reply takeaway', 'Here is the route and ascent.',32),
-    },
-    draw: (p) => <SkydiveReplyReveal title={String(p.title)} reply={String(p.reply)} sender={String(p.sender)} first={String(p.first)} second={String(p.second)} a={String(p.a)} b={String(p.b)} />,
   },
   {
     id: 'InterviewHook',
@@ -1235,16 +1064,6 @@ export const catalog: Spec[] = [
       question:text('Question','How far ahead?',20),
     },
     draw: (p, m) => <PredictionGap left={String(p.left)} right={String(p.right)} question={String(p.question)} marks={m?.marks} dialFrom={m?.dialFrom} />,
-  },
-  {
-    id: 'AgentReroute', name:'Agent Rerouting',group:'Processes and Relationships',seconds:7,poster:6.3,
-    fields:{unit:text('Unit','agents'),task:text('Shared task','One puzzle',10),perGroup:num('Units per cell (100 cells)',100,9999,1)},
-    draw:(p,m)=><AgentReroute unit={String(p.unit)} task={String(p.task)} perGroup={+p.perGroup} marks={m?.marks}/>,
-  },
-  {
-    id: 'SiliconStory',name:'Chip Generations',group:'Processes and Relationships',seconds:5,poster:4.6,
-    fields:{title:text('Premise','Same workload',16),result:text('Result','Half the power?',16),phase:num('Section',2,4)},
-    draw:(p,m)=><SiliconStory title={String(p.title)} result={String(p.result)} phase={+p.phase} marks={m?.marks}/>,
   },
   {
     id: 'TimeFold', name: 'Calendar Compression', group: 'Data and Time', seconds: 160 / 30, poster: 4.9,
@@ -1295,17 +1114,6 @@ export const catalog: Spec[] = [
       revision={String(p.revision)} result={String(p.result)} takeaway={p.closing?String(p.takeaway):''} marks={m?.marks} />,
   },
   {
-    id: 'GovernanceBridge',
-    name: 'Governance Path',
-    group: 'Processes and Relationships',
-    seconds: 4.8,
-    poster: 2.9,
-    fields: {
-      title: text('Title', 'Rules before rollout',28),
-    },
-    draw: (p) => <GovernanceBridge title={String(p.title)} />,
-  },
-  {
     id: 'RenaissanceTurn',
     name: 'Change of Perspective',
     group: 'Openers and Emphasis', seconds: 4.8,
@@ -1320,6 +1128,8 @@ export const catalog: Spec[] = [
 
 export type Preset = {
   schema: 1;
+  format?: Format;
+  curve?: Curve;
   example?: string;
   replacements?: (string|null)[];
   component: string;
@@ -1329,10 +1139,7 @@ export type Preset = {
 };
 const legacyFields:Record<string,string> = {
   LogoGroups:'a b active',PredictionGap:'left right',HorizonSteps:'title first second third target',
-  SkydiveEmailQuestion:'subject question',SkydiveReplyReveal:'title reply',SkydiveInterfaceDemo:'label detail',
-  GitHubStarDifference:'first second third difference',
-  SkydiveTaskFlow:'one two three four', GitHubWorkflowHandoff:'one two three four',
-  AgentReroute:'unit task', HorizonRuler:'first second third',
+  GitHubStarDifference:'first second third difference', GitHubWorkflowHandoff:'one two three four', HorizonRuler:'first second third',
 };
 export function upgradeParams(spec:Spec, params:Params):Params {
   if(spec.id==='SelectionWall' && params && !Object.hasOwn(params,'summary')) return {...params,summary:''};
@@ -1352,7 +1159,6 @@ export function upgradeParams(spec:Spec, params:Params):Params {
       return {title:params.title,metric:early?'Weekly stars':params.metric,rows,ascending:0,note:'Start at No. 1'};
     }
   }
-  if(spec.id==='BootRace'&&params&&!Object.hasOwn(params,'spatial'))params={...params,spatial:0};
   if(spec.id==='LedgerRelay'&&params&&!Object.hasOwn(params,'carry'))params={...params,carry:1};
   // Older projects had all annotations baked in. Reject partially missing switches.
   if(params){
@@ -1368,7 +1174,18 @@ export function upgradeParams(spec:Spec, params:Params):Params {
   };
   return Object.fromEntries(Object.entries(spec.fields).map(([k,f])=>[k,Object.hasOwn(params,k)?params[k]:fallback[spec.id]?.[k]??f.value]));
 }
+function StudyScene({preset}:{preset:Preset}) {
+  const frame = useCurrentFrame();
+  return <StudyArt preset={preset} progress={frame/(Math.round(studyFor(preset.component)!.seconds*fps)-1)}/>;
+}
+
+// Keep the published library index stable; studies are live, without GIF assets.
+export const studioCatalog: Spec[] = [...studies.map(s => ({...s, draw:(params:Params) =>
+  <StudyScene preset={{...studyPreset(s),params}}/>})), ...catalog];
+
 export function initial(spec: Spec, example?: Example): Preset {
+  const study=studyFor(spec.id);
+  if (study) return studyPreset(study);
   return {
     schema: 1,
     component: spec.id,
@@ -1381,7 +1198,7 @@ export function initial(spec: Spec, example?: Example): Preset {
   };
 }
 export function validate(input: Preset, example?: Example) {
-  let spec = catalog.find((c) => c.id === input?.component);
+  let spec = studioCatalog.find((c) => c.id === input?.component);
   const params = spec && upgradeParams(spec,input.params);
   if (input?.example !== example?.id || (example && example.component !== spec?.id))
     throw Error('The current workspace lacks the media required by this preset.');
@@ -1407,6 +1224,8 @@ export function validate(input: Preset, example?: Example) {
   if (
     !spec ||
     input.schema !== 1 ||
+    (input.curve !== undefined && !curves.includes(input.curve)) ||
+    (input.format !== undefined && (typeof input.format !== 'string' || !Object.hasOwn(formats,input.format))) ||
     !colors.some((c) => c.accent === input.accent) ||
     ![0.5, 0.75, 1, 1.25, 1.5, 2].includes(input.speed) ||
     !params || Object.keys(params).length !== Object.keys(spec.fields).length
@@ -1422,15 +1241,13 @@ export function validate(input: Preset, example?: Example) {
     )
       throw Error(`Check the field: ${f.label}.`);
   }
+  if (spec.id==='Folio' && +params.rank>+params.total) throw Error('Chapter cannot exceed the total.');
+  if (spec.id==='Orbit' && +params.a + +params.b >= 100) throw Error('Leave at least 1% for the third share.');
   validateExplanation(spec.id,params);
   if(spec.id==='KeywordReveal' && textWidth(String(params.lead)+params.keyword,1)>20)
     throw Error('The combined width of the lead-in and keyword cannot exceed 20 full-width characters.');
   if(spec.id==='GitHubTrendOpening') rankingData(String(params.rows));
   if(spec.id==='OneChange' && String(params.before).trim()===String(params.after).trim())throw Error('The conditions must differ. The outcome can stay the same.');
-  if(spec.id==='BootRace')checkRace(params);
-  if(spec.id==='MoveToGrid' && (params.errorsA>params.total||params.errorsB>params.total||
-    String(params.a).trim()===String(params.b).trim()||String(params.left).trim()===String(params.right).trim()))
-    throw Error('Use distinct column and group names. Errors cannot exceed the number of edits.');
   if(spec.id==='RequestFork' && (String(params.normal).trim()===String(params.alt).trim()||String(params.common).trim()===String(params.special).trim()))
     throw Error('Use different requests and distinct destinations.');
   if(spec.id==='RecordFocus') rowsOf(params);
@@ -1441,7 +1258,6 @@ export function validate(input: Preset, example?: Example) {
   validateDiagrams(spec.id,params);
   validateTech(spec.id,params);
   validateCompare(spec.id,params);
-  if(spec.id==='EquityIssue')issuance(params);
   if(spec.id==='CashSplit')settlement(params);
   if (spec.id === 'ChapterMarker' && +input.params.rank > +input.params.total)
     throw Error('The current chapter cannot exceed the chapter count.');
@@ -1472,10 +1288,11 @@ export function Composition({
   playing?: boolean;
 }) {
   const spec = validate(preset, example);
-  return (
-    <Frame palette={{ accent: preset.accent }}>
-      {spec.draw(
-        upgradeParams(spec,preset.params),
+  const frame = useCurrentFrame();
+  if (studyFor(spec.id)) return <StudyScene preset={preset}/>;
+  const params=upgradeParams(spec,preset.params);
+  const scene=spec.draw(
+        params,
         example && {
           ...example,
           media: example.media.map((name,i)=>preset.replacements?.[i] ?? name),
@@ -1485,7 +1302,13 @@ export function Composition({
           speed: preset.speed,
           render: example.render ?? false,
         },
-      )}
-    </Frame>
-  );
+      );
+  const original = !preset.format || preset.format==='16:9' || !reflows(spec.id)
+    ? <Frame palette={{accent:preset.accent}} fit={!!preset.format}>{scene}</Frame>
+    : ['StarGain','ChapterMarker','ShareRing'].includes(spec.id)
+      ? <StackedScene spec={spec} preset={{...preset,params}}/>
+      : <CompactScene spec={spec} params={params} accent={preset.accent} media={!!example?.media.length}>{scene}</CompactScene>;
+  if (!preset.curve || preset.curve==='Natural' || preset.curve==='Linear') return original;
+  const last=Math.round(spec.seconds*fps)-1;
+  return <Freeze frame={Math.round(last*ease(frame/last,preset.curve))}>{original}</Freeze>;
 }

@@ -1,7 +1,5 @@
 import React from 'react';
-import * as T from 'three';
-import {Img} from 'remotion';
-import {DepthStage,studio,stock,texture,type Build} from '../core/DepthStage';
+import {Img,useVideoConfig} from 'remotion';
 import {rowsOf} from './EvidenceReading';
 import {q,quintic,textWidth,requireTimes} from '../../motion';
 import {S} from '../core/theme';
@@ -26,25 +24,6 @@ function Print({page=1}:{page?:number}){
   </svg>;
 }
 
-export function DocumentOpen({data:d,marks}:Props){
-  const t=useT(),[a,b]=cues(marks,[.35,1.64]);
-  const open=quintic(t,a,a+1.15),push=quintic(t,a+.48,a+1.65),mark=q(t,b,b+.55);
-  return <div style={stage}>
-    <div style={{...paper,transform:`translateY(${277*push}px) rotateZ(${-6*(1-push)}deg) scale(${.94+1.1*push})`}}>
-      <Print/>
-      <div style={{position:'absolute',left:62,top:142,fontWeight:700,fontSize:fit(String(d.title),490,52)}}>
-        <div style={{position:'absolute',inset:'6% -2%',background:S.accent,transform:`scaleX(${mark})`,transformOrigin:'left'}}/>
-        <span style={{position:'relative'}}>{d.title}</span>
-      </div>
-      <div style={{position:'absolute',inset:0,background:'linear-gradient(100deg,#141c1b,#263936 28%,#1b2726 80%,#111a19)',
-        borderLeft:`9px solid ${S.accent}`,transformOrigin:'left',transform:`perspective(1900px) rotateY(${-136*open}deg)`,
-        boxShadow:'inset 20px 0 18px #0005,0 15px 35px #0006',opacity:1-q(open,.66,1),backfaceVisibility:'hidden'}}>
-        <div style={{position:'absolute',left:56,top:350,color:S.ink,font:`600 ${fit(String(d.file),490,67)}px ${S.mono}`}}>{d.file}</div>
-      </div>
-    </div>
-  </div>;
-}
-
 export function samples(d:Params){
   const fields=String(d.pages).normalize('NFKC').split(',').map(s=>s.trim());
   if(fields.length<2||fields.length>20||fields.some((s,i)=>!/^\d{1,5}$/.test(s)||+s<=+(fields[i-1]??0)))
@@ -57,57 +36,24 @@ export function PageTurn({data:d,marks,images}:Props & {images?:string[]}){
   const t=useT(),pages=samples(d),[a,b]=cues(marks,[.48,3.23]);
   if(images && (images.length!==pages.length||images.some(x=>!x)))throw Error('Provide one image per selected page.');
   const cursor=q(t,a,b)*(pages.length-1),active=Math.round(cursor);
+  const {width,height}=useVideoConfig(),compact=width<=height;
+  const zoom=height>width?1.15:compact?.79:1;
   return <div style={stage}>
     {pages.map((number,i)=>{
       const turn=q(cursor,i,i+1),depth=Math.max(0,i-cursor);
       if(turn===1||depth>6)return null;
-      return <div key={number} style={{...paper,left:444,zIndex:pages.length-i,transformOrigin:'left',
-        transform:`translate(${depth*4}px,${depth*3}px) rotateZ(-3deg) rotateY(${-129*turn}deg)`,opacity:1-turn**5}}>
+      return <div key={number} style={{...paper,left:compact?width/2-310*zoom:444,top:compact?height*.42-410:130,zIndex:pages.length-i,transformOrigin:'left',
+        transform:`translate(${depth*4}px,${depth*3}px) scale(${zoom}) rotateZ(-3deg) rotateY(${-129*turn}deg)`,opacity:1-turn**5}}>
         <div style={{opacity:1-q(turn,.62,.7)}}>{images?<Img src={images[i]} style={{width:620,height:820,objectFit:'contain',background:'white'}}/>:<>
           <Print page={number}/><div style={{position:'absolute',top:98,left:60,fontSize:fit(String(d.title),485,47),fontWeight:680}}>{d.title}</div>
         </>}</div>
         <div style={{position:'absolute',inset:0,opacity:Math.sin(Math.PI*turn),background:'linear-gradient(90deg,#17211cb0,#ffffff80 28%,#0005)'}}/>
       </div>;
     })}
-    <div style={{position:'absolute',left:1240,top:422,font:`600 132px ${S.mono}`,color:S.accent}}>
+    <div style={{position:'absolute',left:compact?0:1240,top:compact?height*.79:422,width:compact?'100%':undefined,textAlign:compact?'center':'left',font:`600 ${compact?86:132}px ${S.mono}`,color:S.accent}}>
       <div style={{font:`500 38px ${S.body}`,color:S.ink,marginBottom:12}}>Sample pages</div>{pages[active]}
     </div>
   </div>;
-}
-
-const stack:Build=(d,h)=>{
-  const s=studio('#18201f'),cover=stock(930,1230,'#e0e6e3').getContext('2d')!;
-  cover.fillStyle=h.accent;cover.fillRect(78,130,189,27);
-  cover.fillStyle='#101917';cover.font='bold 95px sans-serif';cover.fillText(String(d.title),78,355,762);
-  cover.strokeStyle='#31413e';cover.lineWidth=3.5;
-  for(let i=0;i<12;i++){
-    cover.beginPath();
-    for(let x=0;x<=768;x+=4)cover.lineTo(78+x,772+i*24+(105-i*5)*Math.sin(x/115+i*.155));
-    cover.stroke();
-  }
-  const face=new T.MeshStandardMaterial({map:texture(cover),roughness:.84});
-  const edge=new T.MeshStandardMaterial({color:'#cad4d1',roughness:.92});
-  const sheets=Array.from({length:16},(_,i)=>s.mesh(new T.BoxGeometry(620,820,5.9),
-    i===15?[edge,edge,edge,edge,face,edge]:edge,0,0,-30+i*6.5));
-  return {...s,pose:(_t,k)=>{
-    const land=k(0,1.42),dolly=k(1,1.96);
-    sheets.forEach((sheet,i)=>{
-      const lift=1-k(0,.82,i*.055);
-      sheet.position.set(12*Math.sin(i)*lift,58*lift,-30+i*6.5+lift*(65+i*10));
-      sheet.rotation.z=-.14+.004*Math.sin(i*8)+lift*(i-7)*.026;
-    });
-    s.cam.position.set(430-259*land,-1510+580*land+264*dolly,1880+170*land-115*dolly);
-    s.cam.lookAt(0,0,36+125*(1-land));
-    s.pool.position.x=-590+630*dolly;
-  }};
-};
-export function PaperStack({data,marks}:Props){
-  const t=useT(),defaults=[.06,1.37],on=q(t,(marks??defaults)[0],(marks??defaults)[0]+1.6);
-  return <DepthStage build={stack} data={data} marks={marks} defaults={defaults}>
-    <div style={stage}><div style={{...paper,transform:`rotateX(${37-15*on}deg) rotateZ(-8deg)`,boxShadow:'0 34px #a6b5af,0 44px 58px #000a'}}>
-      <Print/><div style={{position:'absolute',top:96,left:62,fontSize:fit(String(data.title),480,53),background:S.accent}}>{data.title}</div>
-    </div></div>
-  </DepthStage>;
 }
 
 export function ListExpand({data:d,marks}:Props){

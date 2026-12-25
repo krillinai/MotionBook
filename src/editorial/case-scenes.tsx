@@ -11,15 +11,9 @@ import { S } from '../core/theme';
 export type CaseSceneId =
   | 'GitHubTrendOpening'
   | 'GitHubStarDifference'
-  | 'GitHubRepoEvidence'
   | 'GitHubWorkflowHandoff'
-  | 'SkydiveEmailQuestion'
-  | 'SkydiveTaskFlow'
-  | 'SkydiveInterfaceDemo'
-  | 'SkydiveReplyReveal'
   | 'InterviewHook'
   | 'PredictionGap'
-  | 'GovernanceBridge'
   | 'RenaissanceTurn';
 
 export type CaseSceneProps = {
@@ -46,57 +40,6 @@ function TextPill({ children, active = false }: { children: ReactNode; active?: 
     >
       {children}
     </div>
-  );
-}
-
-function FakeRepo({ name, description }: { name: string; description: string }) {
-  return (
-    <AbsoluteFill style={{ background: '#fff', color: '#182311', padding: 74 }}>
-      <div style={{ ...textBase(54, 850), marginBottom: 22 }}>{name}</div>
-      <div style={{ color: '#53604d', fontSize: 30, maxWidth: 880 }}>{description}</div>
-      <div style={{ display: 'flex', gap: 22, marginTop: 54 }}>
-        <TextPill active>README</TextPill>
-        <TextPill>Demo</TextPill>
-        <TextPill>Docs</TextPill>
-      </div>
-      <div
-        style={{
-          position: 'absolute',
-          right: 70,
-          bottom: 62,
-          color: '#53604d',
-          fontFamily: S.mono,
-          fontSize: 27,
-        }}
-      >
-        github.com/{name.toLowerCase().replace(/\s+/g, '-')}
-      </div>
-    </AbsoluteFill>
-  );
-}
-
-function FakeSkydive({ label, detail, product, task }: { label: string; detail: string; product:string; task:string }) {
-  return (
-    <AbsoluteFill style={{ background: S.windowBody, color: S.ink, padding: 62 }}>
-      <div style={{ color: S.muted, fontSize: 24, marginBottom: 18 }}>{product}</div>
-      <div style={{ ...textBase(48, 850), marginBottom: 30 }}>{label}</div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1.15fr .85fr', gap: 24 }}>
-        <div style={{ background: S.dark, borderRadius: 24, padding: 28 }}>
-          <div style={{ color: S.muted, fontSize: 23, marginBottom: 14 }}>Input</div>
-          <div style={{ fontSize: 29, lineHeight: 1.45 }}>{task}</div>
-        </div>
-        <div style={{ background: '#182311', color: S.ink, borderRadius: 24, padding: 28 }}>
-          <div style={{ color: S.accent, fontSize: 23, marginBottom: 14 }}>Processing</div>
-          <div style={{ fontFamily: S.mono, fontSize: 26, lineHeight: 1.65 }}>{detail}</div>
-        </div>
-      </div>
-      <div style={{ position: 'absolute', left: 62, right: 62, bottom: 60, height: 150, background: S.dark, borderRadius: 22, padding: 24 }}>
-        <div style={{ color: S.muted, fontSize: 23 }}>Preview</div>
-        <div style={{ position: 'absolute', left: 24, right: 24, bottom: 28, height: 5, background: S.line, borderRadius: 4 }}>
-          <div style={{ width: '72%', height: '100%', background: S.accent, borderRadius: 4 }} />
-        </div>
-      </div>
-    </AbsoluteFill>
   );
 }
 
@@ -198,19 +141,6 @@ export function GitHubStarDifference({ first = 19830, second = 9653, third = 880
   );
 }
 
-export function GitHubRepoEvidence({ name = 'Archify', description = 'Explore code and workflows', content }: { name?: string; description?: string; content?: ReactNode }) {
-  const target = { x: 190, y: 110, w: 720, h: 112 };
-  return (
-    <ScreenExpand at={0.42}>
-      <MacWindow box={screen} title={`${name} · GitHub`} light>
-        <Focus source={{ w: 1500, h: 690 }} target={target} box={{ x: 0, y: 0, w: 1500, h: 690 }} scale={1.02}>
-          {content ?? <FakeRepo name={name} description={description} />}
-        </Focus>
-      </MacWindow>
-    </ScreenExpand>
-  );
-}
-
 type FlowProps = {steps?:string[]; heading?:string; title?:string; result?:string};
 export function GitHubWorkflowHandoff({ steps = ['Rank', 'Verify', 'Script', 'Export'], heading='Each step feeds the next', title='GitHub weekly recap',result='Data → Script → Video' }: FlowProps) {
   const t = useT();
@@ -222,86 +152,6 @@ export function GitHubWorkflowHandoff({ steps = ['Rank', 'Verify', 'Script', 'Ex
         <TextPill active>{result}</TextPill>
       </div>
     </AbsoluteFill>
-  );
-}
-
-function EmailCard({ from, subject, body, accent = false, expand=false }: { from: string; subject: string; body: string; accent?: boolean; expand?:boolean }) {
-  const t=useT();
-  const zoom=expand?quintic(t,2.55,3.15):0;
-  return (
-    <div style={{ background: S.windowBody, color: S.ink, borderRadius: 28, padding:`${28+34*zoom}px ${36+28*zoom}px`, boxShadow: S.shadow, borderLeft: `10px solid ${accent ? S.accent : S.line}` }}>
-      <div style={{ color: S.muted, fontSize: 25+10*zoom, marginBottom: 12 }}>{from}</div>
-      <div style={{ ...textBase(36+16*zoom, 850), whiteSpace:'normal',overflowWrap:'anywhere',marginBottom: 18 }}>{subject}</div>
-      <div style={{ color: expand?S.ink:S.muted, fontSize: 28+24*zoom, overflowWrap:'anywhere',lineHeight: 1.45 }}>{body}</div>
-    </div>
-  );
-}
-
-export function SkydiveEmailQuestion({ subject = 'Can you plan this hike?', question = 'Which route? How much climb?', from='Leah', body='Oregon Coast Trail in June?', sender='Kate', topic='Re: can you help?', message='Can you map four days of climbing?' }: Partial<Record<'subject'|'question'|'from'|'body'|'sender'|'topic'|'message',string>>) {
-  const t = useT();
-  const reveal=quintic(t,1.16,1.82);
-  return (
-    <AbsoluteFill style={{ background: S.bg, ...center }}>
-      <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:36,width:1632,
-        transform:`translateY(${-146*reveal}px) scale(${1-.08*reveal})`,opacity:1-.32*reveal }}>
-        {[[from,subject,body],[sender,topic,message]].map(([author,heading,copy],i)=>{
-          const show=i?p(t,.45,.94):1;
-          return <div key={i} style={{background:S.windowBody,borderRadius:S.radius,padding:'44px 50px',minWidth:0,
-            transform:`translate(${i?0:416*(1-quintic(t,.24,.84))}px,${38*(1-show)}px)`,opacity:show}}>
-            <div style={{...textBase(34,650),color:S.muted}}>{author}</div>
-            <div style={{...textBase(Math.min(52,672/textWidth(heading,1)),820),margin:'16px 0 26px'}}>{heading}</div>
-            <div style={{fontSize:Math.min(46,1960/textWidth(copy,1)),lineHeight:1.4,overflowWrap:'anywhere'}}>{copy}</div>
-          </div>;
-        })}
-      </div>
-      <div style={{ position:'absolute',top:680,color:S.accent,...textBase(Math.min(106,1560/textWidth(question,1)),850),opacity:reveal,transform:`translateY(${(1-reveal)*44}px)` }}>
-        {question}
-      </div>
-    </AbsoluteFill>
-  );
-}
-
-export function SkydiveTaskFlow({ steps = ['Read', 'Map', 'Elevation', 'Reply'], title='Skydive tasks', heading='Beyond a reply',result='A complete plan' }: FlowProps) {
-  return (
-    <AbsoluteFill>
-      <StepChain steps={steps.slice(0, 4)} title={title} step={0.68} />
-      <div style={{ position: 'absolute', left: 210, right: 210, bottom: 100, display: 'flex', justifyContent: 'space-between', color: S.muted, fontSize: 31 }}>
-        <span>{heading}</span><span style={{ color: S.accent }}>{result}</span>
-      </div>
-    </AbsoluteFill>
-  );
-}
-
-export function SkydiveInterfaceDemo({ label = 'Oregon Coast Trail', detail = 'Map / Elevation / Days',product='Skydive',task='Plan a hike and draft a reply.', content }: { label?: string; detail?: string; product?:string;task?:string;content?: ReactNode }) {
-  const t = useT();
-  const pulse = q(t, 1.45, 1.8);
-  return (
-    <ScreenExpand at={0.3} duration={1.05}>
-      <MacWindow box={screen} title={product}>
-        <AbsoluteFill>
-          {content ?? <FakeSkydive label={label} detail={detail} product={product} task={task} />}
-          <div style={{ position: 'absolute', left: 90, bottom: 70, background: '#182311', color: S.accent, borderRadius: 18, padding: '18px 28px', ...textBase(30, 800), opacity: pulse, transform: `scale(${0.94 + pulse * 0.06})` }}>
-            {product} · Processing
-          </div>
-        </AbsoluteFill>
-      </MacWindow>
-    </ScreenExpand>
-  );
-}
-
-export function SkydiveReplyReveal({ title = 'Re: hiking plan', reply = 'Here is the route and ascent.',sender='Skydive',first='Route',second='Climb',a='Oregon Coast Trail',b='Daily elevation gain' }: Partial<Record<'title'|'reply'|'sender'|'first'|'second'|'a'|'b',string>>) {
-  return (
-    <CardMerge
-      cues={[0.38, 0.92, 1.46]}
-      focusIndex={2}
-      merge={2.55}
-      into={{ x: 320, y: 310, w: 1280, h: 610 }}
-      cards={[
-        { label:first, content: <EmailCard from={sender} subject={first} body={a} accent /> },
-        { label:second, content: <EmailCard from={sender} subject={second} body={b} /> },
-        { label: 'Reply', content: <EmailCard from={sender} subject={title} body={reply} accent expand /> },
-      ]}
-    />
   );
 }
 
@@ -329,16 +179,21 @@ function Dial({ t, unfold = 0 }: { t: number; unfold?: number }) {
 }
 
 export function InterviewHook({
+  inlineWidth,
   title = 'Forecasting is harder',
   speaker = 'Sam Altman · a16z interview',
   marks = [],
-}: { title?: string; speaker?: string; marks?: number[] }) {
+}: { title?: string; speaker?: string; marks?: number[]; inlineWidth?:number }) {
   const t = useT();
   const year = title.normalize('NFKC').match(/^(\d{4})[, ]?(.+)/);
   const detail = year?.[2] ?? title;
   const enter = p(t, 0, 0.48);
   const reveal = p(t, marks[0] ?? 0.7, (marks[0] ?? 0.7)+0.5);
   const size = Math.min(114, 1800 / textWidth(detail, 1));
+  if(inlineWidth)return <div style={{fontWeight:800,fontSize:Math.min(83,inlineWidth*1.76/textWidth(title,1)),
+    lineHeight:1.25,overflowWrap:'anywhere',textWrap:'balance',opacity:reveal,transform:`translateY(${22*(1-reveal)}px)`}}>
+    {title}<div style={{marginTop:24,width:96*reveal,height:7,background:S.accent}}/>
+  </div>;
   if (!year && textWidth(detail,1)<=13) {
     const beat = marks[0] ?? .35;
     const accent=p(t,beat,beat+.58);
@@ -393,40 +248,6 @@ export function PredictionGap({
   );
 }
 
-export function GovernanceBridge({
-  title = 'Rules before rollout',
-}: { title?: string }) {
-  const t = useT();
-  const enter = quintic(t, 0, 0.8);
-  const bridge = q(t, 0.9, 1.8);
-  const cards = [
-    ['Models', 'Suggest solutions'],
-    ['Government', 'Set limits'],
-    ['Society', 'Stay in control'],
-  ];
-  return (
-    <AbsoluteFill style={{ background: S.bg }}>
-      <div style={{ position: 'absolute', left: 150, top: 100, ...textBase(58, 880), opacity: enter }}>{title}</div>
-      <div style={{ position: 'absolute', left: 150, top: 188, color: S.muted, fontFamily: S.mono, fontSize: 24 }}>POST-QUANTUM / GOVERNANCE / CONTROL</div>
-      {cards.map(([label, detail], i) => {
-        const x = 160 + i * 560;
-        const on = quintic(t, 0.35 + i * 0.18, 0.95 + i * 0.18);
-        return (
-          <React.Fragment key={label}>
-            <div style={{ position: 'absolute', left: x, top: 420, width: 440, height: 250, padding: 34, border: `2px solid ${i === 1 ? S.accent : S.line}`, background: i === 1 ? '#192618' : '#111912', opacity: on, transform: `translateY(${(1 - on) * 28}px)` }}>
-              <div style={{ color: i === 1 ? S.accent : S.muted, fontFamily: S.mono, fontSize: 25 }}>0{i + 1}</div>
-              <div style={{ ...textBase(48, 860), marginTop: 28 }}>{label}</div>
-              <div style={{ color: S.muted, fontSize: 27, lineHeight: 1.35, marginTop: 22 }}>{detail}</div>
-            </div>
-            {i < 2 && <div style={{ position: 'absolute', left: x + 440, top: 545, width: 120, height: 3, background: S.line }}><div style={{ width: `${Math.round(bridge * 100)}%`, height: '100%', background: S.accent }} /></div>}
-          </React.Fragment>
-        );
-      })}
-      <div style={{ position: 'absolute', left: 160, right: 160, bottom: 188, color: S.accent, fontSize: 31 }}>Update safeguards before accelerating.</div>
-    </AbsoluteFill>
-  );
-}
-
 export function RenaissanceTurn({
   question = 'Will AI take our jobs?',
   answer = 'More people could create',
@@ -450,15 +271,9 @@ export function CaseScene({ id, title, action }: { id: CaseSceneId; title: strin
   switch (id) {
     case 'GitHubTrendOpening': return <GitHubTrendOpening title={title} />;
     case 'GitHubStarDifference': return <GitHubStarDifference />;
-    case 'GitHubRepoEvidence': return <GitHubRepoEvidence name={title.includes('Archify') ? 'Archify' : 'Hindsight'} description={action} />;
     case 'GitHubWorkflowHandoff': return <GitHubWorkflowHandoff />;
-    case 'SkydiveEmailQuestion': return <SkydiveEmailQuestion />;
-    case 'SkydiveTaskFlow': return <SkydiveTaskFlow />;
-    case 'SkydiveInterfaceDemo': return <SkydiveInterfaceDemo label="Oregon Coast Trail" detail={action} />;
-    case 'SkydiveReplyReveal': return <SkydiveReplyReveal />;
     case 'InterviewHook': return <InterviewHook title={title} />;
     case 'PredictionGap': return <PredictionGap />;
-    case 'GovernanceBridge': return <GovernanceBridge title={title} />;
     case 'RenaissanceTurn': return <RenaissanceTurn />;
   }
 }
@@ -466,15 +281,9 @@ export function CaseScene({ id, title, action }: { id: CaseSceneId; title: strin
 export const caseSceneMeta: Record<CaseSceneId, { name: string; group: string; description: string; usage: string; tags: string[] }> = {
   GitHubTrendOpening: { name: 'Ranking Opener', group: 'Data and Time', usage: 'Open with a ranked list', description: 'Scale bars to the values and highlight first place.', tags: ['leaderboard','ranking','ascending','descending','table'] },
   GitHubStarDifference: { name: 'Combined Comparison', group: 'Data and Time', usage: 'Compare a leader with a sum', description: 'Compare first place with the sum of second and third on one scale.', tags: ['stars','gap','sum'] },
-  GitHubRepoEvidence: { name: 'Repository Zoom', group: 'Interfaces and Actions', usage: 'Introduce a repository', description: 'Open a sample repository page and enlarge its description.', tags: ['GitHub','repository','screen'] },
   GitHubWorkflowHandoff: { name: 'Workflow Handoff', group: 'Processes and Relationships', usage: 'Connect successive outputs', description: 'Pass each output into the next step as its input.', tags: ['workflow','process','steps'] },
-  SkydiveEmailQuestion: { name: 'Inbox Question', group: 'Openers and Emphasis', usage: 'Introduce a user problem', description: 'Distill two emails into one question.', tags: ['inbox','prompt','email'] },
-  SkydiveTaskFlow: { name: 'Task Steps', group: 'Processes and Relationships', usage: 'Break down a task', description: 'Split one agent task into four consecutive steps.', tags: ['agent','workflow','instructions'] },
-  SkydiveInterfaceDemo: { name: 'Task Window', group: 'Interfaces and Actions', usage: 'Show work in progress', description: 'Expand the task window while keeping its status visible.', tags: ['interface','product','demo'] },
-  SkydiveReplyReveal: { name: 'Reply Summary', group: 'Media and Results', usage: 'Present the results', description: 'Gather multiple outputs into one email reply.', tags: ['results','reply','email'] },
   InterviewHook: { name: 'Quote Opener', group: 'Openers and Emphasis', usage: 'Introduce an interview', description: 'Open with the source, speaker and one key claim.', tags: ['quote','podcast','interview'] },
   PredictionGap: { name: 'Forecast Window', group: 'Data and Time', usage: 'Contrast past and future', description: 'Place a known time span and an uncertain forecast on the same scale.', tags: ['forecast','timeline','uncertainty'] },
-  GovernanceBridge: { name: 'Governance Path', group: 'Processes and Relationships', usage: 'Explain oversight', description: 'Connect model capabilities, government rules and public oversight in sequence.', tags: ['governance','risk','policy'] },
   RenaissanceTurn: { name: 'Change of Perspective', group: 'Openers and Emphasis', usage: 'Offer an alternative view', description: 'Move from a common assumption to another possibility.', tags: ['reversal','closing','opinion'] },
 };
 

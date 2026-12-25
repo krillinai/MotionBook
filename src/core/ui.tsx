@@ -21,9 +21,15 @@ export const center: CSSProperties = {display:'flex',justifyContent:'center',ali
 const fill: CSSProperties = {position:'absolute',inset:0};
 const stage = {x:0,y:0,w:1920,h:1080};
 
-export function Frame({palette={},children}:PropsWithChildren<{palette?:Palette}>) {
+export function Frame({palette={},children,fit=false}:PropsWithChildren<{palette?:Palette;fit?:boolean}>) {
   const {height,width} = useVideoConfig();
   const ratio = width / stage.w;
+  if (fit && width * stage.h < height * stage.w) {
+    return <div style={{...fill,...themeVars(palette),background:S.bg,overflow:'hidden'}}>
+      <div style={{...abs(stage),top:(height-stage.h*ratio)/2,color:S.ink,fontFamily:S.body,fontWeight:500,
+        transformOrigin:'top left',transform:`scale(${ratio})`,overflow:'hidden'}}>{children}</div>
+    </div>;
+  }
   if (width * stage.h !== height * stage.w) throw new RangeError('Frame requires a 16:9 composition');
   return <div style={{...abs(stage),...themeVars(palette),color:S.ink,fontFamily:S.body,fontWeight:500,
     transformOrigin:'top left',transform:`scale(${ratio})`,backgroundColor:S.bg,overflow:'hidden'}}>{children}</div>;

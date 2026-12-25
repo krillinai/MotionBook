@@ -7,34 +7,6 @@ const white=study.text;
 function unique(names:(string|number)[]){
   if(new Set(names.map(n=>String(n).trim())).size!==names.length)throw Error('Use distinct names for each subject.');
 }
-export function funding(d:Params){
-  unique([d.owner,d.one,d.two,d.three]);
-  const weights=[+d.pre,+d.a,+d.b,+d.c],total=weights.reduce((a,b)=>a+b,0);
-  if(weights.some(n=>!Number.isInteger(n)||n/total<.08)||weights[0]/total<.24||weights[0]/total>.7)throw Error('Existing holders must retain 24% to 70%. Each new investor needs at least 8%.');
-  return {weights,total,added:total-weights[0]};
-}
-export const FundingPartition=flat([.2,1.42,2.36,3.52],(c,d,t,k,hi)=>{
-  backdrop(c);
-  const {weights,total,added}=funding(d);
-  if(d.showTitle)text(c,d.company,153,126,70,716,white,'left');
-  text(c,`Pre-money: ${d.pre} ${d.unit}`,150,267,54,738,study.muted,'left');
-  text(c,`Post-money: ${total} ${d.unit}`,1760,267,58,701,white,'right');
-  const colors=[hi.accent,study.silver,study.steel,study.line];
-  const names=[d.owner,d.one,d.two,d.three];
-  let edge=150;
-  weights.forEach((value,i)=>{
-    const r=i===0?1:k(1,.74,(i-1)*.15),w=1620*value/total,x=352+i*405;
-    block(c,edge,371,w*r,106,colors[i],5);edge+=w;
-    c.save();c.globalAlpha=i?k(2,.45,i*.09):k(0,.48);
-    block(c,x-131,574,262,9,colors[i],4);
-    text(c,names[i],x,657,54,365,white);
-    text(c,`${+(100*value/total).toFixed(1)}%`,x,764,88,363,i?white:hi.accent);
-    c.restore();
-  });
-  c.globalAlpha=k(3,.56);
-  if(d.showNotes)text(c,`Cash after funding: ${+d.reserve+added} ${d.unit}`,155,936,49,753,study.muted,'left');
-  if(d.showResult)text(c,`New capital: ${added} ${d.unit}`,1762,936,52,775,hi.accent,'right');
-});
 
 export const ReportZoom=flat([.22,1.12,2.02,3.14,4.02],(c,d,t,k,hi)=>{
   backdrop(c);table(c,d,k,hi,true);
@@ -143,7 +115,6 @@ export const TierPyramid=flat([.12,1.28,2.44,3.09],(c,d,t,k,hi)=>{
 });
 
 export function validateCrossEpisode(id:string,d:Params){
-  if(id==='FundingPartition')funding(d);
   if(id==='MarketStack')shares(d);
   if(id==='BillBridge')unique([d.left,d.via,d.right]);
   if(id==='TierPyramid')unique(Array.from({length:5},(_,i)=>d['tier'+i]));
