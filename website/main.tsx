@@ -12,13 +12,13 @@ import './style.css';
 const Editor = lazy(() => import('./Editor'));
 const repo = 'https://github.com/krillinai/MotionBook';
 const assets = `${import.meta.env.BASE_URL}generated/`;
-const categories = ['All', 'Multi-format', 'Type', 'Transitions', 'Openers', 'Chapters', 'Data', 'Processes', 'Interfaces', 'Media'];
+const categories = ['All', 'Featured', 'Multi-format', 'Type', 'Transitions', 'Openers', 'Chapters', 'Data', 'Processes', 'Interfaces', 'Media'];
 type Entry = typeof entries[number];
-const views = ['Featured','All motions','Compare','Saved'] as const;
+const views = ['All motions','Compare','Saved'] as const;
 type View = typeof views[number];
 function currentView():View {
   const value=new URLSearchParams(location.search).get('view');
-  return views.find(v=>v.split(' ')[0].toLowerCase()===value)??'Featured';
+  return views.find(v=>v.split(' ')[0].toLowerCase()===value)??'All motions';
 }
 const storageKey = 'motionbook.saved.v1';
 
@@ -74,19 +74,21 @@ function Rate({value,change}:{value:number;change:(n:number)=>void}){
 function App() {
   const [hash, setHash] = useState(location.hash.slice(1));
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState('All');
+  const [category, setCategory] = useState(()=>new URLSearchParams(location.search).get('view')==='featured'?'Featured':'All');
   const [saved, setSaved] = useState(savedKeys);
   const [view,setView]=useState<View>(currentView);
-  function switchView(next:View) {
+  function navigate(next:View,filter:string) {
     const url=new URL(location.href);
-    if(next==='Featured')url.searchParams.delete('view');
+    if(next==='All motions'&&filter==='Featured')url.searchParams.set('view','featured');
+    else if(next==='All motions')url.searchParams.delete('view');
     else url.searchParams.set('view',next.split(' ')[0].toLowerCase());
     history.replaceState(null,'',url);
-    setView(next);setCategory('All');setQuery('');
+    setView(next);setCategory(filter);
   }
+  function switchView(next:View) {navigate(next,'All');setQuery('');}
+  function filterBy(next:string) {navigate(view,next);}
   const onlySaved=view==='Saved';
-  const shelf=view==='Featured'?featured:entries;
-  const filters=view==='Featured'?categories.filter(c=>c==='All'||c==='Multi-format'||featured.some(e=>e.group.startsWith(c))):categories;
+  const shelf=category==='Featured'?featured:entries;
   const [active,start]=useState(()=>reduced()?'':'Rise');
   const [loop,setLoop]=useState(true);
   const [rate,setRate]=useState(1);
@@ -122,7 +124,7 @@ function App() {
   const matching = new Map<string, Entry>();
   for (const item of shelf) {
     if (onlySaved && !saved.includes(item.key)) continue;
-    if (category !== 'All' && !(category==='Multi-format'&&reflows(item.id)) && !item.group.startsWith(category)
+    if (category !== 'All' && category !== 'Featured' && !(category==='Multi-format'&&reflows(item.id)) && !item.group.startsWith(category)
         && !(category==='Type' && /Keyword|Word|Caption|Title/.test(item.id))
         && !(category==='Transitions' && item.group.includes('Transitions') && item.id!=='ChapterMarker')) continue;
     const text = `${item.key.toLowerCase()} ${item.name.toLowerCase()} ${item.search}`;
@@ -142,21 +144,21 @@ function App() {
     </div></header>
     <main className="wrap">
       <div className="heading">
-        <h1>{view==='Featured'?'Featured motions':view==='All motions'?view:onlySaved?'Saved motions':'Compare motions'}{view!=='Compare'&&<sup>{matching.size}</sup>}</h1>
+        <h1>{view==='All motions'?view:onlySaved?'Saved motions':'Compare motions'}{view!=='Compare'&&<sup>{matching.size}</sup>}</h1>
         {view!=='Compare'&&<div className="search"><Search size={18}/><input ref={search} aria-label="Search motions" placeholder="Search motions" value={query} onChange={e=>setQuery(e.target.value)}
           onKeyDown={e=>{if(e.key==='Escape'){setQuery('');search.current?.blur();}}}/>
           {query?<button className="icon" title="Clear search" onClick={()=>setQuery('')}><X size={16}/></button>:<kbd>/</kbd>}</div>}
         {view==='Compare'&&<Rate value={rate} change={setRate}/>}
       </div>
       {view==='Compare'?<Suspense fallback={<p>Loading comparisons...</p>}><Compare enabled={!selected} rate={rate} loop={loop} setLoop={setLoop}/></Suspense>:<>
-      <div className="filters"><nav aria-label="Categories">{filters.map(c=><button key={c} aria-pressed={category===c} onClick={()=>setCategory(c)}>{c}</button>)}</nav>
-        <select aria-label="Category" value={category} onChange={e=>setCategory(e.target.value)}>{filters.map(c=><option key={c} value={c}>{c==='All'?'All categories':c}</option>)}</select>
+      <div className="filters"><nav aria-label="Categories">{categories.map(c=><button key={c} aria-pressed={category===c} onClick={()=>filterBy(c)}>{c}</button>)}</nav>
+        <select aria-label="Category" value={category} onChange={e=>filterBy(e.target.value)}>{categories.map(c=><option key={c} value={c}>{c==='All'?'All categories':c}</option>)}</select>
         <div className="tools"><button className="icon" title="Loop previews" aria-pressed={loop} onClick={()=>setLoop(!loop)}><Repeat size={18}/></button><Rate value={rate} change={setRate}/></div>
       </div>
       <div className="grid">{Array.from(matching.values(),item=><Card key={item.key} item={item} saved={saved.includes(item.key)} toggle={()=>toggle(item.key)} play={{active,start,rate,loop,blocked:!!selected}}/>)}</div>
       {!matching.size&&<div className="empty">{onlySaved&&!saved.length?'No saved motions yet':'No matching motions'}
-        <button onClick={()=>{switchView('All motions');if(view==='Featured')setQuery(query);}}>
-          {view==='Featured'&&words?'Search all motions':'Show all motions'}</button></div>}</>}
+        <button onClick={()=>category==='Featured'&&words?navigate('All motions','All'):switchView('All motions')}>
+          {category==='Featured'&&words?'Search all motions':'Show all motions'}</button></div>}</>}
     </main>
     <dialog ref={dialog} aria-label={selected?.name} onCancel={e => {e.preventDefault(); close();}}
       onClick={e => {if (e.target === dialog.current) close();}}>

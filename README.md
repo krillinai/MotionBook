@@ -19,7 +19,7 @@ Edit the copy, data, timing and colors in the [online playground](https://krilli
 
 ## Gallery
 
-[Browse all 70 motions](https://krillinai.github.io/MotionBook/?view=all) or start with [8 featured picks](https://krillinai.github.io/MotionBook/). Related styles share one editor. Select a style from the menu above the preview, or search by name to open it directly.
+[Browse all 70 motions](https://krillinai.github.io/MotionBook/) or start with [8 featured picks](https://krillinai.github.io/MotionBook/?view=featured). Related styles share one editor. Select a style from the menu above the preview, or search by name to open it directly.
 
 Try [Ranking Opener](https://krillinai.github.io/MotionBook/?view=all#GitHubTrendOpening). Paste a list of names and values, then switch between landscape (1920 × 1080), portrait (1080 × 1920) and square (1080 × 1080). **Copy code** uses the selected dimensions. [Playground guide](website/README.md)
 
