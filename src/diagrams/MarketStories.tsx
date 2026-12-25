@@ -5,8 +5,8 @@ import {flat,line} from '../core/DepthStage';
 
 export function settlement(d:Params){
   const amount=+d.amount,fee=+d.fee;
-  if(![amount,fee].every(Number.isInteger)||!(fee>0&&fee<amount))throw Error('分账金额须为正整数且小于付款总额');
-  if(String(d.main).trim()===String(d.other).trim())throw Error('请区分两个收款方');
+  if(![amount,fee].every(Number.isInteger)||!(fee>0&&fee<amount))throw Error('Use positive whole amounts. The fee must be less than the total payment.');
+  if(String(d.main).trim()===String(d.other).trim())throw Error('Use different names for the two recipients.');
   return [amount-fee,fee];
 }
 
@@ -40,7 +40,7 @@ export const CashSplit=flat([.15,1.04,2.05,3.12,4.66],(c,d,t,k,hi)=>{
 
 export function issuance(d:Params){
   const old=+d.old,held=+d.held,extra=+d.extra,total=old+extra;
-  if(![held,old,extra].every(Number.isInteger)||!(held>0&&held<=old&&extra>0&&total<=120))throw Error('股数须为正整数，持有股数不能超过原股本，增发后上限为 120 股');
+  if(![held,old,extra].every(Number.isInteger)||!(held>0&&held<=old&&extra>0&&total<=120))throw Error('Use positive whole shares. Holdings cannot exceed the original total. The new total cannot exceed 120.');
   const pct=(n:number)=>`${Number((held*100/n).toFixed(1))}%`;
   return {held,old,total,extra,before:pct(old),after:pct(total)};
 }

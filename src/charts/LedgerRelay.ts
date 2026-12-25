@@ -10,10 +10,10 @@ export const relayMarks=[.33,1.47,2.61,4.02,5.34,6.05,6.93,7.87,9.18,10.48,12.05
 export function relayData(d:Params){
   const labels=[d.one,d.two,d.three].map(s=>String(s).trim());
   const pick=+d.row-1,order=[pick,...[0,1,2].filter(i=>i!==pick)];
-  const amounts=order.map(i=>Math.round(Number(String([d.x,d.y,d.z][i]).split(/[,，]/)[2])*100));
+  const amounts=order.map(i=>Math.round(Number(String([d.x,d.y,d.z][i]).normalize('NFKC').split(',')[2])*100));
   const total=amounts.reduce((a,b)=>a+b,0),parts=amounts.map(v=>100*v/total);
   if(new Set(labels).size!==3||parts.some(n=>!Number.isFinite(n)||n<.1))
-    throw Error('请填写三个不同的项目，末列每项占比至少为 0.1%');
+    throw Error('Use three distinct items, each representing at least 0.1% of the final column.');
   const display=parts.map(v=>Number(v.toFixed(1)));
   const sign=amounts[0]*1000===Math.round(parts[0]*10)*total?'=':'≈';
   const fraction=`${amounts[0]/100} ÷ ${total/100}`;

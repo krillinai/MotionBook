@@ -93,7 +93,7 @@ export function SelectionWall({many,few,detail,summary,marks=[],tiles,children}:
   const bloom=quintic(t,spread-.18,spread+.55),collect=q(t,filter,filter+.75);
   const zoom=tiles?quintic(t,open-.06,finish):quintic(t,open,open+.68);
   const caption=t<filter+.14?many:few;
-  const quantity=caption.match(/^(?:数|几|上|约|近)?[一二两三四五六七八九十百千万亿\d,.]+[条个项份组张]?/)?.[0]??'';
+  const quantity=caption.match(/^(?:(?:About|Nearly|Over) )?\d[\d,.]*[KMB]?/)?.[0]??'';
   const change=q(t,filter,filter+.14)-q(t,filter+.14,filter+.41);
   const breathe=18*q(t,0,spread-.1)*(1-bloom);
   return <AbsoluteFill style={{...editorialSurface,fontFamily:S.body,overflow:'hidden'}}>

@@ -12,9 +12,23 @@ export const defaultPalette = {
 };
 export type Palette = Partial<typeof defaultPalette>;
 
+export function blend(a:string,b:string,amount:number){
+  return '#'+[1,3,5].map(i=>{
+    const x=parseInt(a.slice(i,i+2),16),y=parseInt(b.slice(i,i+2),16);
+    return Math.round(x+(y-x)*amount).toString(16).padStart(2,'0');
+  }).join('');
+}
+
+export function paperAccentFor(accent:string) {
+  if (!/^#[\da-f]{6}$/i.test(accent) || accent.toLowerCase()===defaultPalette.accent.toLowerCase())
+    return defaultPalette.paperAccent;
+  return blend(accent, defaultPalette.bg, .60);
+}
+
 // Each Frame owns its variables, including during overlapping transitions.
 export function themeVars(palette: Palette) {
   const colors = { ...defaultPalette, ...palette };
+  if (palette.accent && !palette.paperAccent) colors.paperAccent = paperAccentFor(palette.accent);
   return Object.fromEntries(
     Object.entries(colors)
       .filter(([, value]) => typeof value === 'string')

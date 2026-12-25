@@ -37,9 +37,9 @@ export function DocumentView({time:t,vertical=false,data:d,marks=[.95,3.23,5.34]
 }
 
 export function rowsOf(d:Params){
-  const rows=String(d.rows).split(/[,，]/).map(s=>s.trim());
+  const rows=String(d.rows).normalize('NFKC').split(',').map(s=>s.trim());
   if(rows.length<2||rows.length>5||rows.some(r=>!r||r.length>26)||new Set(rows).size!==rows.length||+d.row>rows.length)
-    throw Error('请提供 2 至 5 个不同的行名，目标行须在表内，每行最多 26 字');
+    throw Error('Enter 2 to 5 distinct row names of up to 26 characters each and select a target row in the table.');
   return rows;
 }
 

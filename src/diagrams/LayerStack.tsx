@@ -26,7 +26,7 @@ function layout(d:Params,k:Cue,stack:boolean){
 }
 function caption(c:CanvasRenderingContext2D,d:Params,hi:Highlight,stack:boolean){
   text(c,d.label,130,458,136,510,study.text,'left');
-  if(stack)text(c,`${d.layers} ${/\p{Script=Han}/u.test(String(d.label))?'层':'layers'}`,135,609,81,460,hi.accent,'left');
+  if(stack)text(c,`${d.layers} layers`,135,609,81,460,hi.accent,'left');
   if(d.showNotes)text(c,d.detail,136,stack?738:598,42,526,study.muted,'left',600);
 }
 const makeStage=(stack:boolean):Build=>(d,hi)=>{

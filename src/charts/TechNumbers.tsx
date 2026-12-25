@@ -9,9 +9,9 @@ const {text:white,muted,ink,silver}=study;
 const fmt=(v:number)=>v.toLocaleString('en-US',{maximumFractionDigits:4});
 export {fmt as formatMetric};
 export function series(s:string|number,count?:number){
-  const a=String(s).split(/[,，]/).map(v=>v.trim());
+  const a=String(s).normalize('NFKC').split(',').map(v=>v.trim());
   if((count!==undefined?a.length!==count:a.length<4||a.length>40)||a.some(v=>!/^\d{1,7}(\.\d{1,4})?$/.test(v)))
-    throw Error(`请填 ${count??'4 至 40'} 个非负数，最多四位小数`);
+    throw Error(`Enter ${count??'4 to 40'} nonnegative values with up to four decimal places.`);
   return a.map(Number);
 }
 export function percent(p:number){
@@ -30,18 +30,18 @@ export function priceAxis(prices:number[]){
 }
 export function stockData(d:Params){
   const prices=series(d.prices),i=+d.day-1;
-  if(!Number.isInteger(i)||i<0||i>=prices.length-1||prices.some(v=>v===0))throw Error('股价须为正，事件后至少留一个交易日');
+  if(!Number.isInteger(i)||i<0||i>=prices.length-1||prices.some(v=>v===0))throw Error('Use positive prices and include at least one trading day after the event.');
   return {prices,i,change:(prices[i+1]-prices[i])/prices[i]};
 }
 export function tokenData(d:Params){
   const [a,b]=[d.before,d.after].map(v=>series(v,1)[0]);
-  if(!a||!b||a===b||!(+d.budget>0))throw Error('新旧单价须为不同的正数，预算须为正');
+  if(!a||!b||a===b||!(+d.budget>0))throw Error('Enter two different positive prices and a positive budget.');
   return {a,b,change:(b-a)/a,multiple:a/b,oldVolume:+d.budget/a,newVolume:+d.budget/b};
 }
 export function rankData(d:Params){
   const names=[d.one,d.two,d.three,d.four].map(v=>String(v).trim());
   const a=series(d.before,4),b=series(d.after,4);
-  if([names,a,b].some(v=>new Set<string|number>(v).size!==4)||String(d.start).trim()===String(d.end).trim())throw Error('请区分公司和时期；暂不支持并列名次');
+  if([names,a,b].some(v=>new Set<string|number>(v).size!==4)||String(d.start).trim()===String(d.end).trim())throw Error('Use distinct companies and periods. Tied ranks are not supported.');
   const ranks=(v:number[])=>v.map(n=>v.filter(x=>x>n).length);
   return {names,a,b,from:ranks(a),to:ranks(b),max:Math.max(...a,...b)};
 }

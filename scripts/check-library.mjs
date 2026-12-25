@@ -4,6 +4,21 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+// Check the published tree, including untracked additions, without following dependency links.
+function checkLanguage(dir) {
+  for (const entry of readdirSync(dir, {withFileTypes: true})) {
+    if (['node_modules', '.git'].includes(entry.name) || entry.isSymbolicLink()) continue;
+    const path = join(dir, entry.name);
+    const invalid = /[\p{Script=Han}\u3000-\u303f\uff01-\uff60]/u;
+    if (invalid.test(entry.name)) throw Error(`Use an English filename: ${relative(root, path)}`);
+    if (entry.isDirectory()) { checkLanguage(path); continue; }
+    if (/\.(?:gif|png|jpg|webp|mp4)$/i.test(entry.name)) continue;
+    const lines = readFileSync(path, 'utf8').split('\n');
+    const index = lines.findIndex(line => invalid.test(line));
+    if (index !== -1) throw Error(`Use English text in ${relative(root, path)}:${index + 1}`);
+  }
+}
+checkLanguage(root);
 const required = [
   'catalog.tsx', 'index.ts', 'discovery.ts', 'recommend.ts', 'wall-timing.json',
   'src/screens/MotionWall.tsx',
@@ -52,6 +67,18 @@ for (const file of required) {
 }
 
 const source = readFileSync(join(root, 'src/registry/catalog.tsx'), 'utf8');
+const colors = JSON.parse(readFileSync(join(root, 'src/core/palettes.json'), 'utf8'));
+const theme = JSON.parse(readFileSync(join(root, 'src/core/terminal-green.json'), 'utf8'));
+deepStrictEqual(colors[0]?.accent, theme.accent, 'Default accent must match the theme');
+for (const field of ['id', 'name', 'accent']) {
+  const values = colors.map(color => color[field].trim().toLowerCase());
+  if (values.includes('') || new Set(values).size !== values.length) throw Error(`Empty or duplicate palette ${field}`);
+}
+const guide = readFileSync(join(root, 'docs/guide.md'), 'utf8');
+const swatches = [...guide.matchAll(/^\| [^|]+ \| `([a-z][a-z0-9-]*)` \| `(#[\da-fA-F]{6})` \|$/gm)];
+deepStrictEqual(swatches.map(([, id, accent]) => ({id, accent})), colors.map(({id, accent}) => ({id, accent})),
+  'Accent IDs and hex codes must match the guide');
+
 for (const component of [
   'MotionWall',
   'OneChange',
@@ -133,7 +160,7 @@ if (featured.length !== new Set(featured).size || featured.length % 3 !== 0) {
   throw Error('Expected three distinct previews per README row');
 }
 const badge = readFileSync(join(root, 'docs/brand/previews.svg'), 'utf8');
-if (!badge.includes(`>${featured.length}</text>`) || !readme.includes(`alt="${featured.length} 个动图预览"`)) {
+if (!badge.includes(`>${featured.length}</text>`) || !readme.includes(`alt="${featured.length} animated previews"`)) {
   throw Error('README preview count is out of date');
 }
 

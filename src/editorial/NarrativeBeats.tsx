@@ -72,7 +72,7 @@ export function WordRelay({words,conclusion,index=false}:{words:string[];conclus
   const widths=words.map(w=>Math.min(1470,textWidth(w,228)+42));
   const w=mix(mix(widths[0],widths[1],wipe(t,.52,.83)),widths[2],wipe(t,1.22,1.53));
   const underline=[0,.7,1.4].reduce((amount,at)=>amount+p(t,at+.11,at+.31)-q(t,at+.43,at+.56),0);
-  const split=conclusion.match(/^(.{1,9}，(?:可能是|也许是|是)?)(.{2,})$/u);
+  const split=conclusion.match(/^(.{1,24},\s+)(.{2,})$/u);
   const lead=split?.[1]??'', key=split?.[2]??conclusion;
   return <AbsoluteFill style={{...editorialSurface,...center}}>
     {index && <div style={{...center,position:'absolute',top:190,gap:72}}>

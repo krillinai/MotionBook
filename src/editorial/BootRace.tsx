@@ -10,7 +10,7 @@ const fit=(s:string,w:number,h:number)=>Math.min(h,w/(1.08*textWidth(s,1)));
 const clock=(minutes:number)=>minutes%60===0?`${minutes/60} hr`:`${minutes} min`;
 export function checkRace(d:Params){
   if(+d.short>=+d.long||+d.hits>+d.tries||String(d.left).trim()===String(d.right).trim())
-    throw Error('请核对两个不同版本、递增的搭建时限和成功次数');
+    throw Error('Check the two distinct versions, increasing build limits and success count.');
 }
 
 // Both windows have the same wallpaper: the position/label identifies the version.
@@ -38,7 +38,7 @@ function Desktop({id,shift}:{id:string;shift:number}){
 const defaults=[.8,1.9,2.9,4,5.2,6.6,8,9.1,10.3,11.7];
 export function BootRace({data:d,marks=defaults}:{data:Params;marks?:number[]}){
   requireTimes(...marks);
-  if(marks.length!==10||marks.some((v,i)=>i&&v-marks[i-1]<.7-1e-6))throw Error('双时钟测试需要十个时点，间隔至少 0.7 秒');
+  if(marks.length!==10||marks.some((v,i)=>i&&v-marks[i-1]<.7-1e-6))throw Error('Provide ten timing marks at least 0.7 seconds apart.');
   const flat=<FlatRace data={d} marks={marks}/>;
   return d.spatial?<DepthStage build={workbench} data={d} marks={marks} defaults={defaults}>{flat}</DepthStage>:flat;
 }
@@ -94,7 +94,7 @@ function FlatRace({data:d,marks}:{data:Params;marks:number[]}){
     <rect width={1920} height={1080} fill={`url(#${id}-back)`}/>
     <g opacity={1-q(race,0,.45)}>
       <text x={mix(960,555,limit)} y={168} fontSize={fit(title,840,76)}>{title}</text>
-      <text x={1380} y={168} opacity={limit} fontSize={70} fill={S.accent}>Time limit　{clock(relax<.5?+d.short:+d.long)}</text>
+      <text x={1380} y={168} opacity={limit} fontSize={70} fill={S.accent}>Time limit {clock(relax<.5?+d.short:+d.long)}</text>
     </g>
     <text x={960} y={162} fontSize={79} opacity={q(race,.45,1)}>Boot time</text>
     {cell(0)}{cell(1)}

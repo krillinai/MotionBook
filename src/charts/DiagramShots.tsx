@@ -7,11 +7,11 @@ import type {Params} from '../registry/catalog';
 type C=CanvasRenderingContext2D;
 const labels=(d:Params)=>[d.one,d.two,d.three];
 function distinct(list:(string|number)[]){
-  if(new Set(list.map(v=>String(v).trim())).size!==list.length)throw Error('请区分各项名称');
+  if(new Set(list.map(v=>String(v).trim())).size!==list.length)throw Error('Use unique item names.');
 }
 function numbers(s:string|number,n=12){
-  const a=String(s).split(/[,，]/).map(v=>v.trim());
-  if(a.length!==n||a.some(v=>!/^\d{1,5}(\.\d{1,2})?$/.test(v)))throw Error(`请填 ${n} 个逗号分隔的非负数，最多两位小数`);
+  const a=String(s).normalize('NFKC').split(',').map(v=>v.trim());
+  if(a.length!==n||a.some(v=>!/^\d{1,5}(\.\d{1,2})?$/.test(v)))throw Error(`Enter ${n} comma-separated nonnegative values with up to two decimal places.`);
   return a.map(Number);
 }
 function fill(c:C,color:string|CanvasGradient){c.fillStyle=color;c.fillRect(0,0,c.canvas.width,c.canvas.height)}
@@ -27,7 +27,7 @@ function chartTop(peak:number){
 export function areaData(d:Params){
   distinct(labels(d));
   const series=[d.a,d.b,d.c].map(v=>numbers(v));
-  if(series.some(a=>!a.some(Boolean)))throw Error('每一层至少需要一个正值');
+  if(series.some(a=>!a.some(Boolean)))throw Error('Each layer needs at least one positive value.');
   const totals=series[0].map((v,i)=>+(v+series[1][i]+series[2][i]).toFixed(2));
   return {series,totals};
 }
@@ -61,7 +61,7 @@ export const AreaLayers=sheet([.08,1.3,2.54,3.96],(c,d,k,hi)=>{
   });
   c.save();c.globalAlpha=land;
   line(c,1370,707,1774,707,3,study.line);
-  text(c,/\p{Script=Han}/u.test(String(d.one))?'合计':'Total',1370,807,49,113,study.text,'left');
+  text(c,'Total',1370,807,49,113,study.text,'left');
   text(c,totals[11],1774,807,96,264,hi.accent,'right');
   dot(c,X(11),Y(totals[11]),17,study.black);dot(c,X(11),Y(totals[11]),11,hi.accent);
   if(d.showResult)text(c,`${series.map(a=>a[11]).join(' + ')} = ${totals[11]}`,1774,931,42,477,study.muted,'right');
@@ -70,7 +70,7 @@ export const AreaLayers=sheet([.08,1.3,2.54,3.96],(c,d,k,hi)=>{
 
 export function changeRange(d:Params){
   const values=numbers(d.series),a=+d.from-1,b=+d.to-1;
-  if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>=0&&a<b&&b<12&&values[a]>0&&values[b]!==values[a]))throw Error('请选择不同值的先后两期，起点须大于零');
+  if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>=0&&a<b&&b<12&&values[a]>0&&values[b]!==values[a]))throw Error('Choose two periods in order with different values and a positive starting value.');
   const change=(values[b]-values[a])*100/values[a];
   return {values,a,b,change};
 }
@@ -104,7 +104,7 @@ export const DeltaMeasure=sheet([.1,1.58,2.46,3.51],(c,d,k,hi)=>{
 
 export function cohorts(d:Params){
   const count=[+d.a,+d.b,10-+d.a-+d.b],amount=[+d.x,+d.y,+d.z],sum=amount.reduce((a,b)=>a+b,0);
-  if(count.some(n=>!Number.isInteger(n)||n<1)||amount.some(n=>!(n>0)))throw Error('十个人形必须分成三个非空组，金额须为正');
+  if(count.some(n=>!Number.isInteger(n)||n<1)||amount.some(n=>!(n>0)))throw Error('Split ten figures into three nonempty groups with positive amounts.');
   return {count,amount,percent:amount.map(n=>+(100*n/sum).toFixed(1))};
 }
 export const CrowdLedger=sheet([.1,1.12,2.1,3.97],(c,d,k,hi)=>{

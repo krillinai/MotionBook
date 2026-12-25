@@ -10,7 +10,7 @@ export function OneChange({data,marks=[]}:{data:Params;marks?:number[]}) {
   const t=useT();
   const [change,reveal]=marks.length?marks:[2.2,5.6];
   requireTimes(change,reveal);
-  if(marks.length && (marks.length!==2 || reveal-change<1)) throw Error('只改一个条件：改动后留至少一秒再揭晓');
+  if(marks.length && (marks.length!==2 || reveal-change<1)) throw Error('Provide two timing marks at least one second apart for the change and reveal.');
   const ink=S.ink,paper=S.bg,delta=q(t,change,change+.4),answer=q(t,reveal,reveal+.42);
   function label(key:string,x:number,y:number,size:number,w:number,anchor:'start'|'middle'='middle') {
     const s=String(data[key]);

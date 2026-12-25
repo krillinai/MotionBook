@@ -61,7 +61,7 @@ export function table(c:C,d:Params,k:Cue,hi:Highlight,report=false){
     if(!selected&&!d.showNotes)return;
     const cy=rowY(i),col=selected?s.text:s.muted;
     text(c,name,202,cy,selected?68:53,345,col,'left');
-    const series=report?['0','1','2'].map(j=>d[(i?'b':'a')+j]):String([d.x,d.y,d.z][i]).split(/[,，]/);
+    const series=report?['0','1','2'].map(j=>d[(i?'b':'a')+j]):String([d.x,d.y,d.z][i]).normalize('NFKC').split(',');
     xs.forEach((x,j)=>{
       const r=selected?k(j+1,.45):1,hot=selected&&j===2;
       const opacity=c.globalAlpha;

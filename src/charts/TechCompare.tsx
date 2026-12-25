@@ -9,9 +9,9 @@ type C=CanvasRenderingContext2D;
 const {black,text:white,muted,steel,silver}=study;
 const hair=muted+'44';
 function names(value:string|number,count:number,limit=12){
-  const list=String(value).split(/[,，]/).map(s=>s.trim());
+  const list=String(value).normalize('NFKC').split(',').map(s=>s.trim());
   if(list.length!==count||new Set(list).size!==count||list.some(s=>!s||s.length>limit))
-    throw Error(`请用逗号分隔 ${count} 个不同名称，每个不超过 ${limit} 个字符`);
+    throw Error(`Enter ${count} distinct comma-separated names of at most ${limit} characters each.`);
   return list;
 }
 const backdrop=clear;
@@ -31,8 +31,8 @@ function result(c:C,caption:string,value:string,col:string,r:number){
 
 export function relativeData(d:Params){
   const {prices,i}=stockData(d),bench=series(d.benchmark,prices.length);
-  if(bench.some(v=>!v)||i===0||i===prices.length-2)throw Error('基准须为正数，事件前后各至少两次收盘');
-  if(String(d.stock).trim()===String(d.index).trim())throw Error('请区分个股和基准');
+  if(bench.some(v=>!v)||i===0||i===prices.length-2)throw Error('Use positive benchmark values and at least two closes on either side of the event.');
+  if(String(d.stock).trim()===String(d.index).trim())throw Error('Use different labels for the stock and benchmark.');
   const normalize=(v:number[])=>v.map(n=>(n-v[i])/v[i]);
   const a=normalize(prices),b=normalize(bench);
   return {a,b,i,gap:(a.at(-1)!-b.at(-1)!)*100};
@@ -99,7 +99,7 @@ export const StockWindow=flat([.1,1.28,2.19,4.44,5.22],(c,d,t,k,hi)=>{
 export function capData(d:Params){
   const companies=names(d.companies,4),periods=names(d.periods,4);
   const values=[d.a,d.b,d.c,d.d].map(v=>series(v,4));
-  if(values.some(row=>row.includes(0)||new Set(row).size!==4))throw Error('每期市值须为正且名次不并列');
+  if(values.some(row=>row.includes(0)||new Set(row).size!==4))throw Error('Market caps must be positive and distinct within each period.');
   const ranks=values.map(row=>row.map(n=>row.filter(x=>x>n).length));
   return {companies,periods,values,ranks,max:Math.max(...values.flat()),pick:ranks[3].indexOf(0)};
 }
@@ -138,13 +138,13 @@ export const CapRace=flat([.08,1.38,3.07,4.82,6.1],(c,d,t,k,hi)=>{
     fade(c,settled,()=>text(c,fmt(values[at][i]),1774,cy,65,275,col,'right'));
   });
   const final=values[3],gap=final[pick]-final[ranks[3].indexOf(1)];
-  if(d.showResult)result(c,`${periods[3]} lead over No. 2（${d.unit}）`,fmt(gap),hi.accent,k(4,.52));
+  if(d.showResult)result(c,`${periods[3]} lead over No. 2 (${d.unit})`,fmt(gap),hi.accent,k(4,.52));
   if(d.showNotes)text(c,'Ranked by period-end market cap in one currency',109,995,33,932,muted,'left',500);
 },[1040,559,.021]);
 
 export function stepData(d:Params){
   const labels=names(d.models,4,18),prices=series(d.prices,4);
-  if(prices.includes(0))throw Error('四个版本的单价均须为正');
+  if(prices.includes(0))throw Error('All four prices must be positive.');
   return {labels,prices,max:Math.max(...prices),ratio:prices[0]/prices[3]};
 }
 const stepMarks=[.13,1.18,2.22,3.26,4.66];
@@ -168,7 +168,7 @@ export const TokenSteps=flat(stepMarks,(c,d,t,k,hi)=>stepLabels(c,d,k,hi));
 
 export function boardData(d:Params){
   const labels=names(d.models,5,22),scores=series(d.scores,5);
-  if(scores.some(v=>v>100))throw Error('百分制成绩须在 0 到 100 之间');
+  if(scores.some(v=>v>100))throw Error('Scores must be between 0 and 100.');
   const rows=labels.map((label,i)=>({label,score:scores[i],rank:1+scores.filter(n=>n>scores[i]).length}));
   rows.sort((a,b)=>b.score-a.score);
   return {rows,gap:+(rows[0].score-rows[1].score).toFixed(4)};
@@ -210,7 +210,7 @@ export const ModelBoard=flat([.1,1.32,2.91,4.68],(c,d,t,k,hi)=>{
 
 export function cadenceData(d:Params){
   const years=names(d.periods,4),counts=series(d.counts,4);
-  if(counts.some(v=>!Number.isInteger(v)||v>180))throw Error('每期次数须为 0 至 180 的整数');
+  if(counts.some(v=>!Number.isInteger(v)||v>180))throw Error('Enter whole counts from 0 to 180 for each period.');
   return {years,counts,diff:counts[3]-counts[0]};
 }
 export const CadenceGrid=flat([.06,1.15,2.24,3.33,4.88],(c,d,t,k,hi)=>{

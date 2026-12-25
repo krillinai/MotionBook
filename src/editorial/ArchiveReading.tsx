@@ -16,7 +16,7 @@ const paper:React.CSSProperties={position:'absolute',width:620,height:820,left:6
   boxShadow:'1px 3px #9ca6a2,2px 6px #dfe6e3,0 23px 55px #0006'};
 const fit=(s:string,w:number,h:number)=>Math.min(h,w/Math.max(1,textWidth(s,1)*1.14));
 function cues(input:number[]|undefined,defaults:number[]){
-  if(input && input.length!==defaults.length)throw Error(`需要 ${defaults.length} 个动作时间点`);
+  if(input && input.length!==defaults.length)throw Error(`Expected ${defaults.length} timing marks.`);
   const times=input??defaults;requireTimes(...times);return times;
 }
 function Print({page=1}:{page?:number}){
@@ -46,16 +46,16 @@ export function DocumentOpen({data:d,marks}:Props){
 }
 
 export function samples(d:Params){
-  const fields=String(d.pages).split(/[,，]/).map(s=>s.trim());
+  const fields=String(d.pages).normalize('NFKC').split(',').map(s=>s.trim());
   if(fields.length<2||fields.length>20||fields.some((s,i)=>!/^\d{1,5}$/.test(s)||+s<=+(fields[i-1]??0)))
-    throw Error('请填 2 至 20 个严格递增的正整数页码，每项最多五位');
+    throw Error('Enter 2 to 20 strictly increasing positive page numbers of at most five digits each.');
   return fields.map(Number);
 }
 
 // The episode supplies matching page images in sample order. Never invent intermediate numbers.
 export function PageTurn({data:d,marks,images}:Props & {images?:string[]}){
   const t=useT(),pages=samples(d),[a,b]=cues(marks,[.48,3.23]);
-  if(images && (images.length!==pages.length||images.some(x=>!x)))throw Error('选页和图片须逐一对应');
+  if(images && (images.length!==pages.length||images.some(x=>!x)))throw Error('Provide one image per selected page.');
   const cursor=q(t,a,b)*(pages.length-1),active=Math.round(cursor);
   return <div style={stage}>
     {pages.map((number,i)=>{
@@ -126,9 +126,9 @@ export function ListExpand({data:d,marks}:Props){
 }
 
 export function valuesOf(d:Params){
-  const values=String(d.values).split(/[,，]/).map(s=>s.trim());
+  const values=String(d.values).normalize('NFKC').split(',').map(s=>s.trim());
   if(values.length<3||values.length>24||values.some(s=>!/^\d{1,6}(\.\d{1,2})?$/.test(s))||+d.point>values.length)
-    throw Error('请填 3 至 24 个非负读数，最多六位整数和两位小数，目标点须在范围内');
+    throw Error('Enter 3 to 24 nonnegative readings with up to six integer digits and two decimal places. Select a point in range.');
   return values.map(Number);
 }
 export function CurveTrace({data:d,marks}:Props){

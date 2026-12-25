@@ -35,7 +35,7 @@ export function ChapterMarker({variant, rank, total, title}: {
         </g>}
       </g>
       <g opacity={reveal} transform={`translate(${ring ? 650 : 960} ${(ring ? 552 : 746)+32*(1-reveal)})`} textAnchor={ring?'start':'middle'}>
-        <text y={-123} fontSize={38} fill={S.muted}>{/\p{Script=Han}/u.test(title) ? `第 ${rank} 章 · 共 ${total} 章` : `Chapter ${rank} of ${total}`}</text>
+        <text y={-123} fontSize={38} fill={S.muted}>{`Chapter ${rank} of ${total}`}</text>
         <text fontSize={Math.min(102,(ring ? 1090 : 1550)/textWidth(title,1))}>{title}</text>
       </g>
     </svg>

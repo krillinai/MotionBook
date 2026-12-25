@@ -95,7 +95,7 @@ type Paint=(c:Ctx,d:Params,t:number,k:Cue,h:Highlight)=>void;
 export function flat(defaults:number[],paint:Paint,travel?:[number,number,number]){
   return function Graphic({data,marks=defaults}:{data:Params;marks?:number[]}){
     const t=useT(),canvas=useRef<HTMLCanvasElement>(null);
-    if(marks.length!==defaults.length)throw Error(`需要 ${defaults.length} 个动作时间点`);
+    if(marks.length!==defaults.length)throw Error(`Expected ${defaults.length} timing marks.`);
     requireTimes(...marks);
     useLayoutEffect(()=>{
       const c=canvas.current!.getContext('2d')!;
@@ -205,7 +205,7 @@ export function DepthStage({build,data,marks,defaults,children}:Props){
   const t=useT(),ref=useRef<HTMLCanvasElement>(null),[flat,setFlat]=useState(false);
   const cache=useRef<{key:string;stage:ReturnType<Build>}|null>(null);
   const times=marks??defaults;
-  if(times.length!==defaults.length)throw Error(`需要 ${defaults.length} 个动作时间点`);
+  if(times.length!==defaults.length)throw Error(`Expected ${defaults.length} timing marks.`);
   requireTimes(...times);
   useLayoutEffect(()=>()=>{if(cache.current)dispose(cache.current.stage);cache.current=null},[]);
   useLayoutEffect(()=>{

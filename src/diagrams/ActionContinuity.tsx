@@ -11,7 +11,7 @@ const number=(v:number)=>v.toLocaleString('en-US');
 
 function beats(marks:number[],gaps:number[]){
   requireTimes(...marks);
-  if(marks.length!==gaps.length||marks.some((v,i)=>v-(marks[i-1]??0)<gaps[i]-1e-6))throw Error('缺少动作时点或未留足落定时间');
+  if(marks.length!==gaps.length||marks.some((v,i)=>v-(marks[i-1]??0)<gaps[i]-1e-6))throw Error('Provide every timing mark and leave enough time for each move to settle.');
   return marks;
 }
 

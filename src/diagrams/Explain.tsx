@@ -11,15 +11,15 @@ type Props={data:Params;marks?:number[]};
 type C=CanvasRenderingContext2D;
 const three=(d:Params)=>[d.one,d.two,d.three].map(String);
 function series(raw:Params[string],n:number){
-  const cells=String(raw).split(/[,，]/).map(s=>s.trim());
+  const cells=String(raw).normalize('NFKC').split(',').map(s=>s.trim());
   if(cells.length!==n||cells.some(c=>!/^\d{1,4}(\.\d{1,2})?$/.test(c)))
-    throw Error(`请用逗号分隔 ${n} 个非负数，整数最多四位，小数最多两位`);
+    throw Error(`Enter ${n} comma-separated nonnegative numbers with up to four integer digits and two decimal places.`);
   return cells.map(Number);
 }
 export function validateExplanation(id:string,d:Params){
   if(id==='TrendBand'||id==='LimitLine') series(d.series,6);
-  if(id==='TrendBand'&&+d.start>=+d.end) throw Error('区间终点应晚于起点');
-  if(['ShareRing','AllocationShift'].includes(id)&&+d.a + +d.b>=100) throw Error('第三项占比必须大于零');
+  if(id==='TrendBand'&&+d.start>=+d.end) throw Error('The end must come after the start.');
+  if(['ShareRing','AllocationShift'].includes(id)&&+d.a + +d.b>=100) throw Error('The third share must be positive.');
   if(id==='LedgerReveal'||id==='LedgerRelay') [d.x,d.y,d.z].forEach(v=>series(v,3));
   if(id==='LedgerRelay')relayData(d);
 }

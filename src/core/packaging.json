@@ -1,7 +1,7 @@
 {
   "id": "soft-tag",
   "version": 1,
-  "name": "软方角 + 连体色签",
+  "name": "Rounded corners and attached labels",
   "tag": {"height": 90, "width": 83, "gap": 24, "radius": "21px 48px 48px 21px"},
   "note": {"stripe": 14, "radius": "15px 25px 25px 15px"},
   "radius": {"card": 23, "row": 18, "number": 17, "file": 12, "tab": 10}

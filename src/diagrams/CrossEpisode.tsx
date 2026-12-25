@@ -5,12 +5,12 @@ import {text,block,clear as backdrop,link,node,table} from '../core/ChartMarks';
 
 const white=study.text;
 function unique(names:(string|number)[]){
-  if(new Set(names.map(n=>String(n).trim())).size!==names.length)throw Error('请区分不同对象的名称');
+  if(new Set(names.map(n=>String(n).trim())).size!==names.length)throw Error('Use distinct names for each subject.');
 }
 export function funding(d:Params){
   unique([d.owner,d.one,d.two,d.three]);
   const weights=[+d.pre,+d.a,+d.b,+d.c],total=weights.reduce((a,b)=>a+b,0);
-  if(weights.some(n=>!Number.isInteger(n)||n/total<.08)||weights[0]/total<.24||weights[0]/total>.7)throw Error('原股东投后占比需在 24% 到 70% 之间，每位新股东至少占 8%');
+  if(weights.some(n=>!Number.isInteger(n)||n/total<.08)||weights[0]/total<.24||weights[0]/total>.7)throw Error('Existing holders must retain 24% to 70%. Each new investor needs at least 8%.');
   return {weights,total,added:total-weights[0]};
 }
 export const FundingPartition=flat([.2,1.42,2.36,3.52],(c,d,t,k,hi)=>{
@@ -95,8 +95,8 @@ export const ArticleSweep=flat([.26,1,2.75,3.55],(c,d,t,k,hi)=>{
 });
 
 export function shares(d:Params){
-  const values=String(d.series).split(/[,，]/);
-  if(values.length<4||values.length>36||values.some(s=>!/^\d{1,3}$/.test(s.trim())||+s>100))throw Error('请填 4 到 36 个 0 至 100 的整数百分比');
+  const values=String(d.series).normalize('NFKC').split(',');
+  if(values.length<4||values.length>36||values.some(s=>!/^\d{1,3}$/.test(s.trim())||+s>100))throw Error('Enter 4 to 36 whole percentages from 0 to 100.');
   unique([d.one,d.two]);return values.map(Number);
 }
 export const MarketStack=flat([.12,1.56,2.69,3.64],(c,d,t,k,hi)=>{
@@ -152,6 +152,6 @@ export function validateCrossEpisode(id:string,d:Params){
     if(report){unique([d.q0,d.q1,d.q2]);unique([d.row,d.base])}
     else {unique([d.one,d.two]);unique([d.plus,d.minus])}
     const keys=report?['a0','a1','a2','b0','b1','b2']:['a','b','c','e'];
-    for(const key of keys)if(!/^\d+(\.\d+)?$/.test(String(d[key])))throw Error('请输入非负数，正负号由版式标示');
+    for(const key of keys)if(!/^\d+(\.\d+)?$/.test(String(d[key])))throw Error('Enter unsigned amounts. The layout supplies the signs.');
   }
 }

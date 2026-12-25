@@ -102,16 +102,16 @@ function FakeSkydive({ label, detail, product, task }: { label: string; detail: 
 
 export function rankingData(input:string) {
   const lines=input.trim().split(/\r?\n/);
-  if(lines.length<2 || lines.length>5) throw Error('榜单需要 2 至 5 行数据');
+  if(lines.length<2 || lines.length>5) throw Error('Rankings need 2 to 5 rows.');
   const seen=new Set<string>();
   return lines.map((line,i)=>{
-    const columns=line.split(line.includes('\t')?'\t':/[,，]/).map(v=>v.trim());
+    const columns=line.normalize('NFKC').split(line.includes('\t')?'\t':',').map(v=>v.trim());
     const [name,amount]=columns;
     if(columns.length!==2 || !name || name.length>18 || !/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,4})?$/.test(amount))
-      throw Error(`第 ${i+1} 行应为名称和非负数，用制表符或逗号分隔`);
+      throw Error(`Row ${i+1}: separate the name and nonnegative value with a tab or comma.`);
     const value=Number(amount.replaceAll(',',''));
-    if(value>=1e9) throw Error(`第 ${i+1} 行数值须小于 10 亿`);
-    if(seen.has(name)) throw Error(`第 ${i+1} 行名称重复`);
+    if(value>=1e9) throw Error(`Row ${i+1}: the value must be below one billion.`);
+    if(seen.has(name)) throw Error(`Row ${i+1}: duplicate name.`);
     seen.add(name);
     return {name,value};
   });
@@ -334,7 +334,7 @@ export function InterviewHook({
   marks = [],
 }: { title?: string; speaker?: string; marks?: number[] }) {
   const t = useT();
-  const year = title.match(/^(\d{4})[，, ]?(.+)/);
+  const year = title.normalize('NFKC').match(/^(\d{4})[, ]?(.+)/);
   const detail = year?.[2] ?? title;
   const enter = p(t, 0, 0.48);
   const reveal = p(t, marks[0] ?? 0.7, (marks[0] ?? 0.7)+0.5);
@@ -464,18 +464,18 @@ export function CaseScene({ id, title, action }: { id: CaseSceneId; title: strin
 }
 
 export const caseSceneMeta: Record<CaseSceneId, { name: string; group: string; description: string; usage: string; tags: string[] }> = {
-  GitHubTrendOpening: { name: '排行榜开场', group: '数据与时间', description: '按数值展开横条，突出第一名。', usage: '排名盘点 · 数据开场', tags: ['数值与图表','榜单','排名','升序','降序','表格'] },
-  GitHubStarDifference: { name: '多项合计对比', group: '数据与时间', description: '用同一把尺比较第一名与第二、三名之和，把差值变成可核对的视觉结论。', usage: '涨星对比 · 数字结论', tags: ['数值与图表'] },
-  GitHubRepoEvidence: { name: '仓库证据聚焦', group: '界面与操作', description: '展开仓库示意页面，再放大项目介绍。', usage: '项目介绍 · 页面演示', tags: ['录屏聚焦'] },
-  GitHubWorkflowHandoff: { name: '工作流交接', group: '流程与关系', description: '把每一步的输出作为下一步的输入。', usage: '流程解释 · 方法总结', tags: ['讲解段落'] },
-  SkydiveEmailQuestion: { name: '消息提炼问题', group: '开场与强调', description: '从两封邮件中提炼出一个问题。', usage: '产品开场 · 问题建立', tags: ['讲解段落'] },
-  SkydiveTaskFlow: { name: '任务拆解', group: '流程与关系', description: '把一个任务拆成四个连续步骤。', usage: 'Agent 工作流 · 步骤说明', tags: ['讲解段落'] },
-  SkydiveInterfaceDemo: { name: '任务窗口展开', group: '界面与操作', description: '展开任务窗口，保留处理中的状态提示。', usage: '产品演示 · 界面进入', tags: ['录屏聚焦'] },
-  SkydiveReplyReveal: { name: '成果汇聚与回复', group: '素材与结果', description: '汇聚多项结果，生成一封回复。', usage: '结果揭晓 · 产品价值', tags: ['图片与作品'] },
-  InterviewHook: { name: '引语开场', group: '开场与强调', description: '用访谈来源、人物和一个判断引出话题。', usage: '播客开场 · 观点解读', tags: ['讲解段落'] },
-  PredictionGap: { name: '预测窗口拉开', group: '数据与时间', description: '把过去可预测的时间线和未来的不确定区间放进同一把尺。', usage: '趋势判断 · 时间线解释', tags: ['数值与图表'] },
-  GovernanceBridge: { name: '能力与治理交接', group: '流程与关系', description: '把模型能力、政府规则和社会控制连成一条有顺序的治理路径。', usage: '风险解释 · 机制拆解', tags: ['讲解段落'] },
-  RenaissanceTurn: { name: '观点反转', group: '开场与强调', description: '从一个常见判断转向另一种可能。', usage: '观点反转 · 结尾升华', tags: ['讲解段落'] },
+  GitHubTrendOpening: { name: 'Ranking Opener', group: 'Data and Time', usage: 'Open with a ranked list', description: 'Scale bars to the values and highlight first place.', tags: ['leaderboard','ranking','ascending','descending','table'] },
+  GitHubStarDifference: { name: 'Combined Comparison', group: 'Data and Time', usage: 'Compare a leader with a sum', description: 'Compare first place with the sum of second and third on one scale.', tags: ['stars','gap','sum'] },
+  GitHubRepoEvidence: { name: 'Repository Zoom', group: 'Interfaces and Actions', usage: 'Introduce a repository', description: 'Open a sample repository page and enlarge its description.', tags: ['GitHub','repository','screen'] },
+  GitHubWorkflowHandoff: { name: 'Workflow Handoff', group: 'Processes and Relationships', usage: 'Connect successive outputs', description: 'Pass each output into the next step as its input.', tags: ['workflow','process','steps'] },
+  SkydiveEmailQuestion: { name: 'Inbox Question', group: 'Openers and Emphasis', usage: 'Introduce a user problem', description: 'Distill two emails into one question.', tags: ['inbox','prompt','email'] },
+  SkydiveTaskFlow: { name: 'Task Steps', group: 'Processes and Relationships', usage: 'Break down a task', description: 'Split one agent task into four consecutive steps.', tags: ['agent','workflow','instructions'] },
+  SkydiveInterfaceDemo: { name: 'Task Window', group: 'Interfaces and Actions', usage: 'Show work in progress', description: 'Expand the task window while keeping its status visible.', tags: ['interface','product','demo'] },
+  SkydiveReplyReveal: { name: 'Reply Summary', group: 'Media and Results', usage: 'Present the results', description: 'Gather multiple outputs into one email reply.', tags: ['results','reply','email'] },
+  InterviewHook: { name: 'Quote Opener', group: 'Openers and Emphasis', usage: 'Introduce an interview', description: 'Open with the source, speaker and one key claim.', tags: ['quote','podcast','interview'] },
+  PredictionGap: { name: 'Forecast Window', group: 'Data and Time', usage: 'Contrast past and future', description: 'Place a known time span and an uncertain forecast on the same scale.', tags: ['forecast','timeline','uncertainty'] },
+  GovernanceBridge: { name: 'Governance Path', group: 'Processes and Relationships', usage: 'Explain oversight', description: 'Connect model capabilities, government rules and public oversight in sequence.', tags: ['governance','risk','policy'] },
+  RenaissanceTurn: { name: 'Change of Perspective', group: 'Openers and Emphasis', usage: 'Offer an alternative view', description: 'Move from a common assumption to another possibility.', tags: ['reversal','closing','opinion'] },
 };
 
 export const caseSceneIds = Object.keys(caseSceneMeta) as CaseSceneId[];
