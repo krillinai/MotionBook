@@ -4,9 +4,9 @@
 
 [English](README.md) | **简体中文**
 
-**为创作者和 AI 智能体打造的精美动效库。**
+**在浏览器里编辑动效，直接导出视频，或下载工程在 Remotion 里继续创作。**
 
-[**打开在线编辑器**](https://krillinai.github.io/MotionBook/) · [快速上手](#快速上手) · [动效预览](#动效预览) · [组件索引](docs/catalog.md)
+[**浏览 96 个动效**](https://krillinai.github.io/MotionBook/) · [试用竖屏计数器](https://krillinai.github.io/MotionBook/#Rise?%7B%22component%22%3A%22Rise%22%2C%22params%22%3A%7B%22label%22%3A%22Retention%22%2C%22value%22%3A87.5%2C%22unit%22%3A%22%25%22%2C%22roll%22%3A1500%7D%2C%22accent%22%3A%22%2375D9FF%22%2C%22speed%22%3A1%2C%22format%22%3A%229%3A16%22%2C%22curve%22%3A%22Natural%22%7D) · [Remotion 工程](#remotion-工程) · [组件索引](docs/catalog.md)
 
 <p>
   <a href="https://krillinai.github.io/MotionBook/#Rise"><img src="docs/previews/growth-counter.gif" width="32%" alt="Growth Counter 随刻度逐步点亮，数字滚动至 98.6%"></a>
@@ -18,26 +18,35 @@
 
 </div>
 
-点击任意预览，就能修改文案、数字、配色和节奏。直接在浏览器里导出 MP4，无需登录、安装软件或上传图片。你也可以分享预设，或在 React 和 Remotion 项目中使用它。
-
 ## 快速上手
 
-**制作视频：** 打开 [Growth Counter](https://krillinai.github.io/MotionBook/#Rise)，将 **Label** 改为 `Retention`，**Target** 改为 `87.5`，**Unit** 保留 `%`。选择 **9:16** 画幅，保持 **MP4** 格式，点击 **Export**。按默认的 1× 速度导出，就能得到一段 3 秒的竖屏视频。详见[导出格式与浏览器支持](website/README.md#export-a-file)。
+[打开 **87.5% 留存率计数器**](https://krillinai.github.io/MotionBook/#Rise?%7B%22component%22%3A%22Rise%22%2C%22params%22%3A%7B%22label%22%3A%22Retention%22%2C%22value%22%3A87.5%2C%22unit%22%3A%22%25%22%2C%22roll%22%3A1500%7D%2C%22accent%22%3A%22%2375D9FF%22%2C%22speed%22%3A1%2C%22format%22%3A%229%3A16%22%2C%22curve%22%3A%22Natural%22%7D)，画幅已设为 **9:16**。点击右上角的 **中文** 切换界面。把 **标签** 改成「留存率」，填入自己的 **目标值**，选择 **MP4** 并点击 **导出**。默认 1× 速度下，你会得到一段 3 秒的 1080 × 1920 视频。无需注册或安装软件。
 
-**下载可编辑的 Remotion 工程：** “全部”里的前五款动效和[图表聚焦](https://krillinai.github.io/MotionBook/#Orbit)都支持工程下载。点击设置旁的 **Remotion 工程**（英文界面为 **Remotion project**），即可下载包含当前修改的 ZIP，无需克隆仓库。详见[本地渲染和 CLI 使用指南](docs/developer-quickstart.md)。
+| 想做什么 | 在编辑器里怎么做 |
+| --- | --- |
+| 导出视频或循环动图 | 选择 **16:9**、**9:16** 或 **1:1**，再导出 MP4 或 GIF。另有 9 款动效支持透明背景 WebM。 |
+| 把修改后的版本发给别人 | 点击 **复制链接** 分享当前设置。**收藏** 只在本机浏览器里记录这款动效。 |
+| 让 AI 修改预设 | 点击 **复制预设** 或 **下载 JSON**。例如：“把 `params.value` 改成 92，保留标签、节奏和配色，返回修改后的 JSON。” |
 
-**本地开发：** 准备好 Git、Node.js 24 和 npm，运行以下命令即可在本地打开编辑器。预览时无需另外创建 Remotion 项目。
+导出的视频不含音频。你替换的本地图片会出现在成片里，但不会随链接、预设或代码分享。[导出格式与浏览器支持](website/README.md#export-a-file)
+
+## Remotion 工程
+
+以下六款动效都能下载独立工程。打开其中一款，调好参数，点击 **设置** 旁的 **Remotion 工程**。ZIP 里包含你的设置和可编辑的 React 工程，无需克隆 MotionBook。
+
+[章节扇页](https://krillinai.github.io/MotionBook/#Folio) · [等高线](https://krillinai.github.io/MotionBook/#Relief) · [百叶窗转场](https://krillinai.github.io/MotionBook/#Traverse) · [增长计数器](https://krillinai.github.io/MotionBook/#Rise) · [芯片分层](https://krillinai.github.io/MotionBook/#ChipExplode) · [图表聚焦](https://krillinai.github.io/MotionBook/#Orbit)
+
+准备好 Node.js 24 和 npm，解压后在工程目录中运行：
 
 ```sh
-git clone https://github.com/krillinai/MotionBook.git
-cd MotionBook
-npm ci
-npm run dev
+npm install
+npm run check
+npm run render
 ```
 
-打开 Vite 在终端中输出的、以 `/MotionBook/` 结尾的网址。点击 **Copy code** 获取 [Remotion 场景代码](website/README.md#use-a-scene-in-remotion)，也可以[用 TypeScript 写一个计数器](#制作第一个镜头)。
+渲染结果在 `out/video.mp4`。修改 `src/preset.json` 后可重新渲染。运行 `npm start` 可在 Remotion Studio 中预览。
 
-**和 AI 智能体协作：** 点击 **Copy preset**，把复制的 JSON 和具体要求一起交给智能体，例如：“把目标值改成 92，保持节奏和配色不变，再调用 `./catalog` 中的 `validate` 校验预设。”详见[预设指南](docs/guide.md#start-with-a-preset)。
+[用 CLI 导入动效 ID、链接或 JSON](docs/developer-quickstart.md#build-once) · [通过复制代码使用完整动效库](website/README.md#use-a-scene-in-remotion)
 
 ## 动效预览
 
@@ -45,9 +54,11 @@ npm run dev
 
 <a href="#对比不同设置"><img src="docs/brand/previews.svg" height="22" alt="24 张动效预览"></a>
 
+从「全部」开始，按类型或场景筛选。试试「界面演示」里的[局部放大](https://krillinai.github.io/MotionBook/#RegionLift)、「数据」里的[排名变化](https://krillinai.github.io/MotionBook/#RankShift)，或「背景」里的[等高线](https://krillinai.github.io/MotionBook/#Relief)。
+
 点击动图进入编辑器，点击组件名称查看源码。图中的数据和界面仅作示例。
 
-### 文字与转场
+### 开场与转场
 
 [Line Break](src/StudyArt.tsx) · [Shutter Wipe](src/StudyArt.tsx) · [Contour Field](src/StudyArt.tsx)
 
@@ -57,7 +68,7 @@ npm run dev
   <a href="https://krillinai.github.io/MotionBook/#Relief"><img src="docs/previews/contour-field.gif" width="32%" alt="Contour Field 在标题 Altitude 下方呈现起伏的琥珀色山脊"></a>
 </p>
 
-### 标题与字幕
+### 标记章节与强调关键词
 
 [Docked Title](src/titles/Titles.tsx) · [Keycap Press](src/titles/ChapterMarker.tsx) · [Caption Underline](src/titles/Cues.tsx)
 
@@ -67,7 +78,7 @@ npm run dev
   <a href="https://krillinai.github.io/MotionBook/#KeywordCaption"><img src="docs/previews/keyword-caption.gif" width="32%" alt="下划线突出显示 Spot the details 中的 details"></a>
 </p>
 
-### 数据与规模
+### 展示趋势与规模
 
 [Stacked Area](src/charts/DiagramShots.tsx) · [Market Cap Race](src/charts/TechCompare.tsx) · [Scale Grid](src/editorial/NarrativeBeats.tsx)
 
@@ -77,7 +88,7 @@ npm run dev
   <a href="https://krillinai.github.io/MotionBook/#ScaleGrid"><img src="docs/previews/grid.gif" width="32%" alt="点亮 71 个方格，每格代表 100 个智能体，共 7,100 个"></a>
 </p>
 
-### 流程与界面
+### 讲解流程与界面操作
 
 [Process Bottleneck](src/editorial/NarrativeBeats.tsx) · [Chat Replies](src/editorial/NarrativeBeats.tsx) · [Factor Reveal](src/diagrams/Explain.tsx)
 
@@ -87,7 +98,7 @@ npm run dev
   <a href="https://krillinai.github.io/MotionBook/#FactorDeck"><img src="docs/previews/factor-deck.gif" width="32%" alt="三张卡片翻转，显示 GPUs、Racks 和 Power"></a>
 </p>
 
-### 文档、时间与媒体
+### 引用原文与对比版本
 
 [Passage Highlight](src/diagrams/CrossEpisode.tsx) · [Calendar Compression](src/charts/TimeStories.tsx) · [Before and After](src/screens/Showcase.tsx)
 
@@ -99,7 +110,51 @@ npm run dev
 
 [完整组件索引](docs/catalog.md) · [六种强调色](docs/guide.md#accent-colors) · [返回动效预览](#动效预览)
 
-## 选择合适的组件
+## 对比不同设置
+
+在[在线编辑器里对比](https://krillinai.github.io/MotionBook/?view=compare)，或直接看下面的动图。每行同步播放同一镜头的三个版本，只有指定的参数不同。
+
+**滚动时长 · `StarGain`**
+
+将 `preset.params.roll` 分别设为 `300`、`900` 和 `1800` 毫秒。播放到第 0.5 秒时，三个计数器分别显示 98.6%、83.6% 和 54.2%，最终都停在 98.6%。镜头总时长不变，滚动越快，留给观众看清结果的时间就越长。
+
+<a href="https://krillinai.github.io/MotionBook/#StarGain"><img src="docs/previews/compare-roll.gif" width="100%" alt="同一个完成率计数器分别用 300、900 和 1800 毫秒滚动至 98.6%"></a>
+
+**章节样式 · `ChapterMarker`**
+
+标题保持为 **Workflow**，章节保持为 **第 3 章，共 5 章**。将 `preset.params.variant` 设为 `1`、`2` 或 `3`，分别对应数字填充、按键按下和环形进度条。
+
+<a href="https://krillinai.github.io/MotionBook/#ChapterMarker-2?%7B%22params%22%3A%7B%22title%22%3A%22Workflow%22%2C%22rank%22%3A3%2C%22total%22%3A5%2C%22variant%22%3A2%7D%2C%22accent%22%3A%22%23BCFC35%22%2C%22speed%22%3A1%7D"><img src="docs/previews/compare-variant.gif" width="100%" alt="第三章的三种呈现方式：数字填充、按键按下和环形进度条"></a>
+
+**图表焦点 · `ShareRing`**
+
+将 `preset.params.pick` 设为 `1`、`2` 或 `3`，分别突出显示 Inference（推理，52%）、Training（训练，32%）或 Testing（测试，16%）。扇区大小保持不变，方便你配合旁白切换重点，同时保留原始数据。
+
+<a href="https://krillinai.github.io/MotionBook/#ShareRing?%7B%22params%22%3A%7B%22showTitle%22%3A0%2C%22showNotes%22%3A0%2C%22title%22%3A%22GPU%20allocation%22%2C%22one%22%3A%22Inference%22%2C%22two%22%3A%22Training%22%2C%22three%22%3A%22Testing%22%2C%22a%22%3A52%2C%22b%22%3A32%2C%22pick%22%3A2%7D%2C%22accent%22%3A%22%23BEA4FF%22%2C%22speed%22%3A1%7D"><img src="docs/previews/compare-pick.gif" width="100%" alt="同一张分配图依次突出显示 Inference、Training 和 Testing，数据保持不变"></a>
+
+### 一个计数器，三种指标
+
+<p>
+  <a href="https://krillinai.github.io/MotionBook/#StarGain?%7B%22params%22%3A%7B%22label%22%3A%22Views%22%2C%22value%22%3A24860%2C%22prefix%22%3A%22%22%2C%22unit%22%3A%22%22%2C%22star%22%3A0%2C%22roll%22%3A1250%7D%2C%22accent%22%3A%22%23BCFC35%22%2C%22speed%22%3A1%7D"><img src="docs/previews/lime.gif" width="32%" alt="Terminal Lime 配色显示 24,860 次浏览"></a>
+  <a href="https://krillinai.github.io/MotionBook/#StarGain?%7B%22params%22%3A%7B%22label%22%3A%22Latency%22%2C%22value%22%3A42%2C%22prefix%22%3A%22%22%2C%22unit%22%3A%22ms%22%2C%22star%22%3A0%2C%22roll%22%3A800%7D%2C%22accent%22%3A%22%2375D9FF%22%2C%22speed%22%3A1%7D"><img src="docs/previews/ice.gif" width="32%" alt="Glacier 配色显示 42 毫秒延迟"></a>
+  <a href="https://krillinai.github.io/MotionBook/#StarGain?%7B%22params%22%3A%7B%22label%22%3A%22Growth%22%2C%22value%22%3A18.5%2C%22prefix%22%3A%22%2B%22%2C%22unit%22%3A%22%25%22%2C%22star%22%3A0%2C%22roll%22%3A1600%7D%2C%22accent%22%3A%22%23FFBE52%22%2C%22speed%22%3A1%7D"><img src="docs/previews/amber.gif" width="32%" alt="Amber 配色显示 18.5% 的增幅"></a>
+</p>
+
+## 本地开发
+
+要在本地运行完整编辑器，请准备 Git、Node.js 24 和 npm。
+
+```sh
+git clone https://github.com/krillinai/MotionBook.git
+cd MotionBook
+npm ci
+npm run dev
+```
+
+打开 Vite 输出的以 `/MotionBook/` 结尾的网址。[查看构建与测试命令](website/README.md#development)。
+
+<details>
+<summary>如何为数据解说选择组件</summary>
 
 先想一想，观众看完这个镜头后应该能回答什么问题。以产品性能报告为例：
 
@@ -116,7 +171,14 @@ npm run dev
 
 [浏览六大类别](docs/catalog.md) · [查看数据和素材要求](docs/guide.md)
 
+</details>
+
 ## 制作第一个镜头
+
+下面的示例基于仓库源码，使用[数字滚动](https://krillinai.github.io/MotionBook/#StarGain)（`StarGain`）。它和快速上手里的增长计数器（`Rise`）是两个不同的组件，参数也不同。
+
+<details>
+<summary>在现有 Remotion 工程中注册计数器</summary>
 
 在包含 MotionBook 源码的 Remotion 项目中，把 `CounterScene.tsx` 和 `catalog.tsx` 放在同一目录。在 Remotion 根组件中挂载 `<CounterScene />`，然后选择 `Counter`。这个示例使用 [Number Roll](https://krillinai.github.io/MotionBook/#StarGain)，以 30 fps 将数字滚动到 **98.6%**。
 
@@ -140,29 +202,10 @@ export function CounterScene() {
 
 `initial(spec)` 会创建一份独立的预设，`validate` 用于校验字段和取值范围。`roll` 指定数字滚动所用的毫秒数。整个镜头仍长 81 帧，滚动结束后会留出时间让观众看清结果。切换组件时，请重新创建预设。
 
-## 调整镜头
+</details>
 
-### 对比不同设置
-
-在[在线编辑器里对比](https://krillinai.github.io/MotionBook/?view=compare)，或直接看下面的动图。每行同步播放同一镜头的三个版本，只有指定的参数不同。
-
-**滚动时长 · `StarGain`**
-
-将 `preset.params.roll` 分别设为 `300`、`900` 和 `1800` 毫秒。播放到第 0.5 秒时，三个计数器分别显示 98.6%、83.6% 和 54.2%，最终都停在 98.6%。镜头总时长不变，滚动越快，留给观众看清结果的时间就越长。
-
-<a href="https://krillinai.github.io/MotionBook/#StarGain"><img src="docs/previews/compare-roll.gif" width="100%" alt="同一个完成率计数器分别用 300、900 和 1800 毫秒滚动至 98.6%"></a>
-
-**章节样式 · `ChapterMarker`**
-
-标题保持为 **Workflow**，章节保持为 **第 3 章，共 5 章**。将 `preset.params.variant` 设为 `1`、`2` 或 `3`，分别对应数字填充、按键按下和环形进度条。
-
-<a href="https://krillinai.github.io/MotionBook/#ChapterMarker-2?%7B%22params%22%3A%7B%22title%22%3A%22Workflow%22%2C%22rank%22%3A3%2C%22total%22%3A5%2C%22variant%22%3A2%7D%2C%22accent%22%3A%22%23BCFC35%22%2C%22speed%22%3A1%7D"><img src="docs/previews/compare-variant.gif" width="100%" alt="第三章的三种呈现方式：数字填充、按键按下和环形进度条"></a>
-
-**图表焦点 · `ShareRing`**
-
-将 `preset.params.pick` 设为 `1`、`2` 或 `3`，分别突出显示 Inference（推理，52%）、Training（训练，32%）或 Testing（测试，16%）。扇区大小保持不变，方便你配合旁白切换重点，同时保留原始数据。
-
-<a href="https://krillinai.github.io/MotionBook/#ShareRing?%7B%22params%22%3A%7B%22showTitle%22%3A0%2C%22showNotes%22%3A0%2C%22title%22%3A%22GPU%20allocation%22%2C%22one%22%3A%22Inference%22%2C%22two%22%3A%22Training%22%2C%22three%22%3A%22Testing%22%2C%22a%22%3A52%2C%22b%22%3A32%2C%22pick%22%3A2%7D%2C%22accent%22%3A%22%23BEA4FF%22%2C%22speed%22%3A1%7D"><img src="docs/previews/compare-pick.gif" width="100%" alt="同一张分配图依次突出显示 Inference、Training 和 Testing，数据保持不变"></a>
+<details>
+<summary>用代码对比速度、章节样式和图表焦点</summary>
 
 在[制作第一个镜头](#制作第一个镜头)的示例中，将从 `const spec` 到 `validate(preset)` 的代码替换为以下内容。每个数组的元素与上方预览从左到右一一对应。想看按键效果，把 `counters[0]` 换成 `chapters[1]`；想突出显示 Testing，换成 `charts[2]`。
 
@@ -188,13 +231,10 @@ const preset = counters[0];
 const spec = catalog.find(item => item.id === preset.component)!;
 ```
 
-### 一个计数器，三种指标
+</details>
 
-<p>
-  <a href="https://krillinai.github.io/MotionBook/#StarGain?%7B%22params%22%3A%7B%22label%22%3A%22Views%22%2C%22value%22%3A24860%2C%22prefix%22%3A%22%22%2C%22unit%22%3A%22%22%2C%22star%22%3A0%2C%22roll%22%3A1250%7D%2C%22accent%22%3A%22%23BCFC35%22%2C%22speed%22%3A1%7D"><img src="docs/previews/lime.gif" width="32%" alt="Terminal Lime 配色显示 24,860 次浏览"></a>
-  <a href="https://krillinai.github.io/MotionBook/#StarGain?%7B%22params%22%3A%7B%22label%22%3A%22Latency%22%2C%22value%22%3A42%2C%22prefix%22%3A%22%22%2C%22unit%22%3A%22ms%22%2C%22star%22%3A0%2C%22roll%22%3A800%7D%2C%22accent%22%3A%22%2375D9FF%22%2C%22speed%22%3A1%7D"><img src="docs/previews/ice.gif" width="32%" alt="Glacier 配色显示 42 毫秒延迟"></a>
-  <a href="https://krillinai.github.io/MotionBook/#StarGain?%7B%22params%22%3A%7B%22label%22%3A%22Growth%22%2C%22value%22%3A18.5%2C%22prefix%22%3A%22%2B%22%2C%22unit%22%3A%22%25%22%2C%22star%22%3A0%2C%22roll%22%3A1600%7D%2C%22accent%22%3A%22%23FFBE52%22%2C%22speed%22%3A1%7D"><img src="docs/previews/amber.gif" width="32%" alt="Amber 配色显示 18.5% 的增幅"></a>
-</p>
+<details>
+<summary>自定义计数器，按延迟排名</summary>
 
 | 指标 | `accent` | `label` | `prefix` | `value` | `unit` | `roll` |
 | --- | --- | --- | --- | ---: | --- | ---: |
@@ -223,15 +263,7 @@ Object.assign(preset.params, {
 validate(preset);
 ```
 
-## 常见问题
-
-**可以改文案吗？** 可以。将 `label` 改为指标名称，或用 `title` 设置章节标题。Voice Input 和 Image Zoom 都是示例标题，并非录屏。[查看章节设置](docs/guide.md#start-with-a-preset)
-
-**为什么有的镜头显示占位图？** 屏幕、图库和截图类动效需要你提供素材。预设只保存参数，不包含文件。更换素材后，请检查裁切范围和画面焦点。[了解素材与时序](docs/guide.md#media-and-timing)
-
-**为什么卡片数量少于组件 ID 数量？** 相关组件会共用一张卡片。同一个 ID 也可以有多种样式，例如 `ChapterMarker` 就有三种。[查看组件索引](docs/catalog.md)
-
-**如何导出视频？** 点击 **Export** 可导出 MP4 或 GIF，部分动效还支持透明背景的 WebM。要把镜头放进更长的视频，可以点击 **Copy code**，再[把场景注册到 Remotion 项目中](website/README.md#use-a-scene-in-remotion)。**Download JSON** 用于保存可编辑的预设。
+</details>
 
 ## 源码导航
 

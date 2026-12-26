@@ -4,9 +4,9 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-**Beautiful motion graphics for humans and AI agents.**
+**Edit motion graphics in your browser. Export a video or keep working in Remotion.**
 
-[**Open the playground**](https://krillinai.github.io/MotionBook/) · [Quick start](#quick-start) · [Gallery](#gallery) · [Component index](docs/catalog.md)
+[**Browse 96 motions**](https://krillinai.github.io/MotionBook/) · [Try a vertical counter](https://krillinai.github.io/MotionBook/#Rise?%7B%22component%22%3A%22Rise%22%2C%22params%22%3A%7B%22label%22%3A%22Retention%22%2C%22value%22%3A87.5%2C%22unit%22%3A%22%25%22%2C%22roll%22%3A1500%7D%2C%22accent%22%3A%22%2375D9FF%22%2C%22speed%22%3A1%2C%22format%22%3A%229%3A16%22%2C%22curve%22%3A%22Natural%22%7D) · [Remotion projects](#remotion-projects) · [Component index](docs/catalog.md)
 
 <p>
   <a href="https://krillinai.github.io/MotionBook/#Rise"><img src="docs/previews/growth-counter.gif" width="32%" alt="Growth Counter rolls up to 98.6% as the scale fills"></a>
@@ -18,26 +18,35 @@
 
 </div>
 
-Click a preview to edit the text, numbers, colors and timing. Export an MP4 in your browser without signing in, installing software or uploading your images. You can also share a preset or use it in React and Remotion.
-
 ## Quick start
 
-**Creators:** Open [Growth Counter](https://krillinai.github.io/MotionBook/#Rise). Set **Label** to `Retention` and **Target** to `87.5`. Leave **Unit** at `%`. Choose **9:16**, keep **MP4** selected and click **Export**. At 1× you get a three-second vertical video. See [export formats and browser support](website/README.md#export-a-file).
+[Open the **87.5% retention counter**](https://krillinai.github.io/MotionBook/#Rise?%7B%22component%22%3A%22Rise%22%2C%22params%22%3A%7B%22label%22%3A%22Retention%22%2C%22value%22%3A87.5%2C%22unit%22%3A%22%25%22%2C%22roll%22%3A1500%7D%2C%22accent%22%3A%22%2375D9FF%22%2C%22speed%22%3A1%2C%22format%22%3A%229%3A16%22%2C%22curve%22%3A%22Natural%22%7D). It’s already set to **9:16**. Change **Label** or **Target**, then choose **MP4 → Export**. At 1× you get a three-second, 1080 × 1920 clip. No account or installation required.
 
-**Want an editable Remotion project?** The first five motions in **All** and [Chart Focus](https://krillinai.github.io/MotionBook/#Orbit) include a **Remotion project** button next to **Settings**. Download the ZIP with your edits and [render it locally or use the CLI](docs/developer-quickstart.md). No repository checkout is required.
+| What you need | In the editor |
+| --- | --- |
+| A video or looping GIF | Choose **16:9**, **9:16** or **1:1**, then export MP4 or GIF. Nine motions also support transparent WebM. |
+| A version someone else can edit | **Copy link** shares the current settings. **Saved** bookmarks the motion in this browser. |
+| A preset for an AI agent | **Copy preset** or **Download JSON**. Try: “Change `params.value` to 92. Keep the label, timing and colors. Return the updated JSON.” |
 
-**Developers:** Run the playground locally with Git, Node.js 24 and npm. No separate Remotion project is needed for the preview.
+Exports are silent. Local images appear in your export but stay out of shared links, presets and code. [Browser support and export formats](website/README.md#export-a-file)
+
+## Remotion projects
+
+Open any of these six motions, make your edits and click **Remotion project** beside **Settings**. The ZIP contains your settings and an editable React project. You don’t need to clone MotionBook.
+
+[Chapter Fan](https://krillinai.github.io/MotionBook/#Folio) · [Contour Field](https://krillinai.github.io/MotionBook/#Relief) · [Shutter Wipe](https://krillinai.github.io/MotionBook/#Traverse) · [Growth Counter](https://krillinai.github.io/MotionBook/#Rise) · [Exploded Layers](https://krillinai.github.io/MotionBook/#ChipExplode) · [Chart Focus](https://krillinai.github.io/MotionBook/#Orbit)
+
+Unzip the project and run these commands in its folder with Node.js 24 and npm:
 
 ```sh
-git clone https://github.com/krillinai/MotionBook.git
-cd MotionBook
-npm ci
-npm run dev
+npm install
+npm run check
+npm run render
 ```
 
-Open the URL ending in `/MotionBook/` printed by Vite. Choose **Copy code** for a [Remotion scene](website/README.md#use-a-scene-in-remotion), or [build a counter in TypeScript](#your-first-shot).
+Open `out/video.mp4`. To change the shot, edit `src/preset.json` and render again. Run `npm start` to preview it in Remotion Studio.
 
-**Working with an AI agent?** Give it the JSON from **Copy preset** and a specific edit: “Set the target to 92, keep the timing and colors, and validate the preset with `validate` from `./catalog`.” See the [preset guide](docs/guide.md#start-with-a-preset).
+[Use the CLI with an ID, link or JSON](docs/developer-quickstart.md#build-once) · [Use Copy code with the full catalog](website/README.md#use-a-scene-in-remotion)
 
 ## Gallery
 
@@ -45,9 +54,11 @@ Open the URL ending in `/MotionBook/` printed by Vite. Choose **Copy code** for 
 
 <a href="#compare-settings"><img src="docs/brand/previews.svg" height="22" alt="24 animated previews"></a>
 
+Start in **All** and filter by shot type or use case. Select **UI demos** to [zoom in on a screenshot](https://krillinai.github.io/MotionBook/#RegionLift), **Data** to [show a change in ranking](https://krillinai.github.io/MotionBook/#RankShift), or **Backgrounds** to [animate contour lines](https://krillinai.github.io/MotionBook/#Relief).
+
 Click an animation to edit it or a name below to read the source. The figures and interfaces are examples.
 
-### Titles and transitions
+### Open a scene or switch shots
 
 [Line Break](src/StudyArt.tsx) · [Shutter Wipe](src/StudyArt.tsx) · [Contour Field](src/StudyArt.tsx)
 
@@ -57,7 +68,7 @@ Click an animation to edit it or a name below to read the source. The figures an
   <a href="https://krillinai.github.io/MotionBook/#Relief"><img src="docs/previews/contour-field.gif" width="32%" alt="Contour Field shifts amber ridgelines below the title Altitude"></a>
 </p>
 
-### Titles and Captions
+### Introduce a chapter or highlight a word
 
 [Docked Title](src/titles/Titles.tsx) · [Keycap Press](src/titles/ChapterMarker.tsx) · [Caption Underline](src/titles/Cues.tsx)
 
@@ -67,7 +78,7 @@ Click an animation to edit it or a name below to read the source. The figures an
   <a href="https://krillinai.github.io/MotionBook/#KeywordCaption"><img src="docs/previews/keyword-caption.gif" width="32%" alt="An underline highlights details in Spot the details"></a>
 </p>
 
-### Data and Scale
+### Show a trend or compare scale
 
 [Stacked Area](src/charts/DiagramShots.tsx) · [Market Cap Race](src/charts/TechCompare.tsx) · [Scale Grid](src/editorial/NarrativeBeats.tsx)
 
@@ -77,7 +88,7 @@ Click an animation to edit it or a name below to read the source. The figures an
   <a href="https://krillinai.github.io/MotionBook/#ScaleGrid"><img src="docs/previews/grid.gif" width="32%" alt="71 cells light up to represent 7,100 agents at 100 per cell"></a>
 </p>
 
-### Processes and Interfaces
+### Explain a process or show an interaction
 
 [Process Bottleneck](src/editorial/NarrativeBeats.tsx) · [Chat Replies](src/editorial/NarrativeBeats.tsx) · [Factor Reveal](src/diagrams/Explain.tsx)
 
@@ -87,7 +98,7 @@ Click an animation to edit it or a name below to read the source. The figures an
   <a href="https://krillinai.github.io/MotionBook/#FactorDeck"><img src="docs/previews/factor-deck.gif" width="32%" alt="Three cards flip to reveal GPUs, Racks and Power"></a>
 </p>
 
-### Documents, Time and Media
+### Highlight evidence or compare versions
 
 [Passage Highlight](src/diagrams/CrossEpisode.tsx) · [Calendar Compression](src/charts/TimeStories.tsx) · [Before and After](src/screens/Showcase.tsx)
 
@@ -99,7 +110,51 @@ Click an animation to edit it or a name below to read the source. The figures an
 
 [Full component index](docs/catalog.md) · [Six accent colors](docs/guide.md#accent-colors) · [Back to gallery](#gallery)
 
-## Choose a component
+## Compare settings
+
+[Compare in the playground](https://krillinai.github.io/MotionBook/?view=compare) or watch each row play three versions of a shot in sync. Only the parameter under the preview changes.
+
+**Timing · `StarGain`**
+
+Set `preset.params.roll` to `300`, `900` or `1800` milliseconds. Half a second in, the counters read 98.6%, 83.6% and 54.2%. All finish at 98.6%. A shorter roll gives viewers more time to read the result within the same shot.
+
+<a href="https://krillinai.github.io/MotionBook/#StarGain"><img src="docs/previews/compare-roll.gif" width="100%" alt="The same completion counter reaches 98.6% in 300, 900 or 1800 milliseconds"></a>
+
+**Chapter style · `ChapterMarker`**
+
+Keep the title **Workflow** and chapter **3 of 5**. Set `preset.params.variant` to `1` for a number fill, `2` for a keypress or `3` for a progress ring.
+
+<a href="https://krillinai.github.io/MotionBook/#ChapterMarker-2?%7B%22params%22%3A%7B%22title%22%3A%22Workflow%22%2C%22rank%22%3A3%2C%22total%22%3A5%2C%22variant%22%3A2%7D%2C%22accent%22%3A%22%23BCFC35%22%2C%22speed%22%3A1%7D"><img src="docs/previews/compare-variant.gif" width="100%" alt="Chapter three appears as a filled number, a pressed key and a progress ring"></a>
+
+**Chart focus · `ShareRing`**
+
+Set `preset.params.pick` to `1`, `2` or `3` to highlight Inference (52%), Training (32%) or Testing (16%). The slices stay the same size, so you can follow the narration without changing the data.
+
+<a href="https://krillinai.github.io/MotionBook/#ShareRing?%7B%22params%22%3A%7B%22showTitle%22%3A0%2C%22showNotes%22%3A0%2C%22title%22%3A%22GPU%20allocation%22%2C%22one%22%3A%22Inference%22%2C%22two%22%3A%22Training%22%2C%22three%22%3A%22Testing%22%2C%22a%22%3A52%2C%22b%22%3A32%2C%22pick%22%3A2%7D%2C%22accent%22%3A%22%23BEA4FF%22%2C%22speed%22%3A1%7D"><img src="docs/previews/compare-pick.gif" width="100%" alt="One allocation chart highlights Inference, Training or Testing with identical underlying data"></a>
+
+### One counter, three readings
+
+<p>
+  <a href="https://krillinai.github.io/MotionBook/#StarGain?%7B%22params%22%3A%7B%22label%22%3A%22Views%22%2C%22value%22%3A24860%2C%22prefix%22%3A%22%22%2C%22unit%22%3A%22%22%2C%22star%22%3A0%2C%22roll%22%3A1250%7D%2C%22accent%22%3A%22%23BCFC35%22%2C%22speed%22%3A1%7D"><img src="docs/previews/lime.gif" width="32%" alt="24,860 views in Terminal Lime"></a>
+  <a href="https://krillinai.github.io/MotionBook/#StarGain?%7B%22params%22%3A%7B%22label%22%3A%22Latency%22%2C%22value%22%3A42%2C%22prefix%22%3A%22%22%2C%22unit%22%3A%22ms%22%2C%22star%22%3A0%2C%22roll%22%3A800%7D%2C%22accent%22%3A%22%2375D9FF%22%2C%22speed%22%3A1%7D"><img src="docs/previews/ice.gif" width="32%" alt="42 milliseconds of latency in Glacier"></a>
+  <a href="https://krillinai.github.io/MotionBook/#StarGain?%7B%22params%22%3A%7B%22label%22%3A%22Growth%22%2C%22value%22%3A18.5%2C%22prefix%22%3A%22%2B%22%2C%22unit%22%3A%22%25%22%2C%22star%22%3A0%2C%22roll%22%3A1600%7D%2C%22accent%22%3A%22%23FFBE52%22%2C%22speed%22%3A1%7D"><img src="docs/previews/amber.gif" width="32%" alt="Growth of 18.5% in Amber"></a>
+</p>
+
+## Local development
+
+To run the full playground, use Git, Node.js 24 and npm.
+
+```sh
+git clone https://github.com/krillinai/MotionBook.git
+cd MotionBook
+npm ci
+npm run dev
+```
+
+Open the URL ending in `/MotionBook/` printed by Vite. See the [playground guide](website/README.md#development) for build and test commands.
+
+<details>
+<summary>Choose a component for a data story</summary>
 
 Start with the question the viewer should be able to answer. For a product performance report, the choice might look like this:
 
@@ -116,7 +171,14 @@ Use a counter for the result: “Latency fell to 46 ms.” To show when it fell,
 
 [Browse six categories](docs/catalog.md) · [Check data and media requirements](docs/guide.md)
 
+</details>
+
 ## Your first shot
+
+The code examples below use a source checkout. The [Number Roll](https://krillinai.github.io/MotionBook/#StarGain) component (`StarGain`) has different controls from the Growth Counter (`Rise`) in Quick start.
+
+<details>
+<summary>Register a counter in an existing Remotion project</summary>
 
 In a Remotion project that contains this checkout, put `CounterScene.tsx` beside `catalog.tsx`. Mount `<CounterScene />` in your Remotion root and select `Counter`. This example uses [Number Roll](https://krillinai.github.io/MotionBook/#StarGain) to count up to **98.6%** at 30 fps.
 
@@ -140,29 +202,10 @@ export function CounterScene() {
 
 `initial(spec)` creates an independent preset. `validate` checks the fields and ranges. The `roll` parameter sets the counter duration in milliseconds. The shot still lasts 81 frames, leaving time to read the result. Start with a fresh preset when switching components.
 
-## Customize a shot
+</details>
 
-### Compare settings
-
-[Compare in the playground](https://krillinai.github.io/MotionBook/?view=compare) or watch each row play three versions of a shot in sync. Only the parameter under the preview changes.
-
-**Timing · `StarGain`**
-
-Set `preset.params.roll` to `300`, `900` or `1800` milliseconds. Half a second in, the counters read 98.6%, 83.6% and 54.2%. All finish at 98.6%. A shorter roll gives viewers more time to read the result within the same shot.
-
-<a href="https://krillinai.github.io/MotionBook/#StarGain"><img src="docs/previews/compare-roll.gif" width="100%" alt="The same completion counter reaches 98.6% in 300, 900 or 1800 milliseconds"></a>
-
-**Chapter style · `ChapterMarker`**
-
-Keep the title **Workflow** and chapter **3 of 5**. Set `preset.params.variant` to `1` for a number fill, `2` for a keypress or `3` for a progress ring.
-
-<a href="https://krillinai.github.io/MotionBook/#ChapterMarker-2?%7B%22params%22%3A%7B%22title%22%3A%22Workflow%22%2C%22rank%22%3A3%2C%22total%22%3A5%2C%22variant%22%3A2%7D%2C%22accent%22%3A%22%23BCFC35%22%2C%22speed%22%3A1%7D"><img src="docs/previews/compare-variant.gif" width="100%" alt="Chapter three appears as a filled number, a pressed key and a progress ring"></a>
-
-**Chart focus · `ShareRing`**
-
-Set `preset.params.pick` to `1`, `2` or `3` to highlight Inference (52%), Training (32%) or Testing (16%). The slices stay the same size, so you can follow the narration without changing the data.
-
-<a href="https://krillinai.github.io/MotionBook/#ShareRing?%7B%22params%22%3A%7B%22showTitle%22%3A0%2C%22showNotes%22%3A0%2C%22title%22%3A%22GPU%20allocation%22%2C%22one%22%3A%22Inference%22%2C%22two%22%3A%22Training%22%2C%22three%22%3A%22Testing%22%2C%22a%22%3A52%2C%22b%22%3A32%2C%22pick%22%3A2%7D%2C%22accent%22%3A%22%23BEA4FF%22%2C%22speed%22%3A1%7D"><img src="docs/previews/compare-pick.gif" width="100%" alt="One allocation chart highlights Inference, Training or Testing with identical underlying data"></a>
+<details>
+<summary>Compare timing, chapter styles and chart highlights in code</summary>
 
 In [Your first shot](#your-first-shot), replace the lines from `const spec` through `validate(preset)` with this block. Each array follows the previews from left to right. Change `counters[0]` to `chapters[1]` for the keypress or `charts[2]` for Testing.
 
@@ -188,13 +231,10 @@ const preset = counters[0];
 const spec = catalog.find(item => item.id === preset.component)!;
 ```
 
-### One counter, three readings
+</details>
 
-<p>
-  <a href="https://krillinai.github.io/MotionBook/#StarGain?%7B%22params%22%3A%7B%22label%22%3A%22Views%22%2C%22value%22%3A24860%2C%22prefix%22%3A%22%22%2C%22unit%22%3A%22%22%2C%22star%22%3A0%2C%22roll%22%3A1250%7D%2C%22accent%22%3A%22%23BCFC35%22%2C%22speed%22%3A1%7D"><img src="docs/previews/lime.gif" width="32%" alt="24,860 views in Terminal Lime"></a>
-  <a href="https://krillinai.github.io/MotionBook/#StarGain?%7B%22params%22%3A%7B%22label%22%3A%22Latency%22%2C%22value%22%3A42%2C%22prefix%22%3A%22%22%2C%22unit%22%3A%22ms%22%2C%22star%22%3A0%2C%22roll%22%3A800%7D%2C%22accent%22%3A%22%2375D9FF%22%2C%22speed%22%3A1%7D"><img src="docs/previews/ice.gif" width="32%" alt="42 milliseconds of latency in Glacier"></a>
-  <a href="https://krillinai.github.io/MotionBook/#StarGain?%7B%22params%22%3A%7B%22label%22%3A%22Growth%22%2C%22value%22%3A18.5%2C%22prefix%22%3A%22%2B%22%2C%22unit%22%3A%22%25%22%2C%22star%22%3A0%2C%22roll%22%3A1600%7D%2C%22accent%22%3A%22%23FFBE52%22%2C%22speed%22%3A1%7D"><img src="docs/previews/amber.gif" width="32%" alt="Growth of 18.5% in Amber"></a>
-</p>
+<details>
+<summary>Customize the counter and rank by latency</summary>
 
 | Metric | `accent` | `label` | `prefix` | `value` | `unit` | `roll` |
 | --- | --- | --- | --- | ---: | --- | ---: |
@@ -223,15 +263,7 @@ Object.assign(preset.params, {
 validate(preset);
 ```
 
-## FAQ
-
-**Can I change the copy?** Yes. Set `label` to your metric or `title` to a chapter name. Voice Input and Image Zoom are example titles, not screen recordings. [Chapter settings](docs/guide.md#start-with-a-preset)
-
-**Why do some shots show placeholders?** Screen, gallery and screenshot effects need your media. Presets store parameters, not files. Check the crop and focal point after replacing an asset. [Media and timing](docs/guide.md#media-and-timing)
-
-**Why are there fewer cards than IDs?** Related components share a card. One ID, `ChapterMarker`, has three styles. [See the index](docs/catalog.md)
-
-**How do I render a video?** Choose **Export** for MP4, GIF or, on supported motions, transparent WebM. For a larger edit, choose **Copy code** and [register the scene in your Remotion project](website/README.md#use-a-scene-in-remotion). **Download JSON** saves an editable preset.
+</details>
 
 ## Source map
 
