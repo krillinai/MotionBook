@@ -24,7 +24,7 @@ Click a preview to edit the text, numbers, colors and timing. Export an MP4 in y
 
 **Creators:** Open [Growth Counter](https://krillinai.github.io/MotionBook/#Rise). Set **Label** to `Retention` and **Target** to `87.5`. Leave **Unit** at `%`. Choose **9:16**, keep **MP4** selected and click **Export**. At 1× you get a three-second vertical video. See [export formats and browser support](website/README.md#export-a-file).
 
-**Want an editable Remotion project?** All five Featured motions and [Chart Focus](https://krillinai.github.io/MotionBook/#Orbit) include a **Remotion project** button next to **Settings**. Download the ZIP with your edits and [render it locally or use the CLI](docs/developer-quickstart.md). No repository checkout is required.
+**Want an editable Remotion project?** The first five motions in **All** and [Chart Focus](https://krillinai.github.io/MotionBook/#Orbit) include a **Remotion project** button next to **Settings**. Download the ZIP with your edits and [render it locally or use the CLI](docs/developer-quickstart.md). No repository checkout is required.
 
 **Developers:** Run the playground locally with Git, Node.js 24 and npm. No separate Remotion project is needed for the preview.
 
@@ -41,7 +41,7 @@ Open the URL ending in `/MotionBook/` printed by Vite. Choose **Copy code** for 
 
 ## Gallery
 
-[Featured motions](https://krillinai.github.io/MotionBook/?view=featured) · [Compare settings](#compare-settings) · [Playground guide](website/README.md)
+[All motions](https://krillinai.github.io/MotionBook/) · [Compare settings](#compare-settings) · [Playground guide](website/README.md)
 
 <a href="#compare-settings"><img src="docs/brand/previews.svg" height="22" alt="24 animated previews"></a>
 

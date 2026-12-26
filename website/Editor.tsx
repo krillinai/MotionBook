@@ -87,8 +87,8 @@ export default function Editor({item, entries, config, close}: Props) {
       setPacking(false);
     }
   }
-  const clock=useClock(Math.round(spec.seconds*fps),!busy,preset.speed,loop,Math.round(spec.poster*fps));
-  useEffect(()=>{if(!reduced())clock.replay();},[]);
+  const clock=useClock(Math.round(spec.seconds*fps),!busy,preset.speed,loop,Math.round(spec.poster*fps),spec.id==='RankShift'?fps:0);
+  useEffect(()=>{if(!reduced())clock.preview();},[]);
   useEffect(()=>{
     function shortcut(e:KeyboardEvent){
       if(e.code!=='Space'||e.repeat||e.target instanceof HTMLElement&&e.target.closest('input,select,textarea,button,a'))return;

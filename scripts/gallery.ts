@@ -53,7 +53,13 @@ for (const spec of active) {
     if (!pages || !delay) throw Error(`Missing animation: ${file}`);
     // The curated clips hold a representative frame for longer than the motion.
     // The longest hold for the layer stack is the closed stack, not the exploded view.
-    const page = key==='ChipExplode' ? Math.floor(pages/2) : delay.indexOf(Math.max(...delay));
+    let page = key==='ChipExplode' ? Math.floor(pages/2) : delay.indexOf(Math.max(...delay));
+    // RankShift has a uniform frame cadence, so the first longest delay is a blank frame.
+    if (key==='RankShift') {
+      let elapsed=0;
+      page=delay.findIndex(ms=>(elapsed+=ms)>spec.poster*1000);
+      if(page<0)page=pages-1;
+    }
     const webp=await (await poster(gif,page,accent)).webp({quality:94}).toBuffer();
     const asset = `${key}-${createHash('sha256').update(gif).update(webp).digest('hex').slice(0,10)}`;
     await writeFile(`${target}/${asset}.webp`,webp);

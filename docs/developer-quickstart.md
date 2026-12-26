@@ -1,6 +1,6 @@
 # From a MotionBook preset to a Remotion video
 
-Choose a Featured motion or [Chart Focus](https://krillinai.github.io/MotionBook/#Orbit) in the [playground](https://krillinai.github.io/MotionBook/). Edit the shot and click **Remotion project** next to **Settings**. Extract the ZIP into an empty folder. With Node.js 24 and npm, run:
+Choose one of the first five motions in **All** or [Chart Focus](https://krillinai.github.io/MotionBook/#Orbit) in the [playground](https://krillinai.github.io/MotionBook/). Edit the shot and click **Remotion project** next to **Settings**. Extract the ZIP into an empty folder. With Node.js 24 and npm, run:
 
 ```sh
 npm install

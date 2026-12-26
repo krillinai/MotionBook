@@ -24,7 +24,7 @@
 
 **制作视频：** 打开 [Growth Counter](https://krillinai.github.io/MotionBook/#Rise)，将 **Label** 改为 `Retention`，**Target** 改为 `87.5`，**Unit** 保留 `%`。选择 **9:16** 画幅，保持 **MP4** 格式，点击 **Export**。按默认的 1× 速度导出，就能得到一段 3 秒的竖屏视频。详见[导出格式与浏览器支持](website/README.md#export-a-file)。
 
-**下载可编辑的 Remotion 工程：** 五款精选动效和[图表聚焦](https://krillinai.github.io/MotionBook/#Orbit)都支持工程下载。点击设置旁的 **Remotion 工程**（英文界面为 **Remotion project**），即可下载包含当前修改的 ZIP，无需克隆仓库。详见[本地渲染和 CLI 使用指南](docs/developer-quickstart.md)。
+**下载可编辑的 Remotion 工程：** “全部”里的前五款动效和[图表聚焦](https://krillinai.github.io/MotionBook/#Orbit)都支持工程下载。点击设置旁的 **Remotion 工程**（英文界面为 **Remotion project**），即可下载包含当前修改的 ZIP，无需克隆仓库。详见[本地渲染和 CLI 使用指南](docs/developer-quickstart.md)。
 
 **本地开发：** 准备好 Git、Node.js 24 和 npm，运行以下命令即可在本地打开编辑器。预览时无需另外创建 Remotion 项目。
 
@@ -41,7 +41,7 @@ npm run dev
 
 ## 动效预览
 
-[精选动效](https://krillinai.github.io/MotionBook/?view=featured) · [对比不同设置](#对比不同设置) · [编辑器指南](website/README.md)
+[全部动效](https://krillinai.github.io/MotionBook/) · [对比不同设置](#对比不同设置) · [编辑器指南](website/README.md)
 
 <a href="#对比不同设置"><img src="docs/brand/previews.svg" height="22" alt="24 张动效预览"></a>
 

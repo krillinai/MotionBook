@@ -51,11 +51,34 @@ function resolve(list:string[]) {
   });
 }
 
-export const tiers = ['Signature','Essentials','Library','All'] as const;
-export type Tier = typeof tiers[number];
 export const collections = {
   Signature:resolve(keys.Signature),
   Essentials:resolve(keys.Essentials),
   Library:resolve(keys.Library),
   All:resolve([...keys.Signature,...keys.Essentials,...keys.Library]),
 };
+
+// A shot may serve multiple purposes. Keep the same editorial order in every filter.
+const topics = {
+  Openers: ['Folio','ChapterMarker-1','ChapterMarker-2','ChapterMarker-3','ChapterWindow','DockTitle',
+    'GitHubTrendOpening','InterviewHook','Typeset','Aftertype','KeywordReveal','RankReveal'],
+  Text: ['Typeset','Aftertype','KeywordCaption','KeywordReveal','WordRelay','DockTitle','ChapterWindow',
+    'InterviewHook','RenaissanceTurn','ArticleSweep','Folio'],
+  Transitions: ['Traverse','Aperture','SubjectRelay','SubjectBridge','Handoff','MorphWindow','ScreenExpand','PageTurn'],
+  Data: ['Rise','Orbit', ...original.filter(item=>item.group==='Data and Time').map(item=>item.key),
+    'ChapterMarker-1','ChapterMarker-3','CashSplit','TierPyramid'],
+  Diagrams: ['ChipExplode','BottleneckFlow','OneChange','FeedbackLoop','LogoGroups','TierPyramid',
+    'CashSplit','RouteDetour','RequestFork','BillBridge','SplitRejoin','BranchElimination','AgentGrid',
+    'StepChain','GitHubWorkflowHandoff','EvidenceChecklist','FactorDeck','ScaleGrid','CardSpotlight'],
+  'UI demos': ['RegionLift','ScreenshotSpot','PhoneApproval','ChatExchange','WindowStack','TerminalRun',
+    'Focus','MorphWindow','ScreenExpand','ChapterMarker-2','ListExpand','RecordFocus','CardSpotlight'],
+  Media: ['SelectionWall','BeforeAfter','CardMerge','PageTurn','MotionWall','MediaWall','GalleryRelay',
+    'SubjectRelay','SubjectBridge','DocumentPair','ArticleSweep','EvidenceBoundary','ReportZoom','RegionLift','Focus'],
+  Backgrounds: ['Relief','Signal'],
+};
+
+export type Category = 'All' | keyof typeof topics;
+export const categories:Category[]=['All',...Object.keys(topics) as (keyof typeof topics)[]];
+export function matchesCategory(key:string, category:Category) {
+  return category==='All'||topics[category].includes(key);
+}

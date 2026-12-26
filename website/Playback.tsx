@@ -3,12 +3,13 @@ import {useEffect, useState, useRef} from 'react';
 import {Pause, Play, Repeat, RotateCcw} from 'lucide-react';
 
 export const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-export function useClock(frames:number,enabled:boolean,rate:number,loop:boolean,initial=0) {
+export function useClock(frames:number,enabled:boolean,rate:number,loop:boolean,initial=0,previewStart=0) {
   const [frame,setFrame]=useState(initial);
   const [running,setRunning]=useState(false);
   const time=useRef(initial);
   function seek(n:number){time.current=n;setFrame(n);}
   function replay(){seek(0);setRunning(true);}
+  function preview(){seek(previewStart);setRunning(true);}
   function toggle(){if(frame===frames-1&&!running) replay();else setRunning(!running);}
   useEffect(()=>{
     if(!running)return;
@@ -26,15 +27,15 @@ export function useClock(frames:number,enabled:boolean,rate:number,loop:boolean,
       time.current+=delta*rate*.03;
       if(time.current>=frames){
         if(!loop){seek(frames-1);setRunning(false);return;}
-        time.current%=frames;
+        time.current=previewStart+(time.current-frames)%(frames-previewStart);
       }
       setFrame(Math.floor(time.current));
       id=requestAnimationFrame(step);
     }
     id=requestAnimationFrame(step);
     return ()=>cancelAnimationFrame(id);
-  },[enabled,running,rate,loop,frames]);
-  return {frame,frames,running,toggle,seek,replay,setRunning};
+  },[enabled,running,rate,loop,frames,previewStart]);
+  return {frame,frames,running,toggle,seek,replay,preview,setRunning};
 }
 export type Clock=ReturnType<typeof useClock>;
 export function Transport({clock,loop,setLoop,rate}:{clock:Clock;loop:boolean;setLoop:(on:boolean)=>void;rate:number}) {

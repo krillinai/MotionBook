@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {catalog,initial,motionMeta,studioCatalog,validate} from '../catalog';
 import {componentCards,findComponents} from '../discovery';
 import {suggestMotion} from '../recommend';
-import {entries,collections} from '../website/library';
+import {entries,collections,categories,matchesCategory} from '../website/library';
 import {defaults,snippet} from '../website/preset';
 import {formats,reflows,type Format} from '../src/studies';
 
@@ -33,6 +33,9 @@ for (const key of independent) assert.equal(entries.find(e=>e.key===key)?.family
 for (const [key,parent] of Object.entries(grouped)) assert.equal(entries.find(e=>e.key===key)?.family,parent,key);
 assert.equal(new Set(entries.map(e=>e.family)).size,70);
 const {Signature:featured,Essentials,Library,All}=collections;
+for (const item of All) {
+  assert(categories.some(c=>c!=='All'&&matchesCategory(item.key,c)), 'Missing gallery category: '+item.key);
+}
 assert.deepEqual([featured.length,Essentials.length,Library.length],[5,48,43]);
 assert.deepEqual(All.map(e=>e.key).sort(),entries.map(e=>e.key).sort(),'Each style must appear in exactly one tier');
 for (const variant of [1,2,3]) {

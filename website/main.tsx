@@ -3,7 +3,7 @@ import {lazy, Suspense, useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Bookmark, BookOpen, Github, Search, X, Play, ArrowUpRight, Pause, Repeat, RotateCcw, Columns2} from 'lucide-react';
 import {demos} from './demo';
-import {entries,collections,tiers,type Tier} from './library';
+import {entries,collections,categories,matchesCategory,type Category} from './library';
 import {studyFor,studyPreset} from '../src/studies';
 import {StudyArt} from '../src/StudyArt';
 import {reduced,useClock} from './Playback';
@@ -15,7 +15,6 @@ import './collections.css';
 const Editor = lazy(() => import('./Editor'));
 const repo = 'https://github.com/krillinai/MotionBook';
 const assets = `${import.meta.env.BASE_URL}generated/`;
-const categories = ['All', 'Type', 'Transitions', 'Openers', 'Chapters', 'Data', 'Processes', 'Interfaces', 'Media'];
 type Entry = typeof entries[number];
 const views = ['Gallery','Compare','Saved'] as const;
 type View = typeof views[number];
@@ -47,14 +46,14 @@ function Card({item,saved,toggle,play}:{item:Entry;saved:boolean;toggle:()=>void
   const [visible,setVisible]=useState(false);
   const frames=Math.round(item.seconds*30);
   const active=play.active===item.key;
-  const clock=useClock(frames,visible&&active&&!play.blocked,play.rate,play.loop,poster);
+  const clock=useClock(frames,visible&&active&&!play.blocked,play.rate,play.loop,poster,item.key==='RankShift'?30:0);
   useEffect(()=>{
     const observer=new IntersectionObserver(([e])=>setVisible(e.isIntersecting));
     observer.observe(ref.current!);
     return ()=>observer.disconnect();
   },[]);
   useEffect(()=>{
-    if(active)clock.replay();else {clock.setRunning(false);clock.seek(poster);}
+    if(active)clock.preview();else {clock.setRunning(false);clock.seek(poster);}
   },[active]);
   function replay(){if(active)clock.replay();else play.start(item.key);}
   const Icon=active&&clock.running?Pause:Play;
@@ -86,22 +85,20 @@ function App() {
   const {t,zh}=useLanguage();
   const [hash, setHash] = useState(location.hash.slice(1));
   const [query, setQuery] = useState('');
-  const [category,setCategory]=useState('All');
+  const [category,setCategory]=useState<Category>('All');
   const [saved, setSaved] = useState(savedKeys);
   const [view,setView]=useState<View>(currentView);
-  const [tier,setTier]=useState<Tier>(()=>tiers.find(x=>x.toLowerCase()===new URLSearchParams(location.search).get('view'))??'Signature');
-  function navigate(next:View,collection:Tier=tier) {
+  function navigate(next:View) {
     const url=new URL(location.href);
-    if(next==='Gallery'&&collection==='Signature')url.searchParams.delete('view');
-    else url.searchParams.set('view',(next==='Gallery'?collection:next).toLowerCase());
+    if(next==='Gallery')url.searchParams.delete('view');
+    else url.searchParams.set('view',next.toLowerCase());
     history.replaceState(null,'',url);
-    setView(next); setTier(collection); setCategory('All'); setQuery('');
-    start(reduced()?'':collections[collection][0].key);
+    setView(next); setCategory('All'); setQuery('');
+    start(reduced()?'':collections.All[0].key);
   }
   const onlySaved=view==='Saved';
   const words=query.trim().toLowerCase();
-  const selectedTier=words||onlySaved?'All':tier;
-  const shelf=collections[selectedTier];
+  const shelf=collections.All;
   const [active,start]=useState(()=>reduced()?'':shelf[0].key);
   const [loop,setLoop]=useState(true);
   const [rate,setRate]=useState(1);
@@ -135,13 +132,11 @@ function App() {
   };
   const matching = shelf.filter(item=>{
     if (onlySaved && !saved.includes(item.key)) return false;
-    if (category !== 'All' && !item.group.startsWith(category)
-        && !(category==='Type' && /Keyword|Word|Caption|Title/.test(item.id))
-        && !(category==='Transitions' && item.group.includes('Transitions') && item.id!=='ChapterMarker')) return false;
+    if (!matchesCategory(item.key, category)) return false;
     const text = `${item.key} ${item.name} ${item.search} ${chinese(item.name)} ${Object.values(demos[item.key]??{}).join(" ")}`.toLowerCase();
     return words.split(/\s+/).every(word=>text.includes(word));
   });
-  const showcase=selectedTier==='Signature'&&category==='All';
+  const showcase=!onlySaved&&!words&&category==='All';
   return <>
     <header><div className="wrap bar">
       <a className="brand" href={import.meta.env.BASE_URL}><img src={`${assets}mark.svg`} alt="" width="33" height="33"/>MotionBook</a>
@@ -152,7 +147,7 @@ function App() {
     </div></header>
     <main className="wrap">
       <div className="heading">
-        <h1>{t(onlySaved?'Saved motions':view==='Compare'?'Compare motions':words?'Search results':selectedTier==='All'?'All motions':selectedTier==='Signature'?'Featured':selectedTier)}{view!=='Compare'&&<sup>{matching.length}</sup>}</h1>
+        <h1>{t(onlySaved?'Saved motions':view==='Compare'?'Compare motions':words?'Search results':category==='All'?'All motions':category)}{view!=='Compare'&&<sup>{matching.length}</sup>}</h1>
         {view!=='Compare'&&<div className="search"><Search size={18}/><input ref={search} aria-label={t('Search motions')} placeholder={t('Search motions')} value={query} onChange={e=>setQuery(e.target.value)}
           onKeyDown={e=>{if(e.key==='Escape'){setQuery('');search.current?.blur();}}}/>
           {query?<button className="icon" title={t('Clear search')} onClick={()=>setQuery('')}><X size={16}/></button>:<kbd>/</kbd>}</div>}
@@ -160,19 +155,15 @@ function App() {
       </div>
       {view==='Compare'?<Suspense fallback={<p>{t('Loading comparisons...')}</p>}><Compare enabled={!selected} rate={rate} loop={loop} setLoop={setLoop}/></Suspense>:<>
       <div className="filters">
-        {!onlySaved&&<nav className="tiers" aria-label={t('Collections')}>{tiers.map(name=>
-          <button key={name} aria-pressed={selectedTier===name} onClick={()=>navigate('Gallery',name)}>
-            {t(name==='Signature'?'Featured':name)}<span>{collections[name].length}</span>
-          </button>)}</nav>}
+        <nav className="categories" aria-label={t('Categories')}>{categories.map(name=>
+          <button key={name} aria-pressed={category===name} onClick={()=>setCategory(name)}>{t(name)}</button>
+        )}</nav>
         <div className="tools">
-          {(!showcase||onlySaved)&&<select className="category" aria-label={t('Category')} value={category} onChange={e=>setCategory(e.target.value)}>
-            {categories.map(c=><option key={c} value={c}>{t(c==='All'?'All categories':c)}</option>)}
-          </select>}
           <button className="icon" title={t('Loop previews')} aria-pressed={loop} onClick={()=>setLoop(!loop)}><Repeat size={18}/></button><Rate value={rate} change={setRate}/></div>
       </div>
       <div className={showcase?'grid signature':'grid'}>{matching.map(item=><Card key={item.key} item={item} saved={saved.includes(item.key)} toggle={()=>toggle(item.key)} play={{active,start,rate,loop,blocked:!!selected}}/>)}</div>
       {!matching.length&&<div className="empty">{t(onlySaved&&!saved.length?'No saved motions yet':'No matching motions')}
-        <button onClick={()=>navigate('Gallery','All')}>{t('Show all motions')}</button></div>}</>}
+        <button onClick={()=>navigate('Gallery')}>{t('Show all motions')}</button></div>}</>}
     </main>
     <dialog ref={dialog} aria-label={selected&&t(selected.name)} onCancel={e => {e.preventDefault(); close();}}
       onClick={e => {if (e.target === dialog.current) close();}}>

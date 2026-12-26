@@ -24,7 +24,7 @@ A link contains the text and numbers you enter. Local image replacements stay in
 
 ## Use a scene in Remotion
 
-For the five Featured motions and Chart Focus, click **Remotion project** next to **Settings** to download an editable ZIP with your current settings. Follow the [project and CLI guide](../docs/developer-quickstart.md) to render it locally.
+For the first five motions in **All** and Chart Focus, click **Remotion project** next to **Settings** to download an editable ZIP with your current settings. Follow the [project and CLI guide](../docs/developer-quickstart.md) to render it locally.
 
 **Copy code** generates a TSX scene that imports MotionBook's `./catalog`. It needs the source tree and an existing Remotion project.
 
