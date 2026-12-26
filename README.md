@@ -9,7 +9,7 @@ Edit the copy, data, timing and colors in the [online playground](https://krilli
 
 <p>
   <a href="docs/catalog.md"><img src="docs/brand/components.svg" height="22" alt="85 components"></a>
-  <a href="#gallery"><img src="docs/brand/previews.svg" height="22" alt="42 animated previews"></a>
+  <a href="#gallery"><img src="docs/brand/previews.svg" height="22" alt="48 animated previews"></a>
   <a href="website/README.md"><img src="docs/brand/format.svg" height="22" alt="16:9, 9:16 and 1:1"></a>
 </p>
 
@@ -26,6 +26,24 @@ Try [Ranking Opener](https://krillinai.github.io/MotionBook/?view=all#GitHubTren
 [Openers](#openers-and-emphasis) · [Chapters](#chapters-and-transitions) · [Numbers](#numbers-and-charts) · [Flows](#structures-and-flows) · [Interfaces](#interfaces-and-actions) · [Trends](#trends-and-scale) · [Documents](#documents-and-tables) · [Time](#time-and-progress) · [Rankings](#rankings-and-benchmarks) · [Captions](#captions-and-quotes) · [Cards](#cards-and-checklists) · [Media](#media-and-transitions)
 
 Select a preview to edit it in MotionBook or a name to read the source. [Browse all components](docs/catalog.md). Data, interfaces and commands are illustrative.
+
+### Playground Highlights
+
+[Growth Counter](src/StudyArt.tsx) · [Chapter Fan](src/StudyArt.tsx) · [Chart Focus](src/StudyArt.tsx)
+
+<p>
+  <a href="https://krillinai.github.io/MotionBook/#Rise"><img src="docs/previews/growth-counter.gif" width="32%" alt="Growth Counter rolls up to 98.6% as the scale fills"></a>
+  <a href="https://krillinai.github.io/MotionBook/#Folio"><img src="docs/previews/chapter-fan.gif" width="32%" alt="Chapter Fan unfolds blue pages beside chapter 03"></a>
+  <a href="https://krillinai.github.io/MotionBook/#Orbit"><img src="docs/previews/chart-focus.gif" width="32%" alt="Chart Focus pulls the 52% inference segment out of a purple ring"></a>
+</p>
+
+[Line Break](src/StudyArt.tsx) · [Shutter Wipe](src/StudyArt.tsx) · [Contour Field](src/StudyArt.tsx)
+
+<p>
+  <a href="https://krillinai.github.io/MotionBook/#Typeset"><img src="docs/previews/line-break.gif" width="32%" alt="Line Break reveals Make it move in two lines"></a>
+  <a href="https://krillinai.github.io/MotionBook/#Traverse"><img src="docs/previews/shutter-wipe.gif" width="32%" alt="Shutter Wipe changes Day to Night in staggered mint panels"></a>
+  <a href="https://krillinai.github.io/MotionBook/#Relief"><img src="docs/previews/contour-field.gif" width="32%" alt="Contour Field shifts amber ridgelines below the title Altitude"></a>
+</p>
 
 ### Openers and Emphasis
 
