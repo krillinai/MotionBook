@@ -1,10 +1,11 @@
 import {LanguageSwitch,useLanguage} from './i18n';
+import {motionIds} from '../packages/remotion/package.json';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {Preview} from './Live';
 import {Export} from './Export';
 import {formats,curves,reflows,studyFor,type Format,type Curve} from '../src/studies';
 import {Transport,useClock,reduced} from './Playback';
-import {Check, Copy, Code2, Download, Link, RotateCcw, X, ImagePlus, Maximize2, Minimize2} from 'lucide-react';
+import {Check, Copy, Code2, Download, FileArchive, Link, RotateCcw, X, ImagePlus, Maximize2, Minimize2} from 'lucide-react';
 import {studioCatalog, colors, fps, validate, type Preset, type Spec} from '../catalog';
 import {chapterStyles} from '../discovery';
 import {defaults, readLink, shareURL, snippet} from './preset';
@@ -61,6 +62,31 @@ export default function Editor({item, entries, config, close}: Props) {
   const [loop,setLoop]=useState(true);
   const [expanded,setExpanded]=useState(false);
   const [busy,setBusy]=useState(false);
+  const [packing,setPacking]=useState(false);
+  const project=useRef<AbortController|null>(null);
+  useEffect(()=>()=>project.current?.abort(),[draft]);
+  async function downloadProject(){
+    if(project.current || error)return;
+    const job=new AbortController();
+    project.current=job;
+    setPacking(true);
+    try{
+      const {projectZip}=await import('./project');
+      job.signal.throwIfAborted();
+      const zip=projectZip(preset);
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(zip);
+      link.download=`MotionBook-${spec.id}.zip`;
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+      setNotice('Project downloaded');
+    }catch{
+      if(!job.signal.aborted)setNotice('Project download failed. Try again.');
+    }finally{
+      project.current=null;
+      setPacking(false);
+    }
+  }
   const clock=useClock(Math.round(spec.seconds*fps),!busy,preset.speed,loop,Math.round(spec.poster*fps));
   useEffect(()=>{if(!reduced())clock.replay();},[]);
   useEffect(()=>{
@@ -130,7 +156,11 @@ export default function Editor({item, entries, config, close}: Props) {
       <Transport clock={clock} loop={loop} setLoop={setLoop} rate={preset.speed}/>
     </div>
     <aside inert={busy}>
-      <div className="settingsHead"><strong>{t('Settings')}</strong><button className="icon" title={t('Reset settings')} onClick={() => {
+      <div className="settingsHead"><strong>{t('Settings')}</strong>
+      {motionIds.includes(spec.id)&&
+        <button className="project" title={t('Download Remotion project (.zip)')} disabled={!!error||packing}
+          onClick={downloadProject}><FileArchive size={16}/>{t(packing?'Preparing…':'Remotion project')}</button>}
+      <button className="icon" title={t('Reset settings')} onClick={() => {
         update(defaults(spec, item.key)); setFiles([]); clock.seek(Math.round(spec.poster*fps));
       }}><RotateCcw size={16}/></button></div>
       <div className="looks" role="group" aria-label={t('Style presets')}>

@@ -1,0 +1,26 @@
+{
+  "name": "@krillinai/motionbook-remotion",
+  "version": "0.1.0",
+  "description": "Local MotionBook compositions and preset importer for Remotion",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "motionIds": ["Folio", "Relief", "Traverse", "Rise", "ChipExplode", "Orbit"],
+  "dependencies": {"three": "0.180.0"},
+  "files": ["dist", "cli.mjs"],
+  "bin": {"motionbook": "./cli.mjs"},
+  "exports": {
+    ".": {"types": "./dist/index.d.ts", "import": "./dist/index.js", "default": "./dist/index.js"}
+  },
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "prepack": "node build.mjs",
+    "pretest": "node build.mjs",
+    "test": "node --test cli.test.mjs"
+  },
+  "peerDependencies": {
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "remotion": "4.0.515"
+  }
+}

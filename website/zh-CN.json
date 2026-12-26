@@ -1,4 +1,10 @@
 {
+  "projectReadme": "# MotionBook × Remotion\n\nUnzip into an empty directory. Install Node.js 24 with npm, then run these commands in the folder containing `package.json`.\n\n请解压到空目录。安装带 npm 的 Node.js 24，在包含 `package.json` 的目录中执行：\n\n```sh\nnpm install\nnpm run check\nnpm run render\n```\n\n- **Preview / 预览**: `npm start` opens Remotion Studio / 打开 Remotion Studio。\n- **Output / 输出**: `out/video.mp4` (H.264, 30 fps, no audio / 无声)。\n- **Edit / 编辑**: `src/preset.json` contains your text, values, accent, speed, easing and format. Change the composition in `src/index.tsx`. 文案、数据、强调色、速度、缓动和画幅保存在 JSON 中，镜头代码在 TSX 文件中。\n\nKeep `motionbook.tgz` beside `package.json`. npm installs MotionBook from this local archive. React, Remotion, Three.js and the development tools come from npm. First render may download Chrome. To use an existing browser, run:\n\n请保留同目录下的 `motionbook.tgz`。MotionBook 从本地安装；React、Remotion、Three.js 和开发工具需要通过 npm 获取。首次渲染可能下载 Chrome。要使用已有浏览器，请将以下路径换为本机 Chrome 可执行文件路径：\n\n```sh\nnpm run render -- --browser-executable=\"/path/to/chrome\"\n```\n\n## Licensing / 授权\n\nOriginal MotionBook code is MIT licensed (see LICENSE). Three.js uses the MIT license (THREE-LICENSE.txt). Exploded Layers falls back to flat artwork without WebGL 2. Dependencies retain their own terms. [Remotion licensing](https://www.remotion.dev/docs/license) applies separately. No fonts or external media are bundled. Text appearance depends on your installed fonts.\n\nMotionBook 原创代码采用 MIT 许可证，详见 LICENSE。Three.js 的 MIT 许可见 THREE-LICENSE.txt。若无法使用 WebGL 2，分层动效会切换为平面图。依赖项各自适用其许可条款，Remotion 需单独遵守上述授权要求。工程未附带字体或外部媒体，文字外观取决于本机字体。\n",
+  "Download Remotion project (.zip)": "下载 Remotion 工程（.zip）",
+  "Remotion project": "Remotion 工程",
+  "Preparing…": "正在打包…",
+  "Project downloaded": "工程已下载",
+  "Project download failed. Try again.": "工程下载失败，请重试。",
   "All motions": "全部动效",
   "Compare": "对比",
   "Saved": "收藏",

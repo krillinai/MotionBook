@@ -75,6 +75,8 @@ dialog::backdrop {background:#0a0c0ac4}
 .transport output {font-variant-numeric:tabular-nums;margin:0 8px;font-size:12px;white-space:nowrap}
 aside {grid-row:2/4;grid-column:2;min-height:0;overflow:auto;padding:13px 20px 25px;border-left:1px solid var(--line);scrollbar-width:thin}
 .settingsHead {font-size:16px}
+.settingsHead .project {margin-left:auto;min-height:40px;gap:5px;font-size:13px;font-weight:500;white-space:nowrap}
+.settingsHead .project:hover {text-decoration:underline;text-underline-offset:4px}
 .looks {margin-block:12px 20px;gap:5px;flex-wrap:wrap}
 .looks button {padding:7px;border:1px solid var(--line);flex:1;font-size:13px;gap:6px}
 .looks i {width:11px;height:11px;border-radius:50%}

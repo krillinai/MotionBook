@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "component": "Orbit",
+  "params": {
+    "one": "Design",
+    "two": "Build",
+    "three": "Review",
+    "a": 35,
+    "b": 45,
+    "pick": 1
+  },
+  "accent": "#FFBE52",
+  "speed": 1,
+  "format": "1:1",
+  "curve": "Natural"
+}

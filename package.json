@@ -21,7 +21,7 @@
   },
   "scripts": {
     "dev": "npm run gallery && vite website --base=/MotionBook/",
-    "gallery": "tsx scripts/gallery.ts",
+    "gallery": "tsx scripts/gallery.ts && node packages/remotion/pack-site.mjs",
     "build": "npm run gallery && tsc -p website && vite build website --base=/MotionBook/",
     "preview": "vite preview website --base=/MotionBook/",
     "check": "tsc -p tsconfig.json",
@@ -38,6 +38,7 @@
   },
   "devDependencies": {
     "@remotion/player": "4.0.515",
+    "fflate": "0.8.4",
     "gifenc": "1.0.3",
     "mediabunny": "1.66.8",
     "lucide-react": "0.468.0",
