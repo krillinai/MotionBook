@@ -1,3 +1,4 @@
+import {LanguageSwitch,useLanguage} from './i18n';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {Preview} from './Live';
 import {Export} from './Export';
@@ -16,6 +17,7 @@ const slots: Record<string, number> = {
 };
 
 function Fields({spec, draft, update}: {spec: Spec; draft: Preset; update: (p: Preset) => void}) {
+  const {t}=useLanguage();
   const fields = Object.entries(spec.fields);
   const hidden = new Set(fields.flatMap(([k,f]) => 'overlay' in f && !draft.params[k] ? (f.overlay ?? []) : []));
   return fields.map(([key, field]) => {
@@ -29,10 +31,10 @@ function Fields({spec, draft, update}: {spec: Spec; draft: Preset; update: (p: P
     const variant = spec.id === 'ChapterMarker' && key === 'variant';
     const choices = variant ? chapterStyles.map(s => s.name) : 'options' in field ? field.options : null;
     if ('overlay' in field) return <label className="toggle" key={key}><input type="checkbox" checked={!!value}
-      onChange={e => set(Number(e.target.checked))}/>{field.label}</label>;
-    return <label key={key}>{variant ? 'Style' : field.label}
+      onChange={e => set(Number(e.target.checked))}/>{t(field.label)}</label>;
+    return <label key={key}>{t(variant ? 'Style' : field.label)}
       {choices ? <select value={value} onChange={e => set(Number(e.target.value))}>
-        {choices.map((s,i) => <option key={s} value={variant ? i+1 : i}>{s}</option>)}
+        {choices.map((s,i) => <option key={s} value={variant ? i+1 : i}>{t(s)}</option>)}
       </select> : 'min' in field ? <input type="number" min={field.min} max={field.max} step={10 ** -(field.decimals ?? 0)}
         value={value} onChange={e => set(e.target.value === '' ? '' : Number(e.target.value))}/>
         : field.multiline ? <textarea rows={4} value={value} maxLength={field.max} onChange={e => set(e.target.value)}/>
@@ -43,6 +45,7 @@ function Fields({spec, draft, update}: {spec: Spec; draft: Preset; update: (p: P
 
 type Props = {item: typeof gallery[number]; entries: typeof gallery; config?: string; close: () => void};
 export default function Editor({item, entries, config, close}: Props) {
+  const {t,zh}=useLanguage();
   const spec = studioCatalog.find(s => s.id === item.id)!;
   const family = entries.filter(c => c.family === item.family);
   const [start] = useState(() => readLink(spec, item.key, config));
@@ -105,20 +108,21 @@ export default function Editor({item, entries, config, close}: Props) {
   }
   return <div className={expanded?'editor expanded':'editor'}>
     <div className="editorTop">
-      {family.length > 1 ? <select aria-label="Component" disabled={busy} value={item.key} onChange={e => location.hash = e.target.value}>
-        {family.map(c => <option key={c.key} value={c.key}>{c.name}</option>)}</select>
-        : <h1>{spec.id === 'ChapterMarker' ? chapterStyles[Number(preset.params.variant)-1].name : item.name}</h1>}
-      <button className="icon" title="Close" onClick={close}><X size={20}/></button>
+      {family.length > 1 ? <select aria-label={t('Component')} disabled={busy} value={item.key} onChange={e => location.hash = e.target.value}>
+        {family.map(c => <option key={c.key} value={c.key}>{t(c.name)}</option>)}</select>
+        : <h1>{t(spec.id === 'ChapterMarker' ? chapterStyles[Number(preset.params.variant)-1].name : item.name)}</h1>}
+      <LanguageSwitch/>
+      <button className="icon" title={t('Close')} onClick={close}><X size={20}/></button>
     </div>
     <div className="monitor" inert={busy}>
-      <div className="formats" role="group" aria-label="Aspect ratio">
+      <div className="formats" role="group" aria-label={t('Aspect ratio')}>
         {(Object.keys(formats) as Format[]).map(f=><button key={f} aria-pressed={format===f} onClick={()=>update({...draft,format:f})}>{f}</button>)}
         <small>{width} × {height}</small>
-        <button className="icon" title={expanded?'Show settings':'Expand preview'} onClick={()=>setExpanded(!expanded)}>
+        <button className="icon" title={t(expanded?'Show settings':'Expand preview')} onClick={()=>setExpanded(!expanded)}>
           {expanded?<Minimize2 size={17}/>:<Maximize2 size={17}/>}
         </button>
       </div>
-      <div className="stage" tabIndex={0} role="group" aria-label="Motion preview">
+      <div className="stage" tabIndex={0} role="group" aria-label={t('Motion preview')}>
         <div style={{width:`min(100%, ${100*width/height}cqh)`,aspectRatio:width/height}}>
           <Preview {...inputProps} frame={clock.frame} frames={clock.frames}/>
         </div>
@@ -126,23 +130,23 @@ export default function Editor({item, entries, config, close}: Props) {
       <Transport clock={clock} loop={loop} setLoop={setLoop} rate={preset.speed}/>
     </div>
     <aside inert={busy}>
-      <div className="settingsHead"><strong>Settings</strong><button className="icon" title="Reset settings" onClick={() => {
+      <div className="settingsHead"><strong>{t('Settings')}</strong><button className="icon" title={t('Reset settings')} onClick={() => {
         update(defaults(spec, item.key)); setFiles([]); clock.seek(Math.round(spec.poster*fps));
       }}><RotateCcw size={16}/></button></div>
-      <div className="looks" role="group" aria-label="Style presets">
+      <div className="looks" role="group" aria-label={t('Style presets')}>
         {looks.map(({name,...look})=><button key={name} aria-pressed={draft.accent===look.accent&&draft.speed===look.speed&&(draft.curve??'Natural')===look.curve}
           onClick={()=>{update({...draft,...look});if(!reduced())clock.replay();}}>
-          <i style={{background:look.accent}}/>{name}</button>)}
+          <i style={{background:look.accent}}/>{t(name)}</button>)}
       </div>
-      <div className="swatches" role="group" aria-label="Accent">
-        {colors.map(c => <button key={c.id} title={c.name} aria-pressed={draft.accent === c.accent}
+      <div className="swatches" role="group" aria-label={t('Accent')}>
+        {colors.map(c => <button key={c.id} title={t(c.name)} aria-pressed={draft.accent === c.accent}
           style={{background:c.accent}} onClick={() => update({...draft,accent:c.accent})}>
           {draft.accent === c.accent && <Check size={16} strokeWidth={3}/>}</button>)}
       </div>
       <div className="timing">
-      <label>Easing<select value={draft.curve??'Natural'} onChange={e=>update({...draft,curve:e.target.value as Curve})}>
-        {curves.filter(c=>c!=='Linear'||studyFor(spec.id)).map(c=><option key={c}>{c}</option>)}</select></label>
-      <label>Speed<select aria-label="Speed" value={draft.speed} onChange={e => update({...draft,speed:Number(e.target.value)})}>
+      <label>{t('Easing')}<select value={draft.curve??'Natural'} onChange={e=>update({...draft,curve:e.target.value as Curve})}>
+        {curves.filter(c=>c!=='Linear'||studyFor(spec.id)).map(c=><option key={c} value={c}>{t(c)}</option>)}</select></label>
+      <label>{t('Speed')}<select aria-label={t('Speed')} value={draft.speed} onChange={e => update({...draft,speed:Number(e.target.value)})}>
         {[0.5,0.75,1,1.25,1.5,2].map(n => <option key={n} value={n}>{n}x · {(Math.ceil(clock.frames/n)/fps).toFixed(2)}s</option>)}</select></label></div>
       <Fields spec={spec} draft={draft} update={update}/>
       {count && <div className="media">
@@ -153,17 +157,17 @@ export default function Editor({item, entries, config, close}: Props) {
           }
           setFiles(list.map(f => URL.createObjectURL(f)));
         }}/>
-        <button onClick={() => fileInput.current?.click()}><ImagePlus size={16}/>{count === 1 ? 'Choose image' : `Choose ${count} images`}</button>
-        {!!files.length && <><button className="icon" title="Clear images" onClick={() => setFiles([])}><X size={16}/></button><small>Included in exports. Links and presets exclude images.</small></>}
+        <button onClick={() => fileInput.current?.click()}><ImagePlus size={16}/>{zh?t('chooseImages').replace('$1',String(count)):count === 1 ? 'Choose image' : `Choose ${count} images`}</button>
+        {!!files.length && <><button className="icon" title={t('Clear images')} onClick={() => setFiles([])}><X size={16}/></button><small>{t('Included in exports. Links and presets exclude images.')}</small></>}
       </div>}
     </aside>
     <div className="actions">
       {!busy&&<>
-      <span role="status" className={error ? 'error' : ''}>{error || notice || (!reflows(spec.id)&&format!=='16:9'?'Fitted landscape scene':'')}</span>
-      <button className="icon" title="Copy link" disabled={!!error} onClick={() => copy(shareURL(preset), 'Link copied')}><Link size={17}/></button>
-      <button className="icon" title="Download JSON" disabled={!!error} onClick={download}><Download size={17}/></button>
-      <button className="icon" title="Copy code" disabled={!!error} onClick={() => copy(snippet(preset,spec.seconds,fps),'Code copied')}><Code2 size={17}/></button>
-      <button className="icon" title="Copy preset" disabled={!!error} onClick={()=>copy(JSON.stringify(preset,null,2),'Preset copied')}><Copy size={16}/></button>
+      <span role="status" className={error ? 'error' : ''}>{t(error || notice || (!reflows(spec.id)&&format!=='16:9'?'Fitted landscape scene':''))}</span>
+      <button className="icon" title={t('Copy link')} disabled={!!error} onClick={() => copy(shareURL(preset), 'Link copied')}><Link size={17}/></button>
+      <button className="icon" title={t('Download JSON')} disabled={!!error} onClick={download}><Download size={17}/></button>
+      <button className="icon" title={t('Copy code')} disabled={!!error} onClick={() => copy(snippet(preset,spec.seconds,fps),'Code copied')}><Code2 size={17}/></button>
+      <button className="icon" title={t('Copy preset')} disabled={!!error} onClick={()=>copy(JSON.stringify(preset,null,2),'Preset copied')}><Copy size={16}/></button>
       </>}
       <Export scene={inputProps} frames={clock.frames} disabled={!!error} busy={busy} setBusy={setBusy}/>
     </div>

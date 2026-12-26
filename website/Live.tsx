@@ -1,3 +1,4 @@
+import {useLanguage} from './i18n';
 import {useEffect, useMemo, useState} from 'react';
 import {Thumbnail} from '@remotion/player';
 import {Composition,studioCatalog, fps, type Preset, type Example} from '../catalog';
@@ -23,6 +24,7 @@ const sets=[
   {name:'Chart focus',id:'ShareRing',labels:['Inference','Training','Testing'],key:'pick',values:[1,2,3]},
 ];
 export function Compare({rate,loop,setLoop,enabled}:{rate:number;loop:boolean;setLoop:(v:boolean)=>void;enabled:boolean}){
+  const {t}=useLanguage();
   const [group,setGroup]=useState(0);
   const set=sets[group], spec=studioCatalog.find(s=>s.id===set.id)!;
   const variants=useMemo(()=>set.values.map(value=>{
@@ -34,10 +36,10 @@ export function Compare({rate,loop,setLoop,enabled}:{rate:number;loop:boolean;se
   const clock=useClock(Math.round(spec.seconds*fps),enabled,rate,loop);
   useEffect(()=>{if(reduced()){clock.setRunning(false);clock.seek(Math.round(spec.poster*fps));}else clock.replay();},[group]);
   return <section className="comparison">
-    <nav>{sets.map((s,i)=><button key={s.id} aria-pressed={i===group} onClick={()=>setGroup(i)}>{s.name}</button>)}</nav>
+    <nav>{sets.map((s,i)=><button key={s.id} aria-pressed={i===group} onClick={()=>setGroup(i)}>{t(s.name)}</button>)}</nav>
     <div className="grid">{variants.map((preset,i)=><a href={shareURL(preset)} key={i}>
       <div className="art"><Preview preset={preset} frame={Math.min(clock.frames-1,clock.frame)} frames={clock.frames}/></div>
-      <strong>{set.labels[i]}</strong></a>)}</div>
+      <strong>{t(set.labels[i])}</strong></a>)}</div>
     <Transport clock={clock} loop={loop} setLoop={setLoop} rate={rate}/>
   </section>;
 }

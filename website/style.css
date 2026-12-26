@@ -24,6 +24,9 @@ header {border-bottom:1px solid var(--line)}
 .bar {min-height:74px;gap:46px}
 .brand {font-size:23px;font-weight:700;gap:10px}
 .links {margin-left:auto;gap:26px;color:var(--muted)}
+.language {min-height:38px;min-width:44px;flex:none;gap:5px;color:var(--muted);font-weight:500}
+.language:hover {color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.editorTop .language {margin-left:auto}
 .links a:hover,.caption a:hover {text-decoration:underline;text-underline-offset:4px}
 nav {gap:4px}
 nav button,.formats button,.looks button {font-weight:500;padding:9px 13px;color:var(--muted);border-radius:6px;white-space:nowrap}
@@ -63,7 +66,7 @@ dialog {color:inherit;padding:0;border:0;border-radius:10px;width:min(95%,1200px
 dialog::backdrop {background:#0a0c0ac4}
 .editor {display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:60px minmax(0,1fr) 64px;height:min(92dvh,715px)}
 .editorTop {grid-column:1/-1;padding:0 18px 0 24px;border-bottom:1px solid var(--line)}
-.editorTop :is(h1,select) {font-size:18px;font-weight:600;max-width:85%}
+.editorTop :is(h1,select) {font-size:18px;font-weight:600;min-width:0;max-width:calc(100% - 130px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .monitor {display:grid;grid-template-rows:54px minmax(0,1fr) 56px;min-width:0}
 .formats,.transport {padding:0 18px;gap:5px}
 .formats button {padding:6px 12px}
@@ -113,13 +116,19 @@ aside textarea {resize:vertical;font:13px/1.55 monospace}
   aside {grid-row:3;grid-column:1;border-left:0;border-top:1px solid var(--line);padding:10px 18px 30px}
   .monitor {grid-template-rows:44px minmax(0,1fr) 45px}
   .actions,.transport,.formats {padding-inline:12px;gap:3px}
+  .actions span[role=status]:not(:empty):has(~select) {position:absolute;bottom:100%;left:0;right:0;background:var(--paper);padding:6px 12px}
   .actions span {font-size:12px}
   dialog {margin:0;max-height:100dvh;width:100%;border-radius:0}
   .bar nav button {padding:9px 10px}
   aside :is(input:not([type=checkbox]),select,textarea) {font-size:16px}
   .caption a {font-size:15px}
 }
-@media(max-width:680px) {
+@media(max-width:755px) {
+  .bar {gap:10px}
+  .links {gap:8px}
+  .bar nav button {padding-inline:7px}
+}
+@media(max-width:700px) {
   .wrap {width:calc(100% - 32px)}
   .bar {flex-wrap:wrap;gap:11px;padding:14px 0 9px}
   .bar nav {order:3;width:100%;gap:0}
@@ -152,6 +161,10 @@ aside textarea {resize:vertical;font:13px/1.55 monospace}
   .swatches button {width:32px;height:32px}
 }
 @media(max-width:380px) {
+  .brand {font-size:18px;gap:5px}
+  .brand img {width:27px;height:27px}
+  .links {gap:0}
+  .links .language svg {display:none}
   .bar nav button {font-size:13px;padding-inline:3px}
   .actions {padding-inline:6px;gap:1px}
   .actions .icon {width:30px}
@@ -176,5 +189,5 @@ aside textarea {resize:vertical;font:13px/1.55 monospace}
 }
 @media(pointer:coarse) {
   .caption .icon,.tools .icon,.transport .icon,.actions .icon {min-height:42px}
-  .tools select,.filters>select {min-height:42px}
+  .tools select,.filters>select,.language {min-height:42px}
 }

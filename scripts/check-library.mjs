@@ -10,13 +10,14 @@ function checkLanguage(dir) {
     if (['node_modules', '.git'].includes(entry.name) || entry.isSymbolicLink()) continue;
     const path = join(dir, entry.name);
     // Localized screen copy is data. Keep source, including editor controls, English.
-    if (path === join(root, 'website/dist')) continue;
+    if (['website/dist', '.impeccable', 'website/zh-CN.json', 'README.zh-CN.md'].some(p => path === join(root, p))) continue;
     const invalid = /[\p{Script=Han}\u3000-\u303f\uff01-\uff60]/u;
     if (invalid.test(entry.name)) throw Error(`Use an English filename: ${relative(root, path)}`);
     if (entry.isDirectory()) { checkLanguage(path); continue; }
     if (/\.(?:gif|png|jpg|webp|mp4)$/i.test(entry.name)) continue;
     const lines = readFileSync(path, 'utf8').split('\n');
-    const index = lines.findIndex(line => invalid.test(line));
+    const index = lines.findIndex(line => invalid.test(path === join(root, 'README.md')
+      ? line.replace(/\[[^\]]+\]\(README\.zh-CN\.md\)/, '') : line));
     if (index !== -1) throw Error(`Use English text in ${relative(root, path)}:${index + 1}`);
   }
 }

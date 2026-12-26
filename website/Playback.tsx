@@ -1,3 +1,4 @@
+import {useLanguage} from './i18n';
 import {useEffect, useState, useRef} from 'react';
 import {Pause, Play, Repeat, RotateCcw} from 'lucide-react';
 
@@ -38,13 +39,14 @@ export function useClock(frames:number,enabled:boolean,rate:number,loop:boolean,
 export type Clock=ReturnType<typeof useClock>;
 export function Transport({clock,loop,setLoop,rate}:{clock:Clock;loop:boolean;setLoop:(on:boolean)=>void;rate:number}) {
   const {running,toggle,replay,frame,frames,seek,setRunning}=clock;
+  const {t}=useLanguage();
   const Action=running?Pause:Play;
   return <div className="transport">
-    <button className="icon" title={running?'Pause':'Play'} onClick={toggle}><Action size={17} fill="currentColor"/></button>
-    <button className="icon" title="Replay" onClick={replay}><RotateCcw size={17}/></button>
-    <input type="range" aria-label="Timeline" min="0" max={frames-1} value={frame}
+    <button className="icon" title={t(running?'Pause':'Play')} onClick={toggle}><Action size={17} fill="currentColor"/></button>
+    <button className="icon" title={t('Replay')} onClick={replay}><RotateCcw size={17}/></button>
+    <input type="range" aria-label={t('Timeline')} min="0" max={frames-1} value={frame}
       onChange={e=>{setRunning(false);seek(+e.target.value);}}/>
     <output>{(frame/30/rate).toFixed(2)} / {(frames/30/rate).toFixed(2)}s</output>
-    <button className="icon" aria-pressed={loop} title="Loop" onClick={()=>setLoop(!loop)}><Repeat size={17}/></button>
+    <button className="icon" aria-pressed={loop} title={t('Loop')} onClick={()=>setLoop(!loop)}><Repeat size={17}/></button>
   </div>;
 }

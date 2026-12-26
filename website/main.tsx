@@ -1,3 +1,4 @@
+import {LanguageProvider, LanguageSwitch, useLanguage, chinese} from './i18n';
 import {lazy, Suspense, useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Bookmark, BookOpen, Github, Search, X, Play, ArrowUpRight, Pause, Repeat, RotateCcw, Columns2} from 'lucide-react';
@@ -31,6 +32,9 @@ function savedKeys(): string[] {
 
 type Playback = {active:string; start:(key:string)=>void; rate:number; loop:boolean; blocked:boolean};
 function Card({item,saved,toggle,play}:{item:Entry;saved:boolean;toggle:()=>void;play:Playback}){
+  const {t,zh}=useLanguage();
+  const name=t(item.name);
+  const action=(verb:string)=>t(verb)+(zh?'':' ')+name;
   const ref=useRef<HTMLElement>(null);
   const study=studyFor(item.id);
   const poster=Math.round((study?.poster??0)*30);
@@ -49,7 +53,7 @@ function Card({item,saved,toggle,play}:{item:Entry;saved:boolean;toggle:()=>void
   function replay(){if(active)clock.replay();else play.start(item.key);}
   const Icon=active&&clock.running?Pause:Play;
   return <article ref={ref}>
-    <a className="art" aria-label={'Edit '+item.name} href={'#'+item.key}
+    <a className="art" aria-label={action('Edit')} href={'#'+item.key}
       onPointerEnter={e=>{if(e.pointerType==='mouse'&&!reduced()&&!active)play.start(item.key);}}>
       {study?<StudyArt preset={studyPreset(study)} progress={clock.frame/(frames-1)}/>:
        <><img loading="lazy" src={assets+item.asset+'.webp'} alt=""/>
@@ -58,20 +62,22 @@ function Card({item,saved,toggle,play}:{item:Entry;saved:boolean;toggle:()=>void
       {active&&<span className="progress" style={{width:100*clock.frame/(frames-1)+'%'}}/>}
     </a>
     <div className="caption">
-      <button className="icon" title={(Icon===Play?'Play ':'Pause ')+item.name} onClick={()=>active?clock.toggle():replay()}><Icon size={15} fill="currentColor"/></button>
-      <a href={'#'+item.key}>{item.name}</a>
+      <button className="icon" title={action(Icon===Play?'Play':'Pause')} onClick={()=>active?clock.toggle():replay()}><Icon size={15} fill="currentColor"/></button>
+      <a href={'#'+item.key}>{name}</a>
       <small>{item.seconds.toFixed(1)}s</small>
-      <button className="icon" title={'Replay '+item.name} onClick={replay}><RotateCcw size={16}/></button>
-      <button className="icon" title={(saved?'Unsave ':'Save ')+item.name} aria-pressed={saved} onClick={toggle}><Bookmark size={17} fill={saved?'currentColor':'none'}/></button>
+      <button className="icon" title={action('Replay')} onClick={replay}><RotateCcw size={16}/></button>
+      <button className="icon" title={action(saved?'Unsave':'Save')} aria-pressed={saved} onClick={toggle}><Bookmark size={17} fill={saved?'currentColor':'none'}/></button>
     </div>
   </article>;
 }
 
 function Rate({value,change}:{value:number;change:(n:number)=>void}){
-  return <select className="rate" aria-label="Preview speed" value={value} onChange={e=>change(+e.target.value)}>
+  const {t}=useLanguage();
+  return <select className="rate" aria-label={t('Preview speed')} value={value} onChange={e=>change(+e.target.value)}>
     {[.25,.5,.75,1,1.5,2].map(n=><option key={n} value={n}>{n}x</option>)}</select>;
 }
 function App() {
+  const {t,zh}=useLanguage();
   const [hash, setHash] = useState(location.hash.slice(1));
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState(()=>new URLSearchParams(location.search).get('view')==='featured'?'Featured':'All');
@@ -113,8 +119,8 @@ function App() {
   }, [view]);
   useEffect(() => {
     if (selected) dialog.current?.showModal(); else dialog.current?.close();
-    document.title = selected ? `${selected.name} | MotionBook` : 'MotionBook';
-  }, [selected]);
+    document.title = selected ? `${t(selected.name)} | MotionBook` : 'MotionBook';
+  }, [selected,t]);
   const toggle = (id: string) => {
     const next = saved.includes(id) ? saved.filter(x => x !== id) : [...saved, id];
     setSaved(next);
@@ -127,45 +133,45 @@ function App() {
     if (category !== 'All' && category !== 'Featured' && !(category==='Multi-format'&&reflows(item.id)) && !item.group.startsWith(category)
         && !(category==='Type' && /Keyword|Word|Caption|Title/.test(item.id))
         && !(category==='Transitions' && item.group.includes('Transitions') && item.id!=='ChapterMarker')) continue;
-    const text = `${item.key.toLowerCase()} ${item.name.toLowerCase()} ${item.search}`;
+    const text = `${item.key.toLowerCase()} ${item.name.toLowerCase()} ${item.search} ${chinese(item.name)}`;
     if (!words.split(/\s+/).every(word => text.includes(word))) continue;
     const slot = onlySaved ? item.key : item.family;
     const previous=matching.get(slot);
-    const exact=(entry:Entry)=>[entry.name,entry.key,entry.id].some(s=>s.toLowerCase()===words);
+    const exact=(entry:Entry)=>[entry.name,chinese(entry.name),entry.key,entry.id].some(s=>s.toLowerCase()===words);
     if (!previous || exact(item) || (!exact(previous)&&item.key===slot)) matching.set(slot,item);
   }
   return <>
     <header><div className="wrap bar">
       <a className="brand" href={import.meta.env.BASE_URL}><img src={`${assets}mark.svg`} alt="" width="33" height="33"/>MotionBook</a>
-      <nav aria-label="Views">{views.map(v=><button key={v} aria-pressed={view===v} onClick={()=>switchView(v)}>
-        {v==='Saved'?<Bookmark size={16}/>:v==='Compare'?<Columns2 size={16}/>:null}{v}</button>)}</nav>
-      <div className="links"><a href={`${repo}/blob/main/docs/guide.md`} target="_blank" rel="noreferrer" aria-label="Guide"><BookOpen size={17}/><span>Guide</span></a>
+      <nav aria-label={t('Views')}>{views.map(v=><button key={v} aria-pressed={view===v} onClick={()=>switchView(v)}>
+        {v==='Saved'?<Bookmark size={16}/>:v==='Compare'?<Columns2 size={16}/>:null}{t(v)}</button>)}</nav>
+      <div className="links"><LanguageSwitch/><a href={`${repo}/blob/main/${zh?'README.zh-CN.md#'+t('quickStart'):'docs/guide.md'}`} target="_blank" rel="noreferrer" aria-label={t('Guide')}><BookOpen size={17}/><span>{t('Guide')}</span></a>
         <a href={repo} target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={18}/><span>GitHub</span></a></div>
     </div></header>
     <main className="wrap">
       <div className="heading">
-        <h1>{view==='All motions'?view:onlySaved?'Saved motions':'Compare motions'}{view!=='Compare'&&<sup>{matching.size}</sup>}</h1>
-        {view!=='Compare'&&<div className="search"><Search size={18}/><input ref={search} aria-label="Search motions" placeholder="Search motions" value={query} onChange={e=>setQuery(e.target.value)}
+        <h1>{t(view==='All motions'?view:onlySaved?'Saved motions':'Compare motions')}{view!=='Compare'&&<sup>{matching.size}</sup>}</h1>
+        {view!=='Compare'&&<div className="search"><Search size={18}/><input ref={search} aria-label={t('Search motions')} placeholder={t('Search motions')} value={query} onChange={e=>setQuery(e.target.value)}
           onKeyDown={e=>{if(e.key==='Escape'){setQuery('');search.current?.blur();}}}/>
-          {query?<button className="icon" title="Clear search" onClick={()=>setQuery('')}><X size={16}/></button>:<kbd>/</kbd>}</div>}
+          {query?<button className="icon" title={t('Clear search')} onClick={()=>setQuery('')}><X size={16}/></button>:<kbd>/</kbd>}</div>}
         {view==='Compare'&&<Rate value={rate} change={setRate}/>}
       </div>
-      {view==='Compare'?<Suspense fallback={<p>Loading comparisons...</p>}><Compare enabled={!selected} rate={rate} loop={loop} setLoop={setLoop}/></Suspense>:<>
-      <div className="filters"><nav aria-label="Categories">{categories.map(c=><button key={c} aria-pressed={category===c} onClick={()=>filterBy(c)}>{c}</button>)}</nav>
-        <select aria-label="Category" value={category} onChange={e=>filterBy(e.target.value)}>{categories.map(c=><option key={c} value={c}>{c==='All'?'All categories':c}</option>)}</select>
-        <div className="tools"><button className="icon" title="Loop previews" aria-pressed={loop} onClick={()=>setLoop(!loop)}><Repeat size={18}/></button><Rate value={rate} change={setRate}/></div>
+      {view==='Compare'?<Suspense fallback={<p>{t('Loading comparisons...')}</p>}><Compare enabled={!selected} rate={rate} loop={loop} setLoop={setLoop}/></Suspense>:<>
+      <div className="filters"><nav aria-label={t('Categories')}>{categories.map(c=><button key={c} aria-pressed={category===c} onClick={()=>filterBy(c)}>{t(c)}</button>)}</nav>
+        <select aria-label={t('Category')} value={category} onChange={e=>filterBy(e.target.value)}>{categories.map(c=><option key={c} value={c}>{t(c==='All'?'All categories':c)}</option>)}</select>
+        <div className="tools"><button className="icon" title={t('Loop previews')} aria-pressed={loop} onClick={()=>setLoop(!loop)}><Repeat size={18}/></button><Rate value={rate} change={setRate}/></div>
       </div>
       <div className="grid">{Array.from(matching.values(),item=><Card key={item.key} item={item} saved={saved.includes(item.key)} toggle={()=>toggle(item.key)} play={{active,start,rate,loop,blocked:!!selected}}/>)}</div>
-      {!matching.size&&<div className="empty">{onlySaved&&!saved.length?'No saved motions yet':'No matching motions'}
+      {!matching.size&&<div className="empty">{t(onlySaved&&!saved.length?'No saved motions yet':'No matching motions')}
         <button onClick={()=>category==='Featured'&&words?navigate('All motions','All'):switchView('All motions')}>
-          {category==='Featured'&&words?'Search all motions':'Show all motions'}</button></div>}</>}
+          {t(category==='Featured'&&words?'Search all motions':'Show all motions')}</button></div>}</>}
     </main>
-    <dialog ref={dialog} aria-label={selected?.name} onCancel={e => {e.preventDefault(); close();}}
+    <dialog ref={dialog} aria-label={selected&&t(selected.name)} onCancel={e => {e.preventDefault(); close();}}
       onClick={e => {if (e.target === dialog.current) close();}}>
-      {selected && <Suspense fallback={<div className="empty"><Play/>Loading preview...</div>}>
+      {selected && <Suspense fallback={<div className="empty"><Play/>{t('Loading preview...')}</div>}>
         <Editor key={hash} item={selected} entries={entries} config={config} close={close}/>
       </Suspense>}
     </dialog>
   </>;
 }
-createRoot(document.getElementById('root')!).render(<App/>);
+createRoot(document.getElementById('root')!).render(<LanguageProvider><App/></LanguageProvider>);

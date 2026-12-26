@@ -1,3 +1,4 @@
+import {useLanguage} from './i18n';
 import {useEffect,useRef,useState} from 'react';
 import {Download,FileDown,X} from 'lucide-react';
 import {fps,type Preset,type Example} from '../catalog';
@@ -12,6 +13,7 @@ type Props={
   busy:boolean;setBusy:(busy:boolean)=>void;
 };
 export function Export({scene,frames,disabled,busy,setBusy}:Props){
+  const {t}=useLanguage();
   const [type,setType]=useState<FileType>('mp4');
   const [progress,setProgress]=useState(0);
   const [error,setError]=useState('');
@@ -50,18 +52,18 @@ export function Export({scene,frames,disabled,busy,setBusy}:Props){
     }
   }
   if(busy)return <>
-    <span role="status">Exporting {type.toUpperCase()} · {progress}%</span>
-    <progress value={progress} max="100" aria-label="Export progress"/>
-    <button className="primary" onClick={()=>job.current?.abort()}><X size={16}/>Cancel</button>
+    <span role="status">{t('Exporting')} {type.toUpperCase()} · {progress}%</span>
+    <progress value={progress} max="100" aria-label={t('Export progress')}/>
+    <button className="primary" onClick={()=>job.current?.abort()}><X size={16}/>{t('Cancel')}</button>
   </>;
   return <>
-    {error&&<span className="error" role="alert">{error}</span>}
-    {download&&<a href={download} download={filename} className="icon" title="Download again"><FileDown size={17}/></a>}
-    <select aria-label="Export format" title={`${width*scale} × ${height*scale} · ${fps*scale} fps`} value={type} onChange={e=>setType(e.target.value as FileType)}>
+    {error&&<span className="error" role="alert">{t(error)}</span>}
+    {download&&<a href={download} download={filename} className="icon" title={t('Download again')}><FileDown size={17}/></a>}
+    <select aria-label={t('Export format')} title={`${width*scale} × ${height*scale} · ${fps*scale} fps`} value={type} onChange={e=>setType(e.target.value as FileType)}>
       <option value="mp4">MP4</option>
-      {overlays.has(component)&&<option value="webm">WebM (alpha)</option>}
+      {overlays.has(component)&&<option value="webm">{t('WebM (alpha)')}</option>}
       <option value="gif">GIF · {width/2}×{height/2}</option>
     </select>
-    <button className="primary" disabled={disabled} onClick={start}><Download size={16}/>Export</button>
+    <button className="primary" disabled={disabled} onClick={start}><Download size={16}/>{t('Export')}</button>
   </>;
 }
