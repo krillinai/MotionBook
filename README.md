@@ -188,6 +188,7 @@ import {catalog, Composition as Motion, fps, initial, validate} from './catalog'
 
 const spec = catalog.find(item => item.id === 'StarGain')!;
 const preset = initial(spec);
+preset.accent = '#BEA4FF';
 Object.assign(preset.params, {label: 'Completion', value: 98.6, unit: '%', roll: 1450});
 validate(preset);
 
@@ -231,6 +232,7 @@ function compare(id: string, field: string, values: number[], base = {}) {
   const spec = catalog.find(item => item.id === id)!;
   return values.map(value => {
     const preset = initial(spec);
+    if (id === 'StarGain' || id === 'ShareRing') preset.accent = '#BEA4FF';
     Object.assign(preset.params, base, {[field]: value});
     validate(preset);
     return preset;
