@@ -2,36 +2,48 @@
 
 <h1><img src="docs/brand/motionbook.svg" width="374" alt="MotionBook"></h1>
 
-**Motion graphics for narrated videos, built with React and Remotion**
+**Beautiful motion graphics for humans and AI agents.**
 
-Count up to a number, highlight a phrase or walk through a chart.<br>
-Edit the copy, data, timing and colors in the [online playground](https://krillinai.github.io/MotionBook/), then copy a preset or a Remotion scene.
-
-<p>
-  <a href="docs/catalog.md"><img src="docs/brand/components.svg" height="22" alt="85 components"></a>
-  <a href="#gallery"><img src="docs/brand/previews.svg" height="22" alt="24 animated previews"></a>
-  <a href="website/README.md"><img src="docs/brand/format.svg" height="22" alt="16:9, 9:16 and 1:1"></a>
-</p>
-
-[**Quick start**](#quick-start) · [Gallery](#gallery) · [Compare settings](#compare-settings) · [Component index](docs/catalog.md) · [Guide](docs/guide.md)
-
-</div>
-
-## Gallery
-
-[Browse all 70 motions](https://krillinai.github.io/MotionBook/) · [Featured picks](https://krillinai.github.io/MotionBook/?view=featured) · [Playground guide](website/README.md)
-
-Select a preview to edit it in MotionBook or a name to read the source. Switch between 16:9, 9:16 and 1:1 in the editor. Data, interfaces and commands are illustrative.
-
-### Playground Highlights
-
-[Growth Counter](src/StudyArt.tsx) · [Chapter Fan](src/StudyArt.tsx) · [Chart Focus](src/StudyArt.tsx)
+[**Open the playground**](https://krillinai.github.io/MotionBook/) · [Quick start](#quick-start) · [Gallery](#gallery) · [Component index](docs/catalog.md)
 
 <p>
   <a href="https://krillinai.github.io/MotionBook/#Rise"><img src="docs/previews/growth-counter.gif" width="32%" alt="Growth Counter rolls up to 98.6% as the scale fills"></a>
   <a href="https://krillinai.github.io/MotionBook/#Folio"><img src="docs/previews/chapter-fan.gif" width="32%" alt="Chapter Fan unfolds blue pages beside chapter 03"></a>
   <a href="https://krillinai.github.io/MotionBook/#Orbit"><img src="docs/previews/chart-focus.gif" width="32%" alt="Chart Focus pulls the 52% inference segment out of a purple ring"></a>
 </p>
+
+[Growth Counter](https://krillinai.github.io/MotionBook/#Rise) · [Chapter Fan](https://krillinai.github.io/MotionBook/#Folio) · [Chart Focus](https://krillinai.github.io/MotionBook/#Orbit)
+
+</div>
+
+Click a preview to edit the text, numbers, colors and timing. Export an MP4 in your browser without signing in, installing software or uploading your images. You can also share a preset or use it in React and Remotion.
+
+## Quick start
+
+**Creators:** Open [Growth Counter](https://krillinai.github.io/MotionBook/#Rise). Set **Label** to `Retention` and **Target** to `87.5`. Leave **Unit** at `%`. Choose **9:16**, keep **MP4** selected and click **Export**. At 1× you get a three-second vertical video. See [export formats and browser support](website/README.md#export-a-file).
+
+**Developers:** Run the playground locally with Git, Node.js 24 and npm. No separate Remotion project is needed for the preview.
+
+```sh
+git clone https://github.com/krillinai/MotionBook.git
+cd MotionBook
+npm ci
+npm run dev
+```
+
+Open the URL ending in `/MotionBook/` printed by Vite. Choose **Copy code** for a [Remotion scene](website/README.md#use-a-scene-in-remotion), or [build a counter in TypeScript](#your-first-shot).
+
+**Working with an AI agent?** Give it the JSON from **Copy preset** and a specific edit: “Set the target to 92, keep the timing and colors, and validate the preset with `validate` from `./catalog`.” See the [preset guide](docs/guide.md#start-with-a-preset).
+
+## Gallery
+
+[Featured motions](https://krillinai.github.io/MotionBook/?view=featured) · [Compare settings](#compare-settings) · [Playground guide](website/README.md)
+
+<a href="#compare-settings"><img src="docs/brand/previews.svg" height="22" alt="24 animated previews"></a>
+
+Click an animation to edit it or a name below to read the source. The figures and interfaces are examples.
+
+### Titles and transitions
 
 [Line Break](src/StudyArt.tsx) · [Shutter Wipe](src/StudyArt.tsx) · [Contour Field](src/StudyArt.tsx)
 
@@ -100,20 +112,9 @@ Use a counter for the result: “Latency fell to 46 ms.” To show when it fell,
 
 [Browse six categories](docs/catalog.md) · [Check data and media requirements](docs/guide.md)
 
-## Quick start
+## Your first shot
 
-You need Node.js, npm and an existing Remotion project. Clone the library, install its dependencies and run the checks:
-
-```bash
-git clone https://github.com/krillinai/MotionBook.git motion-packs
-cd motion-packs
-npm install
-npm run check:all
-```
-
-### Your first shot
-
-Place `CounterScene.tsx` at the root of `motion-packs/`. Import and mount `<CounterScene />` in your Remotion root, then select `Counter` in the preview. The number beside **Completion** rolls up to **98.6%** in a 1920 × 1080 composition at 30 fps.
+In a Remotion project that contains this checkout, put `CounterScene.tsx` beside `catalog.tsx`. Mount `<CounterScene />` in your Remotion root and select `Counter`. This example uses [Number Roll](https://krillinai.github.io/MotionBook/#StarGain) to count up to **98.6%** at 30 fps.
 
 ```tsx
 import React from 'react';
@@ -139,7 +140,7 @@ export function CounterScene() {
 
 ### Compare settings
 
-Each row plays three versions of the same shot in sync. Only the parameter under the preview changes.
+[Compare in the playground](https://krillinai.github.io/MotionBook/?view=compare) or watch each row play three versions of a shot in sync. Only the parameter under the preview changes.
 
 **Timing · `StarGain`**
 
@@ -226,7 +227,7 @@ validate(preset);
 
 **Why are there fewer cards than IDs?** Related components share a card. One ID, `ChapterMarker`, has three styles. [See the index](docs/catalog.md)
 
-**How do I export a video?** Choose **Copy code** in the playground and register the scene in your Remotion project. Render the registered composition there. **Download JSON** saves an editable preset; it does not encode video.
+**How do I render a video?** Choose **Export** for MP4, GIF or, on supported motions, transparent WebM. For a larger edit, choose **Copy code** and [register the scene in your Remotion project](website/README.md#use-a-scene-in-remotion). **Download JSON** saves an editable preset.
 
 ## Source map
 
@@ -240,4 +241,12 @@ validate(preset);
 | Adjust colors, typography and rendering | [core](src/core/) |
 | Register components, search and suggest effects | [registry](src/registry/) |
 
-[Public exports](index.ts) · [Presets and media](docs/guide.md) · [Third-party notices](THIRD-PARTY-NOTICES.md)
+[Public exports](index.ts) · [Presets and media](docs/guide.md) · [Featured motion review](docs/featured-quality.md) · [Third-party notices](THIRD-PARTY-NOTICES.md)
+
+## License
+
+MotionBook's original source code, components, presets, example code and documentation are available under the [MIT License](LICENSE). You can use, modify and distribute them commercially. Include the copyright and permission notices in all copies or substantial portions of the software.
+
+**Remotion and @remotion/player are licensed separately.** Depending on your organization and use case, you may need a [Remotion Company License](https://www.remotion.dev/docs/license).
+
+Third-party dependencies, fonts and media retain their own terms. See [third-party notices](THIRD-PARTY-NOTICES.md). The MIT license does not grant trademark rights to the MotionBook name or logo.

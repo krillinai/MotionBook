@@ -1,5 +1,6 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {Preview} from './Live';
+import {Export} from './Export';
 import {formats,curves,reflows,studyFor,type Format,type Curve} from '../src/studies';
 import {Transport,useClock,reduced} from './Playback';
 import {Check, Copy, Code2, Download, Link, RotateCcw, X, ImagePlus, Maximize2, Minimize2} from 'lucide-react';
@@ -56,7 +57,8 @@ export default function Editor({item, entries, config, close}: Props) {
   const [width,height]=formats[format];
   const [loop,setLoop]=useState(true);
   const [expanded,setExpanded]=useState(false);
-  const clock=useClock(Math.round(spec.seconds*fps),true,preset.speed,loop,Math.round(spec.poster*fps));
+  const [busy,setBusy]=useState(false);
+  const clock=useClock(Math.round(spec.seconds*fps),!busy,preset.speed,loop,Math.round(spec.poster*fps));
   useEffect(()=>{if(!reduced())clock.replay();},[]);
   useEffect(()=>{
     function shortcut(e:KeyboardEvent){
@@ -103,12 +105,12 @@ export default function Editor({item, entries, config, close}: Props) {
   }
   return <div className={expanded?'editor expanded':'editor'}>
     <div className="editorTop">
-      {family.length > 1 ? <select aria-label="Component" value={item.key} onChange={e => location.hash = e.target.value}>
+      {family.length > 1 ? <select aria-label="Component" disabled={busy} value={item.key} onChange={e => location.hash = e.target.value}>
         {family.map(c => <option key={c.key} value={c.key}>{c.name}</option>)}</select>
         : <h1>{spec.id === 'ChapterMarker' ? chapterStyles[Number(preset.params.variant)-1].name : item.name}</h1>}
       <button className="icon" title="Close" onClick={close}><X size={20}/></button>
     </div>
-    <div className="monitor">
+    <div className="monitor" inert={busy}>
       <div className="formats" role="group" aria-label="Aspect ratio">
         {(Object.keys(formats) as Format[]).map(f=><button key={f} aria-pressed={format===f} onClick={()=>update({...draft,format:f})}>{f}</button>)}
         <small>{width} × {height}</small>
@@ -123,7 +125,7 @@ export default function Editor({item, entries, config, close}: Props) {
       </div>
       <Transport clock={clock} loop={loop} setLoop={setLoop} rate={preset.speed}/>
     </div>
-    <aside>
+    <aside inert={busy}>
       <div className="settingsHead"><strong>Settings</strong><button className="icon" title="Reset settings" onClick={() => {
         update(defaults(spec, item.key)); setFiles([]); clock.seek(Math.round(spec.poster*fps));
       }}><RotateCcw size={16}/></button></div>
@@ -141,7 +143,7 @@ export default function Editor({item, entries, config, close}: Props) {
       <label>Easing<select value={draft.curve??'Natural'} onChange={e=>update({...draft,curve:e.target.value as Curve})}>
         {curves.filter(c=>c!=='Linear'||studyFor(spec.id)).map(c=><option key={c}>{c}</option>)}</select></label>
       <label>Speed<select aria-label="Speed" value={draft.speed} onChange={e => update({...draft,speed:Number(e.target.value)})}>
-        {[0.5,0.75,1,1.25,1.5,2].map(n => <option key={n} value={n}>{n}x</option>)}</select></label></div>
+        {[0.5,0.75,1,1.25,1.5,2].map(n => <option key={n} value={n}>{n}x · {(Math.ceil(clock.frames/n)/fps).toFixed(2)}s</option>)}</select></label></div>
       <Fields spec={spec} draft={draft} update={update}/>
       {count && <div className="media">
         <input hidden ref={fileInput} type="file" multiple={count > 1} accept="image/png,image/jpeg,image/webp" onChange={e => {
@@ -152,15 +154,18 @@ export default function Editor({item, entries, config, close}: Props) {
           setFiles(list.map(f => URL.createObjectURL(f)));
         }}/>
         <button onClick={() => fileInput.current?.click()}><ImagePlus size={16}/>{count === 1 ? 'Choose image' : `Choose ${count} images`}</button>
-        {!!files.length && <><button className="icon" title="Clear images" onClick={() => setFiles([])}><X size={16}/></button><small>Local preview only. Exports exclude images.</small></>}
+        {!!files.length && <><button className="icon" title="Clear images" onClick={() => setFiles([])}><X size={16}/></button><small>Included in exports. Links and presets exclude images.</small></>}
       </div>}
     </aside>
     <div className="actions">
+      {!busy&&<>
       <span role="status" className={error ? 'error' : ''}>{error || notice || (!reflows(spec.id)&&format!=='16:9'?'Fitted landscape scene':'')}</span>
       <button className="icon" title="Copy link" disabled={!!error} onClick={() => copy(shareURL(preset), 'Link copied')}><Link size={17}/></button>
       <button className="icon" title="Download JSON" disabled={!!error} onClick={download}><Download size={17}/></button>
       <button className="icon" title="Copy code" disabled={!!error} onClick={() => copy(snippet(preset,spec.seconds,fps),'Code copied')}><Code2 size={17}/></button>
-      <button className="primary" disabled={!!error} onClick={()=>copy(JSON.stringify(preset,null,2),'Preset copied')}><Copy size={16}/>Copy preset</button>
+      <button className="icon" title="Copy preset" disabled={!!error} onClick={()=>copy(JSON.stringify(preset,null,2),'Preset copied')}><Copy size={16}/></button>
+      </>}
+      <Export scene={inputProps} frames={clock.frames} disabled={!!error} busy={busy} setBusy={setBusy}/>
     </div>
   </div>;
 }

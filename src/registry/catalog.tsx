@@ -1291,23 +1291,22 @@ export function Composition({
   const frame = useCurrentFrame();
   if (studyFor(spec.id)) return <StudyScene preset={preset}/>;
   const params=upgradeParams(spec,preset.params);
-  const scene=spec.draw(
-        params,
-        example && {
-          ...example,
-          media: example.media.map((name,i)=>preset.replacements?.[i] ?? name),
-          mediaBase: example.mediaBase ?? '/motion-media/',
-          still,
-          playing,
-          speed: preset.speed,
-          render: example.render ?? false,
-        },
-      );
+  const input=example && {
+    ...example,
+    media: example.media.map((name,i)=>preset.replacements?.[i] ?? name),
+    mediaBase: example.mediaBase ?? '/motion-media/',
+    still,
+    playing,
+    speed: preset.speed,
+    render: example.render ?? false,
+  };
+  const scene=spec.draw(params,input);
   const original = !preset.format || preset.format==='16:9' || !reflows(spec.id)
     ? <Frame palette={{accent:preset.accent}} fit={!!preset.format}>{scene}</Frame>
     : ['StarGain','ChapterMarker','ShareRing'].includes(spec.id)
       ? <StackedScene spec={spec} preset={{...preset,params}}/>
-      : <CompactScene spec={spec} params={params} accent={preset.accent} media={!!example?.media.length}>{scene}</CompactScene>;
+      : <CompactScene spec={spec} params={params} accent={preset.accent} media={!!example?.media.length}
+          backdrop={spec.id==='KeywordReveal' && input ? <Footage input={input}/> : null}>{scene}</CompactScene>;
   if (!preset.curve || preset.curve==='Natural' || preset.curve==='Linear') return original;
   const last=Math.round(spec.seconds*fps)-1;
   return <Freeze frame={Math.round(last*ease(frame/last,preset.curve))}>{original}</Freeze>;

@@ -8,6 +8,16 @@ const range=(n:number)=>Array.from({length:n},(_,i)=>i);
 const out=(t:number)=>1-(1-clamp(t))**3;
 const fit=(s:string,max:number,w:number)=>Math.min(max,w/Math.max(1,[...s].reduce((sum,c)=>sum+(/[MW@%]/.test(c)?.94:/[il1. ]/.test(c)?.32:/[^\x00-\x7f]/.test(c)?1:.64),0)));
 
+// Prefer word boundaries; permit character breaks in CJK and very long unbroken labels.
+function balancedLines(value:string,max:number,width:number){
+  if(fit(value,max,width)>=max*.65)return [value];
+  const chars=Array.from(value);
+  const breaks=chars.map((c,i)=>/\s|[\u3000-\u9fff]/.test(c)?i+1:0).filter(i=>i>0&&i<chars.length);
+  const center=chars.length/2;
+  const split=breaks.sort((a,b)=>Math.abs(a-center)-Math.abs(b-center))[0]??Math.ceil(center);
+  return [chars.slice(0,split).join('').trim(),chars.slice(split).join('').trim()];
+}
+
 // The same normalized artwork renders on the gallery clock and the Remotion timeline.
 export function StudyArt({preset,progress}:{preset:Preset;progress:number}) {
   const id=useId().replace(/:/g,'');
@@ -23,63 +33,94 @@ export function StudyArt({preset,progress}:{preset:Preset;progress:number}) {
     bg=a;
     const v=+p.value, decimals=String(v).split('.')[1]?.length??0;
     const elapsed=(t*studyFor(component)!.seconds*1000-100)/+p.roll;
-    const r=curve==='Natural'?ease(elapsed,'Glide'):timed(elapsed);
-    const unit=String(p.unit), number=(r*v).toFixed(decimals);
-    const size=fit(v.toFixed(decimals)+unit,wide?265:300,865);
-    const top=cy-(wide?156:portrait?440:300),bottom=2*cy-top;
+    const roll=curve==='Natural'?ease(elapsed,'Glide'):timed(elapsed);
+    const number=(roll*v).toFixed(decimals),unit=String(p.unit),label=String(p.label);
+    // Size against the final reading, not the changing number of digits.
+    const unitScale=unit==='%' ? .61 : .38;
+    const units=v.toFixed(decimals).length*.59+unitScale*[...unit].length;
+    const size=Math.min(wide?260:251,(wide?850:615)/units);
+    const r=v===0?0:unit==='%'&&v<=100?roll*v/100:roll;
+    const reveal=timed(t/.2);
+    const center=wide?cy:cy+(portrait?40:12);
     art=<g fill={ink}>
-      <g transform={`translate(84 ${top})`}>
-        <path d="M1 19 L32 -12 M4 -12 H32 V16" fill="none" stroke={ink} strokeWidth="7"/>
-        <text x="58" y="17" fontSize="40" fontWeight="550">{p.label}</text>
+      <g transform={`translate(500 ${wide?100:center-184})`}>
+        <text textAnchor="middle" fontWeight="550" fontSize={fit(label,wide?46:52,wide?800:410)}>{label}</text>
       </g>
-      <text x="490" y={cy+size*.35} fontSize={size} fontWeight="600" textAnchor="middle" style={{fontVariantNumeric:'tabular-nums'}}>{number}<tspan fontSize={size*.63}>{unit}</tspan></text>
-      {range(61).map(i=>{
-        const lift=22*Math.max(0,1-Math.abs(r*60-i)/3)*Math.sin(r*Math.PI);
-        return <rect key={i} x={81+i*13.85} width="5" y={bottom-(i%5===0?32:16)-lift} height={(i%5===0?54:38)+lift} opacity={i/60<=r?1:.23}/>;
-      })}
-      <path transform={`translate(${83+831*r} ${bottom-45})`} d="M0 0L-13 -19H13Z"/>
+      <text x="500" y={center+size*.32+14*(1-reveal)} fontSize={size} fontWeight="650"
+        textAnchor="middle" style={{fontVariantNumeric:'tabular-nums'}}>{number}<tspan
+          dx={unit==='%'?4:10} fontSize={size*unitScale}>{unit}</tspan></text>
+      <g transform={wide?'translate(78 493)':`translate(500 ${center})`}>
+        {range(61).map(i=>{
+          const pulse=Math.max(0,1-Math.abs(r*60-i)/4)*Math.sin(r*Math.PI);
+          const length=(i%5===0?59:30)*(.5+reveal*.5)+pulse*14;
+          return <rect key={i} transform={wide?`translate(${844*i/60} 0)`:`rotate(${i*5-150}) translate(0 -436)`}
+            x="-3.5" y={wide?-length:0} width="7" height={length} opacity={i/60<=r?1:.21}/>;
+        })}
+        <path transform={wide?`translate(${844*r} -76)`:`rotate(${300*r-150}) translate(0 -358) rotate(180)`}
+          d="M0 0L-15 -20H15Z"/>
+      </g>
     </g>;
   } else if(component==='Folio'){
     bg=blend(a,'#111053',.70);
-    const fan=timed(t/.63),text=timed((t-.12)/.47);
-    const x=wide?768:500,y=wide?cy:cy-(portrait?315:205),radius=wide?312:portrait?425:254;
+    const fan=timed(t/.7),text=timed((t-.18)/.39);
+    const x=wide?748:500,y=wide?cy:portrait?530:274,radius=wide?223:portrait?421:234;
+    const measure=wide?428:830;
+    const maxSize=wide?59:portrait?82:60;
+    const lines=balancedLines(title,maxSize,measure);
+    const size=Math.min(...lines.map(line=>fit(line,maxSize,measure)));
     art=<g fill={white}>
-      <g transform={`translate(${x} ${y}) rotate(${-35+fan*84+t*15})`}>
-        {range(32).map(i=>{
-          const angle=360*i/32;
-          const length=radius*(.77+.22*Math.cos(i*Math.PI/8+fan*2));
-          return <path key={i} transform={`rotate(${angle*(.16+.84*fan)})`} fill={blend(a,bg,(i%8)/10)}
-            d={`M0 -36 L${length} -65 L${length*.95} 7 L0 36Z`}/>;
+      <g transform={`translate(${x} ${y}) rotate(${-116+fan*85})`}>
+        {range(28).map(i=>{
+          const u=i/27, open=timed((t-u*.16)/.54);
+          const length=radius*(.86+.13*Math.cos(i*Math.PI/7+fan*2));
+          return <g key={i} transform={`rotate(${u*(16+323*open)})`}>
+            <path fill={blend(a,bg,(i%7)*.105)} d={`M0 0 L${length} -50 V50Z`}/>
+            <path fill={white} opacity=".29" d={`M0 0 L${length} -50 v6Z`}/>
+          </g>;
         })}
       </g>
-      <g transform={`translate(${wide?67:500} ${wide?cy:cy+(portrait?370:254)})`} textAnchor={wide?'start':'middle'}>
-        <text y="-148" fontSize="32">Chapter {p.rank} of {p.total}</text>
-        <text y={83+(1-text)*45} fontSize="284" fontFamily="Georgia,serif" fontStyle="italic">{String(p.rank).padStart(2,'0')}</text>
-        <text y="186" opacity={text} fontSize={fit(title,48,wide?394:860)}>{title}</text>
+      <g transform={`translate(${wide?62:500} ${wide?cy:portrait?1315:755})`} textAnchor={wide?'start':'middle'}>
+        <text y={portrait?-244:-188} fontSize={portrait?46:34}>Chapter {p.rank} of {p.total}</text>
+        <text y={6+(1-fan)*18} fontSize={portrait?245:193} fontFamily="Georgia,serif" fontStyle="italic">{String(p.rank).padStart(2,'0')}</text>
+        {lines.map((line,i)=><text key={i} fontWeight="500" fontSize={size} opacity={text}
+          y={(portrait?217:155)+size*1.25*(i-(lines.length-1)*.5)+26*(1-text)}>{line}</text>)}
       </g>
     </g>;
   } else if(component==='Orbit'){
     const data=[+p.a,+p.b,100-+p.a-+p.b], labels=[p.one,p.two,p.three];
-    const pick=+p.pick,enter=timed(t/.53), focus=timed((t-.33)/.33);
-    const x=wide?300:500,y=wide?cy:cy-(portrait?304:210),scale=wide?1:portrait?1.48:1.04;
+    const pick=+p.pick,enter=timed(t/.47),focus=timed((t-.39)/.28);
+    const x=wide?267:500,y=wide?cy:portrait?560:301,scale=wide ? .95:portrait?1.69:1.12;
+    const colors=data.map((_,i)=>i===pick?a:blend(a,ink,i===(pick+1)%3 ? .37:.59));
+    const row=wide?118:portrait?158:105;
+    const labelMax=wide?38:portrait?55:46, measure=wide?260:540;
     art=<g>
       <g transform={`translate(${x} ${y}) scale(${scale})`}>
+        <circle r="170" fill="none" stroke={blend(a,ink,.89)} strokeWidth="80" opacity={1-enter}/>
         {data.map((v,i)=>{
           const start=data.slice(0,i).reduce((s,d)=>s+d,0)*3.6-90;
-          const angle=(start+v*1.8)*Math.PI/180, pull=pick===i?22*focus:0;
-          const length=Math.max(0,Math.min(v*3.6,enter*360-start-90)-Math.min(3,v));
-          return <circle key={i} r="165" fill="none" stroke={i===pick?a:blend(a,ink,.42+.26*focus+i*.06)}
-            strokeWidth={i===pick?95+focus*15:95} pathLength="360" strokeDasharray={`${length} 361`}
-            transform={`translate(${pull*Math.cos(angle)} ${pull*Math.sin(angle)}) rotate(${start})`}/>;
+          const angle=(start+v*1.8)*Math.PI/180, pull=pick===i?23*focus:0;
+          // Trim both ends equally so a 1% slice keeps its true midpoint.
+          const gap=Math.min(2.8,v*.55);
+          const length=(v*3.6-gap)*enter;
+          return <circle key={i} r="170" fill="none" stroke={colors[i]}
+            strokeWidth={i===pick?80+focus*13:80} pathLength="360" strokeDasharray={`${length} 361`}
+            transform={`translate(${pull*Math.cos(angle)} ${pull*Math.sin(angle)}) rotate(${start+gap/2})`}/>;
         })}
+        <text fill={a} textAnchor="middle" y={31+17*(1-focus)} opacity={focus} fontSize="91" fontWeight="600">{data[pick]}%</text>
       </g>
-      <g transform={`translate(${wide?574:500} ${wide?cy:cy+(portrait?348:224)})`}>
-        <text fill={a} textAnchor={wide?'start':'middle'} y="-18" fontSize="141" fontWeight="600">{Math.round(data[pick]*enter)}%</text>
-        {labels.map((label,i)=><g key={i} transform={`translate(${wide?0:-240} ${45+i*(wide?54:65)})`} fill={pick===i?a:'#aaaab3'}>
-          <circle cx="9" cy="-11" r={pick===i?9+3*focus:7}/>
-          <text x="35" fontSize={fit(String(label),wide?35:42,wide?227:316)}>{label}</text>
-          <text x={wide?357:480} textAnchor="end" fontSize={wide?32:40}>{data[i]}%</text>
-        </g>)}
+      <g transform={`translate(${wide?540:110} ${wide?cy:portrait?1290:767})`}>
+        {labels.map((label,i)=>{
+          const show=timed((t-.055*i)/.27);
+          const lines=balancedLines(String(label),labelMax,measure);
+          const labelSize=Math.min(...lines.map(line=>fit(line,labelMax,measure)));
+          return <g key={i} transform={`translate(0 ${(i-1)*row+16*(1-show)})`} opacity={show}
+            fill={pick===i?a:white} fontWeight={pick===i?600:400}>
+            <circle cx="10" r={pick===i?10+3*focus:10} fill={colors[i]}/>
+            {lines.map((line,j)=><text key={j} x={wide?40:57} fontSize={labelSize}
+              y={labelSize*(.34+1.16*(j-(lines.length-1)/2))}>{line}</text>)}
+            <text x={wide?405:780} y={wide?15:20} textAnchor="end" fontSize={wide?43:59}>{data[i]}%</text>
+          </g>;
+        })}
       </g>
     </g>;
   } else if(component==='Aftertype'){

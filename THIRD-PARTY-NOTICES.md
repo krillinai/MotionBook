@@ -1,3 +1,13 @@
+MotionBook's MIT license applies to its original work. Third-party software, media and fonts retain their own terms.
+
+## Browser export
+
+See the [distributed export notices](website/public/export-licenses.txt) for Mediabunny (MPL-2.0, including a link to the corresponding source) and gifenc (MIT). The video codecs are provided by the browser.
+
+## Remotion
+
+Remotion and @remotion/player are covered by the [Remotion license](https://www.remotion.dev/docs/license), independently of MotionBook.
+
 ## three.js
 
 MIT License

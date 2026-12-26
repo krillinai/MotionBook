@@ -86,9 +86,13 @@ aside textarea {resize:vertical;font:13px/1.55 monospace}
 .toggle {display:flex;align-items:center;accent-color:var(--ink)}
 .media {flex-wrap:wrap;margin-top:14px}
 .media small {color:var(--muted)}
-.actions {padding:0 18px;gap:6px;border-top:1px solid var(--line)}
+.actions {position:relative;padding:0 18px;gap:6px;border-top:1px solid var(--line)}
+.actions a.icon {display:grid;place-items:center}
+.actions select {max-width:125px;min-width:60px;height:36px;font-size:13px}
+.actions progress {max-width:32%;accent-color:var(--ink)}
 .actions span {font-size:13px;flex:1;min-width:0;color:var(--muted);max-height:55px;overflow-y:auto;overflow-wrap:anywhere}
 .actions .error {color:#9e2d1c}
+.actions span[role=alert] {position:absolute;bottom:100%;left:0;right:0;background:var(--paper);padding:8px 14px}
 .primary {background:var(--lime);color:var(--ink);padding:10px 14px;border-radius:6px;font-weight:600;white-space:nowrap}
 .primary:hover {background:#a7e923}
 
