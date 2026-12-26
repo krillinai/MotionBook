@@ -1,4 +1,4 @@
-import {initial, validate, type Preset, type Spec} from '../catalog';
+import {colors, initial, validate, type Preset, type Spec} from '../catalog';
 import {chapterStyles} from '../discovery';
 import {formats} from '../src/studies';
 
@@ -8,8 +8,20 @@ const examples: Record<string, Preset['params']> = {
   StarGain: {label:'Completion', value:98.6, unit:'%'},
 };
 
+// Keep each demo's color stable across filters, saved items and direct links.
+const accents = new Map<string,string>();
+const swatches:Record<string,string[]> = {
+  amber:['DockTitle','AreaLayers','OneChange','LogoGroups','GitHubStarDifference','CurveTrace','RankShift','OffsetColumns','CashSplit','RouteDetour','ChatExchange','MediaWall','TimeFold','HorizonRuler','BillBridge'],
+  iris:['ChapterMarker-2','StarGain','BottleneckFlow','SelectionWall','PhoneApproval','PageTurn','TokenSteps','CrowdLedger','MarketStack','ShareRing','FactorDeck','ScaleGrid','StepChain','RecordFocus','ColumnArc','WindowStack'],
+  mint:['ChapterMarker-3','CapRace','RateCalendar','HorizonSteps','CardMerge','DocumentPair','ChipExplode','TierPyramid','AllocationShift','MotionWall','CompareBars','EvidenceChecklist','ChapterWindow','DeltaMeasure','AgentGrid','ScreenExpand'],
+  rose:['KeywordReveal','ModelBoard','FeedbackLoop','BeforeAfter','ListExpand','CadenceGrid','CardSpotlight','TrendBand','LedgerReveal','SubjectRelay','KeywordCaption','RankReveal','ScreenshotSpot','ReportZoom','GitHubWorkflowHandoff'],
+  ice:['LedgerRelay','ParallelClock','RegionLift','EvidenceBoundary','TokenPrice','ArticleSweep','LimitLine','SplitRejoin','BranchElimination','MorphWindow','Handoff','PredictionGap','StockEvent','RequestFork','GalleryRelay'],
+};
+for(const {id,accent} of colors)for(const key of swatches[id]??[])accents.set(key,accent);
+
 export function defaults(spec: Spec, key: string) {
   const preset = initial(spec);
+  preset.accent = accents.get(key) ?? preset.accent;
   Object.assign(preset.params, examples[key]);
   if (spec.id === 'ChapterMarker') Object.assign(preset.params, chapterStyles[Number(key.split('-')[1])-1].params);
   validate(preset);

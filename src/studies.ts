@@ -30,11 +30,11 @@ export const studies: Study[] = [
     fields:{from:word('From','Day',10),to:word('To','Night',10),blades:n('Shutters',12,6,20)}},
   {id:'Signal',name:'Signal Trace',group:'Processes',color:2,seconds:4,poster:2.8,tags:'waveform frequency generative line oscillator',
     fields:{title:word('Title','Frequency'),cycles:n('Cycles',3,1,6),amplitude:n('Amplitude (%)',82,10,100)}},
-  {id:'Typeset',name:'Line Break',group:'Type',color:0,seconds:2.8,poster:2.2,tags:'kinetic text typography headline mask tracking',
+  {id:'Typeset',name:'Line Break',group:'Type',color:5,seconds:2.8,poster:2.2,tags:'kinetic text typography headline mask tracking',
     fields:{first:word('First line','Make it',15),second:word('Second line','move.',15),delay:n('Line delay (ms)',240,0,750)}},
   {id:'Aperture',name:'Iris Exchange',group:'Transitions',color:2,seconds:3.5,poster:1.65,tags:'circular iris exchange reveal transition eclipse',
     fields:{from:word('From','01',8),to:word('To','02',8),rings:n('Rings',7,3,10)}},
-  {id:'Relief',name:'Contour Field',group:'Processes',color:1,seconds:4.5,poster:2.8,tags:'topographic elevation landscape generative lines wave',
+  {id:'Relief',name:'Contour Field',group:'Processes',color:2,seconds:4.5,poster:2.8,tags:'topographic elevation landscape generative lines wave',
     fields:{title:word('Title','Altitude'),density:n('Contours',36,12,60),height:n('Height (%)',85,10,100)}},
 ];
 const compactIds=new Set([
