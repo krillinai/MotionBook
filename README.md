@@ -11,7 +11,7 @@
 <p>
   <a href="https://krillinai.github.io/MotionBook/#Folio"><img src="docs/previews/chapter-fan.gif" width="32%" alt="Blue pages unfold beside the chapter number"></a>
   <a href="https://krillinai.github.io/MotionBook/#ChipExplode"><img src="docs/previews/exploded-layers.gif" width="32%" alt="Seven layers of a chip separate in 3D"></a>
-  <a href="https://krillinai.github.io/MotionBook/#Traverse"><img src="docs/previews/shutter-wipe.gif" width="32%" alt="Mint panels sweep from Still to Motion"></a>
+  <a href="https://krillinai.github.io/MotionBook/#Traverse"><img src="docs/previews/shutter-wipe.gif" width="32%" alt="Rose pink panels sweep from Still to Motion"></a>
 </p>
 
 [Chapter Fan](https://krillinai.github.io/MotionBook/#Folio) · [Exploded Layers](https://krillinai.github.io/MotionBook/#ChipExplode) · [Shutter Wipe](https://krillinai.github.io/MotionBook/#Traverse)

@@ -26,7 +26,7 @@ export const studies: Study[] = [
       a:n('First share (%)',52,1,98),b:n('Second share (%)',32,1,98),pick:{...n('Focus',0,0,2),options:['First','Second','Third']}}},
   {id:'Aftertype',name:'Type Echo',group:'Type',color:5,seconds:3,poster:2.2,tags:'kinetic text typography word title opener',
     fields:{title:word('Word','Motion',12),layers:n('Echoes',4,1,6)}},
-  {id:'Traverse',name:'Shutter Wipe',group:'Transitions',color:3,seconds:3.2,poster:1.6,tags:'slats transition wipe split screen reveal',
+  {id:'Traverse',name:'Shutter Wipe',group:'Transitions',color:5,seconds:3.2,poster:1.6,tags:'slats transition wipe split screen reveal',
     fields:{from:word('From','Day',10),to:word('To','Night',10),blades:n('Shutters',12,6,20)}},
   {id:'Signal',name:'Signal Trace',group:'Processes',color:2,seconds:4,poster:2.8,tags:'waveform frequency generative line oscillator',
     fields:{title:word('Title','Frequency'),cycles:n('Cycles',3,1,6),amplitude:n('Amplitude (%)',82,10,100)}},

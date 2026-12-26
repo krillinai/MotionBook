@@ -11,7 +11,7 @@
 <p>
   <a href="https://krillinai.github.io/MotionBook/#Folio"><img src="docs/previews/chapter-fan.gif" width="32%" alt="蓝色扇页在章节编号旁展开"></a>
   <a href="https://krillinai.github.io/MotionBook/#ChipExplode"><img src="docs/previews/exploded-layers.gif" width="32%" alt="芯片拆解成七层，突出其中一层"></a>
-  <a href="https://krillinai.github.io/MotionBook/#Traverse"><img src="docs/previews/shutter-wipe.gif" width="32%" alt="薄荷绿百叶窗从 Still 切换到 Motion"></a>
+  <a href="https://krillinai.github.io/MotionBook/#Traverse"><img src="docs/previews/shutter-wipe.gif" width="32%" alt="玫粉色百叶窗从 Still 切换到 Motion"></a>
 </p>
 
 [章节扇页](https://krillinai.github.io/MotionBook/#Folio) · [芯片分层](https://krillinai.github.io/MotionBook/#ChipExplode) · [百叶窗转场](https://krillinai.github.io/MotionBook/#Traverse)
