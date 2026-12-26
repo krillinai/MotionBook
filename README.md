@@ -2,6 +2,8 @@
 
 <h1><img src="docs/brand/motionbook.svg" width="374" alt="MotionBook"></h1>
 
+**English** | [简体中文](README.zh-CN.md)
+
 **Beautiful motion graphics for humans and AI agents.**
 
 [**Open the playground**](https://krillinai.github.io/MotionBook/) · [Quick start](#quick-start) · [Gallery](#gallery) · [Component index](docs/catalog.md)
