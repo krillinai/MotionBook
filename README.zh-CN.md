@@ -9,12 +9,12 @@
 [**浏览 96 个动效**](https://krillinai.github.io/MotionBook/) · [试用竖屏计数器](https://krillinai.github.io/MotionBook/#Rise?%7B%22component%22%3A%22Rise%22%2C%22params%22%3A%7B%22label%22%3A%22Retention%22%2C%22value%22%3A87.5%2C%22unit%22%3A%22%25%22%2C%22roll%22%3A1500%7D%2C%22accent%22%3A%22%2375D9FF%22%2C%22speed%22%3A1%2C%22format%22%3A%229%3A16%22%2C%22curve%22%3A%22Natural%22%7D) · [Remotion 工程](#remotion-工程) · [组件索引](docs/catalog.md)
 
 <p>
-  <a href="https://krillinai.github.io/MotionBook/#Rise"><img src="docs/previews/growth-counter.gif" width="32%" alt="Growth Counter 随刻度逐步点亮，数字滚动至 98.6%"></a>
-  <a href="https://krillinai.github.io/MotionBook/#Folio"><img src="docs/previews/chapter-fan.gif" width="32%" alt="Chapter Fan 在章节编号 03 旁展开蓝色书页"></a>
-  <a href="https://krillinai.github.io/MotionBook/#Orbit"><img src="docs/previews/chart-focus.gif" width="32%" alt="Chart Focus 从紫色圆环中分离出占比 52% 的推理扇区"></a>
+  <a href="https://krillinai.github.io/MotionBook/#Folio"><img src="docs/previews/chapter-fan.gif" width="32%" alt="蓝色扇页在章节编号旁展开"></a>
+  <a href="https://krillinai.github.io/MotionBook/#ChipExplode"><img src="docs/previews/exploded-layers.gif" width="32%" alt="芯片拆解成七层，突出其中一层"></a>
+  <a href="https://krillinai.github.io/MotionBook/#Traverse"><img src="docs/previews/shutter-wipe.gif" width="32%" alt="薄荷绿百叶窗从 Still 切换到 Motion"></a>
 </p>
 
-[Growth Counter](https://krillinai.github.io/MotionBook/#Rise) · [Chapter Fan](https://krillinai.github.io/MotionBook/#Folio) · [Chart Focus](https://krillinai.github.io/MotionBook/#Orbit)
+[章节扇页](https://krillinai.github.io/MotionBook/#Folio) · [芯片分层](https://krillinai.github.io/MotionBook/#ChipExplode) · [百叶窗转场](https://krillinai.github.io/MotionBook/#Traverse)
 
 </div>
 
@@ -54,59 +54,57 @@ npm run render
 
 <a href="#对比不同设置"><img src="docs/brand/previews.svg" height="22" alt="24 张动效预览"></a>
 
-从「全部」开始，按类型或场景筛选。试试「界面演示」里的[局部放大](https://krillinai.github.io/MotionBook/#RegionLift)、「数据」里的[排名变化](https://krillinai.github.io/MotionBook/#RankShift)，或「背景」里的[等高线](https://krillinai.github.io/MotionBook/#Relief)。
+点击动图或名称，直接编辑对应的镜头。示例中的数据和界面仅供演示。
 
-点击动图进入编辑器，点击组件名称查看源码。图中的数据和界面仅作示例。
-
-### 开场与转场
-
-[Line Break](src/StudyArt.tsx) · [Shutter Wipe](src/StudyArt.tsx) · [Contour Field](src/StudyArt.tsx)
+### 标题与字幕
 
 <p>
-  <a href="https://krillinai.github.io/MotionBook/#Typeset"><img src="docs/previews/line-break.gif" width="32%" alt="Line Break 分两行显示 Make it move"></a>
-  <a href="https://krillinai.github.io/MotionBook/#Traverse"><img src="docs/previews/shutter-wipe.gif" width="32%" alt="Shutter Wipe 通过交错的薄荷绿色面板将 Day 切换为 Night"></a>
-  <a href="https://krillinai.github.io/MotionBook/#Relief"><img src="docs/previews/contour-field.gif" width="32%" alt="Contour Field 在标题 Altitude 下方呈现起伏的琥珀色山脊"></a>
+  <a href="https://krillinai.github.io/MotionBook/#Relief"><img src="docs/previews/contour-field.gif" width="32%" alt="琥珀色等高线随波起伏"></a>
+  <a href="https://krillinai.github.io/MotionBook/#Typeset"><img src="docs/previews/line-break.gif" width="32%" alt="Make your point 分两行出现"></a>
+  <a href="https://krillinai.github.io/MotionBook/#KeywordCaption"><img src="docs/previews/hold-the-frame.gif" width="32%" alt="下划线落在 Hold the frame 的最后一个词上"></a>
 </p>
 
-### 标记章节与强调关键词
+[等高线](https://krillinai.github.io/MotionBook/#Relief) · [分行标题](https://krillinai.github.io/MotionBook/#Typeset) · [字幕下划线](https://krillinai.github.io/MotionBook/#KeywordCaption)
 
-[Docked Title](src/titles/Titles.tsx) · [Keycap Press](src/titles/ChapterMarker.tsx) · [Caption Underline](src/titles/Cues.tsx)
+### 演示产品交互
 
 <p>
-  <a href="https://krillinai.github.io/MotionBook/#DockTitle"><img src="docs/previews/dock.gif" width="32%" alt="带编号的 MotionBook 标题缩小并移至左上角"></a>
-  <a href="https://krillinai.github.io/MotionBook/#ChapterMarker-2"><img src="docs/previews/keys.gif" width="32%" alt="第三个按键落下，显示 Voice Input"></a>
-  <a href="https://krillinai.github.io/MotionBook/#KeywordCaption"><img src="docs/previews/keyword-caption.gif" width="32%" alt="下划线突出显示 Spot the details 中的 details"></a>
+  <a href="https://krillinai.github.io/MotionBook/#PhoneApproval"><img src="docs/previews/send-preview.gif" width="32%" alt="在手机通知中确认发送预览"></a>
+  <a href="https://krillinai.github.io/MotionBook/#ChatExchange"><img src="docs/previews/edit-review.gif" width="32%" alt="剪辑反馈在聊天中逐条出现"></a>
+  <a href="https://krillinai.github.io/MotionBook/#TerminalRun"><img src="docs/previews/render-output.gif" width="32%" alt="终端显示渲染进度和导出结果"></a>
 </p>
 
-### 展示趋势与规模
+[手机审批](https://krillinai.github.io/MotionBook/#PhoneApproval) · [聊天回复](https://krillinai.github.io/MotionBook/#ChatExchange) · [终端输出](https://krillinai.github.io/MotionBook/#TerminalRun)
 
-[Stacked Area](src/charts/DiagramShots.tsx) · [Market Cap Race](src/charts/TechCompare.tsx) · [Scale Grid](src/editorial/NarrativeBeats.tsx)
+### 展示进度与排名变化
 
 <p>
-  <a href="https://krillinai.github.io/MotionBook/#AreaLayers"><img src="docs/previews/area.gif" width="32%" alt="三组月度数据逐层堆叠，显示最后一个月的总量"></a>
-  <a href="https://krillinai.github.io/MotionBook/#CapRace"><img src="docs/previews/cap-race.gif" width="32%" alt="四家公司排名交替变化，Nova 最终位列第一"></a>
-  <a href="https://krillinai.github.io/MotionBook/#ScaleGrid"><img src="docs/previews/grid.gif" width="32%" alt="点亮 71 个方格，每格代表 100 个智能体，共 7,100 个"></a>
+  <a href="https://krillinai.github.io/MotionBook/#Rise"><img src="docs/previews/growth-counter.gif" width="32%" alt="渲染进度滚动至 98.6%"></a>
+  <a href="https://krillinai.github.io/MotionBook/#RankShift"><img src="docs/previews/quarterly-ranks.gif" width="32%" alt="Matrix 从上季度第三升至第一"></a>
+  <a href="https://krillinai.github.io/MotionBook/#Orbit"><img src="docs/previews/chart-focus.gif" width="32%" alt="环形图突出剪辑占用的 52% 时间"></a>
 </p>
 
-### 讲解流程与界面操作
+[增长计数器](https://krillinai.github.io/MotionBook/#Rise) · [排名变化](https://krillinai.github.io/MotionBook/#RankShift) · [图表聚焦](https://krillinai.github.io/MotionBook/#Orbit)
 
-[Process Bottleneck](src/editorial/NarrativeBeats.tsx) · [Chat Replies](src/editorial/NarrativeBeats.tsx) · [Factor Reveal](src/diagrams/Explain.tsx)
+### 解释流程与工作量
 
 <p>
-  <a href="https://krillinai.github.io/MotionBook/#BottleneckFlow"><img src="docs/previews/bottleneck-flow.gif" width="32%" alt="任务在瓶颈处排队，随后逐渐处理完毕"></a>
-  <a href="https://krillinai.github.io/MotionBook/#ChatExchange"><img src="docs/previews/chat-exchange.gif" width="32%" alt="一个问题下方依次出现三条回复"></a>
-  <a href="https://krillinai.github.io/MotionBook/#FactorDeck"><img src="docs/previews/factor-deck.gif" width="32%" alt="三张卡片翻转，显示 GPUs、Racks 和 Power"></a>
+  <a href="https://krillinai.github.io/MotionBook/#BottleneckFlow"><img src="docs/previews/review-queue.gif" width="32%" alt="待审任务在审核环节排队"></a>
+  <a href="https://krillinai.github.io/MotionBook/#ScaleGrid"><img src="docs/previews/render-queue.gif" width="32%" alt="每个亮起的格子代表 100 帧"></a>
+  <a href="https://krillinai.github.io/MotionBook/#TimeFold"><img src="docs/previews/production-time.gif" width="32%" alt="制作时间从 40 小时缩短为 2 小时"></a>
 </p>
 
-### 引用原文与对比版本
+[流程瓶颈](https://krillinai.github.io/MotionBook/#BottleneckFlow) · [规模网格](https://krillinai.github.io/MotionBook/#ScaleGrid) · [日历压缩](https://krillinai.github.io/MotionBook/#TimeFold)
 
-[Passage Highlight](src/diagrams/CrossEpisode.tsx) · [Calendar Compression](src/charts/TimeStories.tsx) · [Before and After](src/screens/Showcase.tsx)
+### 引导观众找到下一步
 
 <p>
-  <a href="https://krillinai.github.io/MotionBook/#ArticleSweep"><img src="docs/previews/highlight.gif" width="32%" alt="段落中高亮显示输入价格下调 50% 的句子"></a>
-  <a href="https://krillinai.github.io/MotionBook/#TimeFold"><img src="docs/previews/calendar.gif" width="32%" alt="十页日历各代表一个世纪，最终压缩到一年"></a>
-  <a href="https://krillinai.github.io/MotionBook/#BeforeAfter"><img src="docs/previews/before-after.gif" width="32%" alt="滑块对比 Take A 和 Take B"></a>
+  <a href="https://krillinai.github.io/MotionBook/#CardSpotlight"><img src="docs/previews/edit-stages.gif" width="32%" alt="依次聚焦从需求到导出的五个步骤"></a>
+  <a href="https://krillinai.github.io/MotionBook/#ChapterMarker-2"><img src="docs/previews/first-cut.gif" width="32%" alt="按下数字键 3，引出 The first cut"></a>
+  <a href="https://krillinai.github.io/MotionBook/#ArticleSweep"><img src="docs/previews/release-notes.gif" width="32%" alt="在更新说明里突出切换竖屏的操作"></a>
 </p>
+
+[卡片聚焦](https://krillinai.github.io/MotionBook/#CardSpotlight) · [按键按下](https://krillinai.github.io/MotionBook/#ChapterMarker-2) · [段落高亮](https://krillinai.github.io/MotionBook/#ArticleSweep)
 
 [完整组件索引](docs/catalog.md) · [六种强调色](docs/guide.md#accent-colors) · [返回动效预览](#动效预览)
 
@@ -131,14 +129,6 @@ npm run render
 将 `preset.params.pick` 设为 `1`、`2` 或 `3`，分别突出显示 Inference（推理，52%）、Training（训练，32%）或 Testing（测试，16%）。扇区大小保持不变，方便你配合旁白切换重点，同时保留原始数据。
 
 <a href="https://krillinai.github.io/MotionBook/#ShareRing?%7B%22params%22%3A%7B%22showTitle%22%3A0%2C%22showNotes%22%3A0%2C%22title%22%3A%22GPU%20allocation%22%2C%22one%22%3A%22Inference%22%2C%22two%22%3A%22Training%22%2C%22three%22%3A%22Testing%22%2C%22a%22%3A52%2C%22b%22%3A32%2C%22pick%22%3A2%7D%2C%22accent%22%3A%22%23BEA4FF%22%2C%22speed%22%3A1%7D"><img src="docs/previews/compare-pick.gif" width="100%" alt="同一张分配图依次突出显示 Inference、Training 和 Testing，数据保持不变"></a>
-
-### 一个计数器，三种指标
-
-<p>
-  <a href="https://krillinai.github.io/MotionBook/#StarGain?%7B%22params%22%3A%7B%22label%22%3A%22Views%22%2C%22value%22%3A24860%2C%22prefix%22%3A%22%22%2C%22unit%22%3A%22%22%2C%22star%22%3A0%2C%22roll%22%3A1250%7D%2C%22accent%22%3A%22%23BCFC35%22%2C%22speed%22%3A1%7D"><img src="docs/previews/lime.gif" width="32%" alt="Terminal Lime 配色显示 24,860 次浏览"></a>
-  <a href="https://krillinai.github.io/MotionBook/#StarGain?%7B%22params%22%3A%7B%22label%22%3A%22Latency%22%2C%22value%22%3A42%2C%22prefix%22%3A%22%22%2C%22unit%22%3A%22ms%22%2C%22star%22%3A0%2C%22roll%22%3A800%7D%2C%22accent%22%3A%22%2375D9FF%22%2C%22speed%22%3A1%7D"><img src="docs/previews/ice.gif" width="32%" alt="Glacier 配色显示 42 毫秒延迟"></a>
-  <a href="https://krillinai.github.io/MotionBook/#StarGain?%7B%22params%22%3A%7B%22label%22%3A%22Growth%22%2C%22value%22%3A18.5%2C%22prefix%22%3A%22%2B%22%2C%22unit%22%3A%22%25%22%2C%22star%22%3A0%2C%22roll%22%3A1600%7D%2C%22accent%22%3A%22%23FFBE52%22%2C%22speed%22%3A1%7D"><img src="docs/previews/amber.gif" width="32%" alt="Amber 配色显示 18.5% 的增幅"></a>
-</p>
 
 ## 本地开发
 
@@ -235,6 +225,14 @@ const spec = catalog.find(item => item.id === preset.component)!;
 
 <details>
 <summary>自定义计数器，按延迟排名</summary>
+
+### 一个计数器，三种指标
+
+<p>
+  <a href="https://krillinai.github.io/MotionBook/#StarGain?%7B%22params%22%3A%7B%22label%22%3A%22Views%22%2C%22value%22%3A24860%2C%22prefix%22%3A%22%22%2C%22unit%22%3A%22%22%2C%22star%22%3A0%2C%22roll%22%3A1250%7D%2C%22accent%22%3A%22%23BCFC35%22%2C%22speed%22%3A1%7D"><img src="docs/previews/lime.gif" width="32%" alt="Terminal Lime 配色显示 24,860 次浏览"></a>
+  <a href="https://krillinai.github.io/MotionBook/#StarGain?%7B%22params%22%3A%7B%22label%22%3A%22Latency%22%2C%22value%22%3A42%2C%22prefix%22%3A%22%22%2C%22unit%22%3A%22ms%22%2C%22star%22%3A0%2C%22roll%22%3A800%7D%2C%22accent%22%3A%22%2375D9FF%22%2C%22speed%22%3A1%7D"><img src="docs/previews/ice.gif" width="32%" alt="Glacier 配色显示 42 毫秒延迟"></a>
+  <a href="https://krillinai.github.io/MotionBook/#StarGain?%7B%22params%22%3A%7B%22label%22%3A%22Growth%22%2C%22value%22%3A18.5%2C%22prefix%22%3A%22%2B%22%2C%22unit%22%3A%22%25%22%2C%22star%22%3A0%2C%22roll%22%3A1600%7D%2C%22accent%22%3A%22%23FFBE52%22%2C%22speed%22%3A1%7D"><img src="docs/previews/amber.gif" width="32%" alt="Amber 配色显示 18.5% 的增幅"></a>
+</p>
 
 | 指标 | `accent` | `label` | `prefix` | `value` | `unit` | `roll` |
 | --- | --- | --- | --- | ---: | --- | ---: |

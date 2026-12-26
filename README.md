@@ -9,12 +9,12 @@
 [**Browse 96 motions**](https://krillinai.github.io/MotionBook/) · [Try a vertical counter](https://krillinai.github.io/MotionBook/#Rise?%7B%22component%22%3A%22Rise%22%2C%22params%22%3A%7B%22label%22%3A%22Retention%22%2C%22value%22%3A87.5%2C%22unit%22%3A%22%25%22%2C%22roll%22%3A1500%7D%2C%22accent%22%3A%22%2375D9FF%22%2C%22speed%22%3A1%2C%22format%22%3A%229%3A16%22%2C%22curve%22%3A%22Natural%22%7D) · [Remotion projects](#remotion-projects) · [Component index](docs/catalog.md)
 
 <p>
-  <a href="https://krillinai.github.io/MotionBook/#Rise"><img src="docs/previews/growth-counter.gif" width="32%" alt="Growth Counter rolls up to 98.6% as the scale fills"></a>
-  <a href="https://krillinai.github.io/MotionBook/#Folio"><img src="docs/previews/chapter-fan.gif" width="32%" alt="Chapter Fan unfolds blue pages beside chapter 03"></a>
-  <a href="https://krillinai.github.io/MotionBook/#Orbit"><img src="docs/previews/chart-focus.gif" width="32%" alt="Chart Focus pulls the 52% inference segment out of a purple ring"></a>
+  <a href="https://krillinai.github.io/MotionBook/#Folio"><img src="docs/previews/chapter-fan.gif" width="32%" alt="Blue pages unfold beside the chapter number"></a>
+  <a href="https://krillinai.github.io/MotionBook/#ChipExplode"><img src="docs/previews/exploded-layers.gif" width="32%" alt="Seven layers of a chip separate in 3D"></a>
+  <a href="https://krillinai.github.io/MotionBook/#Traverse"><img src="docs/previews/shutter-wipe.gif" width="32%" alt="Mint panels sweep from Still to Motion"></a>
 </p>
 
-[Growth Counter](https://krillinai.github.io/MotionBook/#Rise) · [Chapter Fan](https://krillinai.github.io/MotionBook/#Folio) · [Chart Focus](https://krillinai.github.io/MotionBook/#Orbit)
+[Chapter Fan](https://krillinai.github.io/MotionBook/#Folio) · [Exploded Layers](https://krillinai.github.io/MotionBook/#ChipExplode) · [Shutter Wipe](https://krillinai.github.io/MotionBook/#Traverse)
 
 </div>
 
@@ -54,59 +54,57 @@ Open `out/video.mp4`. To change the shot, edit `src/preset.json` and render agai
 
 <a href="#compare-settings"><img src="docs/brand/previews.svg" height="22" alt="24 animated previews"></a>
 
-Start in **All** and filter by shot type or use case. Select **UI demos** to [zoom in on a screenshot](https://krillinai.github.io/MotionBook/#RegionLift), **Data** to [show a change in ranking](https://krillinai.github.io/MotionBook/#RankShift), or **Backgrounds** to [animate contour lines](https://krillinai.github.io/MotionBook/#Relief).
+Click a preview or its name to edit the shot. The figures and interfaces are examples.
 
-Click an animation to edit it or a name below to read the source. The figures and interfaces are examples.
-
-### Open a scene or switch shots
-
-[Line Break](src/StudyArt.tsx) · [Shutter Wipe](src/StudyArt.tsx) · [Contour Field](src/StudyArt.tsx)
+### Set a title and emphasize a word
 
 <p>
-  <a href="https://krillinai.github.io/MotionBook/#Typeset"><img src="docs/previews/line-break.gif" width="32%" alt="Line Break reveals Make it move in two lines"></a>
-  <a href="https://krillinai.github.io/MotionBook/#Traverse"><img src="docs/previews/shutter-wipe.gif" width="32%" alt="Shutter Wipe changes Day to Night in staggered mint panels"></a>
-  <a href="https://krillinai.github.io/MotionBook/#Relief"><img src="docs/previews/contour-field.gif" width="32%" alt="Contour Field shifts amber ridgelines below the title Altitude"></a>
+  <a href="https://krillinai.github.io/MotionBook/#Relief"><img src="docs/previews/contour-field.gif" width="32%" alt="Amber contour lines move in waves"></a>
+  <a href="https://krillinai.github.io/MotionBook/#Typeset"><img src="docs/previews/line-break.gif" width="32%" alt="Make your point appears on two lines"></a>
+  <a href="https://krillinai.github.io/MotionBook/#KeywordCaption"><img src="docs/previews/hold-the-frame.gif" width="32%" alt="An underline lands on frame in Hold the frame"></a>
 </p>
 
-### Introduce a chapter or highlight a word
+[Contour Field](https://krillinai.github.io/MotionBook/#Relief) · [Line Break](https://krillinai.github.io/MotionBook/#Typeset) · [Caption Underline](https://krillinai.github.io/MotionBook/#KeywordCaption)
 
-[Docked Title](src/titles/Titles.tsx) · [Keycap Press](src/titles/ChapterMarker.tsx) · [Caption Underline](src/titles/Cues.tsx)
+### Show a product in action
 
 <p>
-  <a href="https://krillinai.github.io/MotionBook/#DockTitle"><img src="docs/previews/dock.gif" width="32%" alt="The numbered MotionBook title shrinks into the upper left corner"></a>
-  <a href="https://krillinai.github.io/MotionBook/#ChapterMarker-2"><img src="docs/previews/keys.gif" width="32%" alt="The third key drops to reveal Voice Input"></a>
-  <a href="https://krillinai.github.io/MotionBook/#KeywordCaption"><img src="docs/previews/keyword-caption.gif" width="32%" alt="An underline highlights details in Spot the details"></a>
+  <a href="https://krillinai.github.io/MotionBook/#PhoneApproval"><img src="docs/previews/send-preview.gif" width="32%" alt="A phone notification opens into a preview approval"></a>
+  <a href="https://krillinai.github.io/MotionBook/#ChatExchange"><img src="docs/previews/edit-review.gif" width="32%" alt="Three editing notes arrive in a chat"></a>
+  <a href="https://krillinai.github.io/MotionBook/#TerminalRun"><img src="docs/previews/render-output.gif" width="32%" alt="The terminal renders a video and reports completion"></a>
 </p>
 
-### Show a trend or compare scale
+[Phone Approval](https://krillinai.github.io/MotionBook/#PhoneApproval) · [Chat Replies](https://krillinai.github.io/MotionBook/#ChatExchange) · [Terminal Output](https://krillinai.github.io/MotionBook/#TerminalRun)
 
-[Stacked Area](src/charts/DiagramShots.tsx) · [Market Cap Race](src/charts/TechCompare.tsx) · [Scale Grid](src/editorial/NarrativeBeats.tsx)
+### Track progress and changes in rank
 
 <p>
-  <a href="https://krillinai.github.io/MotionBook/#AreaLayers"><img src="docs/previews/area.gif" width="32%" alt="Three monthly series stack to show the final monthly total"></a>
-  <a href="https://krillinai.github.io/MotionBook/#CapRace"><img src="docs/previews/cap-race.gif" width="32%" alt="Nova takes first place as four companies trade ranks"></a>
-  <a href="https://krillinai.github.io/MotionBook/#ScaleGrid"><img src="docs/previews/grid.gif" width="32%" alt="71 cells light up to represent 7,100 agents at 100 per cell"></a>
+  <a href="https://krillinai.github.io/MotionBook/#Rise"><img src="docs/previews/growth-counter.gif" width="32%" alt="Rendering progress climbs to 98.6%"></a>
+  <a href="https://krillinai.github.io/MotionBook/#RankShift"><img src="docs/previews/quarterly-ranks.gif" width="32%" alt="Matrix moves from third to first between quarters"></a>
+  <a href="https://krillinai.github.io/MotionBook/#Orbit"><img src="docs/previews/chart-focus.gif" width="32%" alt="A ring highlights the 52% share spent editing"></a>
 </p>
 
-### Explain a process or show an interaction
+[Growth Counter](https://krillinai.github.io/MotionBook/#Rise) · [Rank Changes](https://krillinai.github.io/MotionBook/#RankShift) · [Chart Focus](https://krillinai.github.io/MotionBook/#Orbit)
 
-[Process Bottleneck](src/editorial/NarrativeBeats.tsx) · [Chat Replies](src/editorial/NarrativeBeats.tsx) · [Factor Reveal](src/diagrams/Explain.tsx)
+### Explain a bottleneck or a workload
 
 <p>
-  <a href="https://krillinai.github.io/MotionBook/#BottleneckFlow"><img src="docs/previews/bottleneck-flow.gif" width="32%" alt="Work queues at a bottleneck and clears"></a>
-  <a href="https://krillinai.github.io/MotionBook/#ChatExchange"><img src="docs/previews/chat-exchange.gif" width="32%" alt="A question is followed by three replies"></a>
-  <a href="https://krillinai.github.io/MotionBook/#FactorDeck"><img src="docs/previews/factor-deck.gif" width="32%" alt="Three cards flip to reveal GPUs, Racks and Power"></a>
+  <a href="https://krillinai.github.io/MotionBook/#BottleneckFlow"><img src="docs/previews/review-queue.gif" width="32%" alt="Work backs up at the review stage"></a>
+  <a href="https://krillinai.github.io/MotionBook/#ScaleGrid"><img src="docs/previews/render-queue.gif" width="32%" alt="Each filled cell stands for 100 frames"></a>
+  <a href="https://krillinai.github.io/MotionBook/#TimeFold"><img src="docs/previews/production-time.gif" width="32%" alt="Production time shrinks from 40 hours to 2"></a>
 </p>
 
-### Highlight evidence or compare versions
+[Process Bottleneck](https://krillinai.github.io/MotionBook/#BottleneckFlow) · [Scale Grid](https://krillinai.github.io/MotionBook/#ScaleGrid) · [Calendar Compression](https://krillinai.github.io/MotionBook/#TimeFold)
 
-[Passage Highlight](src/diagrams/CrossEpisode.tsx) · [Calendar Compression](src/charts/TimeStories.tsx) · [Before and After](src/screens/Showcase.tsx)
+### Guide the viewer through a task
 
 <p>
-  <a href="https://krillinai.github.io/MotionBook/#ArticleSweep"><img src="docs/previews/highlight.gif" width="32%" alt="A sentence about a 50% input price cut stands out in its paragraph"></a>
-  <a href="https://krillinai.github.io/MotionBook/#TimeFold"><img src="docs/previews/calendar.gif" width="32%" alt="Ten century-long pages collapse into one year"></a>
-  <a href="https://krillinai.github.io/MotionBook/#BeforeAfter"><img src="docs/previews/before-after.gif" width="32%" alt="A slider compares Take A and Take B"></a>
+  <a href="https://krillinai.github.io/MotionBook/#CardSpotlight"><img src="docs/previews/edit-stages.gif" width="32%" alt="The focus moves through five steps from brief to export"></a>
+  <a href="https://krillinai.github.io/MotionBook/#ChapterMarker-2"><img src="docs/previews/first-cut.gif" width="32%" alt="Key three drops to introduce The first cut"></a>
+  <a href="https://krillinai.github.io/MotionBook/#ArticleSweep"><img src="docs/previews/release-notes.gif" width="32%" alt="The instruction Switch to portrait stands out in the release notes"></a>
 </p>
+
+[Card Spotlight](https://krillinai.github.io/MotionBook/#CardSpotlight) · [Keycap Press](https://krillinai.github.io/MotionBook/#ChapterMarker-2) · [Passage Highlight](https://krillinai.github.io/MotionBook/#ArticleSweep)
 
 [Full component index](docs/catalog.md) · [Six accent colors](docs/guide.md#accent-colors) · [Back to gallery](#gallery)
 
@@ -131,14 +129,6 @@ Keep the title **Workflow** and chapter **3 of 5**. Set `preset.params.variant` 
 Set `preset.params.pick` to `1`, `2` or `3` to highlight Inference (52%), Training (32%) or Testing (16%). The slices stay the same size, so you can follow the narration without changing the data.
 
 <a href="https://krillinai.github.io/MotionBook/#ShareRing?%7B%22params%22%3A%7B%22showTitle%22%3A0%2C%22showNotes%22%3A0%2C%22title%22%3A%22GPU%20allocation%22%2C%22one%22%3A%22Inference%22%2C%22two%22%3A%22Training%22%2C%22three%22%3A%22Testing%22%2C%22a%22%3A52%2C%22b%22%3A32%2C%22pick%22%3A2%7D%2C%22accent%22%3A%22%23BEA4FF%22%2C%22speed%22%3A1%7D"><img src="docs/previews/compare-pick.gif" width="100%" alt="One allocation chart highlights Inference, Training or Testing with identical underlying data"></a>
-
-### One counter, three readings
-
-<p>
-  <a href="https://krillinai.github.io/MotionBook/#StarGain?%7B%22params%22%3A%7B%22label%22%3A%22Views%22%2C%22value%22%3A24860%2C%22prefix%22%3A%22%22%2C%22unit%22%3A%22%22%2C%22star%22%3A0%2C%22roll%22%3A1250%7D%2C%22accent%22%3A%22%23BCFC35%22%2C%22speed%22%3A1%7D"><img src="docs/previews/lime.gif" width="32%" alt="24,860 views in Terminal Lime"></a>
-  <a href="https://krillinai.github.io/MotionBook/#StarGain?%7B%22params%22%3A%7B%22label%22%3A%22Latency%22%2C%22value%22%3A42%2C%22prefix%22%3A%22%22%2C%22unit%22%3A%22ms%22%2C%22star%22%3A0%2C%22roll%22%3A800%7D%2C%22accent%22%3A%22%2375D9FF%22%2C%22speed%22%3A1%7D"><img src="docs/previews/ice.gif" width="32%" alt="42 milliseconds of latency in Glacier"></a>
-  <a href="https://krillinai.github.io/MotionBook/#StarGain?%7B%22params%22%3A%7B%22label%22%3A%22Growth%22%2C%22value%22%3A18.5%2C%22prefix%22%3A%22%2B%22%2C%22unit%22%3A%22%25%22%2C%22star%22%3A0%2C%22roll%22%3A1600%7D%2C%22accent%22%3A%22%23FFBE52%22%2C%22speed%22%3A1%7D"><img src="docs/previews/amber.gif" width="32%" alt="Growth of 18.5% in Amber"></a>
-</p>
 
 ## Local development
 
@@ -235,6 +225,14 @@ const spec = catalog.find(item => item.id === preset.component)!;
 
 <details>
 <summary>Customize the counter and rank by latency</summary>
+
+### One counter, three readings
+
+<p>
+  <a href="https://krillinai.github.io/MotionBook/#StarGain?%7B%22params%22%3A%7B%22label%22%3A%22Views%22%2C%22value%22%3A24860%2C%22prefix%22%3A%22%22%2C%22unit%22%3A%22%22%2C%22star%22%3A0%2C%22roll%22%3A1250%7D%2C%22accent%22%3A%22%23BCFC35%22%2C%22speed%22%3A1%7D"><img src="docs/previews/lime.gif" width="32%" alt="24,860 views in Terminal Lime"></a>
+  <a href="https://krillinai.github.io/MotionBook/#StarGain?%7B%22params%22%3A%7B%22label%22%3A%22Latency%22%2C%22value%22%3A42%2C%22prefix%22%3A%22%22%2C%22unit%22%3A%22ms%22%2C%22star%22%3A0%2C%22roll%22%3A800%7D%2C%22accent%22%3A%22%2375D9FF%22%2C%22speed%22%3A1%7D"><img src="docs/previews/ice.gif" width="32%" alt="42 milliseconds of latency in Glacier"></a>
+  <a href="https://krillinai.github.io/MotionBook/#StarGain?%7B%22params%22%3A%7B%22label%22%3A%22Growth%22%2C%22value%22%3A18.5%2C%22prefix%22%3A%22%2B%22%2C%22unit%22%3A%22%25%22%2C%22star%22%3A0%2C%22roll%22%3A1600%7D%2C%22accent%22%3A%22%23FFBE52%22%2C%22speed%22%3A1%7D"><img src="docs/previews/amber.gif" width="32%" alt="Growth of 18.5% in Amber"></a>
+</p>
 
 | Metric | `accent` | `label` | `prefix` | `value` | `unit` | `roll` |
 | --- | --- | --- | --- | ---: | --- | ---: |
