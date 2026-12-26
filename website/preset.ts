@@ -2,10 +2,11 @@ import {colors, initial, validate, type Preset, type Spec} from '../catalog';
 import {chapterStyles} from '../discovery';
 import {formats} from '../src/studies';
 
+import {demos} from './demo';
+
 const examples: Record<string, Preset['params']> = {
   GitHubTrendOpening: {title:'Top Downloads', metric:'This week', rows:'Atlas\t19830\nEcho\t14600\nVista\t9650\nPrism\t7210'},
-  KeywordReveal: {lead:'Data in ', keyword:'Motion'},
-  StarGain: {label:'Completion', value:98.6, unit:'%'},
+  ...demos,
 };
 
 // Keep each demo's color stable across filters, saved items and direct links.
@@ -22,8 +23,8 @@ for(const {id,accent} of colors)for(const key of swatches[id]??[])accents.set(ke
 export function defaults(spec: Spec, key: string) {
   const preset = initial(spec);
   preset.accent = accents.get(key) ?? preset.accent;
-  Object.assign(preset.params, examples[key]);
   if (spec.id === 'ChapterMarker') Object.assign(preset.params, chapterStyles[Number(key.split('-')[1])-1].params);
+  Object.assign(preset.params, examples[key]);
   validate(preset);
   return preset;
 }

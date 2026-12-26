@@ -2,6 +2,7 @@ import {LanguageProvider, LanguageSwitch, useLanguage, chinese} from './i18n';
 import {lazy, Suspense, useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Bookmark, BookOpen, Github, Search, X, Play, ArrowUpRight, Pause, Repeat, RotateCcw, Columns2} from 'lucide-react';
+import {demos} from './demo';
 import {entries,collections,tiers,type Tier} from './library';
 import {studyFor,studyPreset} from '../src/studies';
 import {StudyArt} from '../src/StudyArt';
@@ -39,6 +40,9 @@ function Card({item,saved,toggle,play}:{item:Entry;saved:boolean;toggle:()=>void
   const ref=useRef<HTMLElement>(null);
   const study=studyFor(item.id);
   // Show the stepped edge before it crosses the word.
+  const demo=demos[item.key];
+  const art=study&&studyPreset(study);
+  if(art&&demo)Object.assign(art.params,demo);
   const poster=Math.round((item.key==='Traverse'?1.05:study?.poster??0)*30);
   const [visible,setVisible]=useState(false);
   const frames=Math.round(item.seconds*30);
@@ -57,9 +61,9 @@ function Card({item,saved,toggle,play}:{item:Entry;saved:boolean;toggle:()=>void
   return <article ref={ref}>
     <a className="art" aria-label={action('Edit')} href={'#'+item.key}
       onPointerEnter={e=>{if(e.pointerType==='mouse'&&!reduced()&&!active)play.start(item.key);}}>
-      {study?<StudyArt preset={studyPreset(study)} progress={clock.frame/(frames-1)}/>:
-       <><img loading="lazy" src={assets+item.asset+'.webp'} alt=""/>
-       {visible&&active&&!play.blocked&&<Suspense fallback={null}><div className="live"><Live id={item.id} itemKey={item.key} frame={clock.frame}/></div></Suspense>}</>}
+      {art?<StudyArt preset={art} progress={clock.frame/(frames-1)}/>:
+       <>{!demo&&<img loading="lazy" src={assets+item.asset+'.webp'} alt=""/>}
+       {visible&&(demo||active&&!play.blocked)&&<Suspense fallback={null}><div className="live"><Live id={item.id} itemKey={item.key} frame={active?clock.frame:undefined}/></div></Suspense>}</>}
       <span className="edit"><ArrowUpRight size={19}/></span>
       {active&&<span className="progress" style={{width:100*clock.frame/(frames-1)+'%'}}/>}
     </a>
@@ -134,7 +138,7 @@ function App() {
     if (category !== 'All' && !item.group.startsWith(category)
         && !(category==='Type' && /Keyword|Word|Caption|Title/.test(item.id))
         && !(category==='Transitions' && item.group.includes('Transitions') && item.id!=='ChapterMarker')) return false;
-    const text = `${item.key} ${item.name} ${item.search} ${chinese(item.name)}`.toLowerCase();
+    const text = `${item.key} ${item.name} ${item.search} ${chinese(item.name)} ${Object.values(demos[item.key]??{}).join(" ")}`.toLowerCase();
     return words.split(/\s+/).every(word=>text.includes(word));
   });
   const showcase=selectedTier==='Signature'&&category==='All';
@@ -148,7 +152,7 @@ function App() {
     </div></header>
     <main className="wrap">
       <div className="heading">
-        <h1>{t(onlySaved?'Saved motions':view==='Compare'?'Compare motions':words?'Search results':selectedTier==='All'?'All motions':selectedTier)}{view!=='Compare'&&<sup>{matching.length}</sup>}</h1>
+        <h1>{t(onlySaved?'Saved motions':view==='Compare'?'Compare motions':words?'Search results':selectedTier==='All'?'All motions':selectedTier==='Signature'?'Featured':selectedTier)}{view!=='Compare'&&<sup>{matching.length}</sup>}</h1>
         {view!=='Compare'&&<div className="search"><Search size={18}/><input ref={search} aria-label={t('Search motions')} placeholder={t('Search motions')} value={query} onChange={e=>setQuery(e.target.value)}
           onKeyDown={e=>{if(e.key==='Escape'){setQuery('');search.current?.blur();}}}/>
           {query?<button className="icon" title={t('Clear search')} onClick={()=>setQuery('')}><X size={16}/></button>:<kbd>/</kbd>}</div>}
@@ -158,7 +162,7 @@ function App() {
       <div className="filters">
         {!onlySaved&&<nav className="tiers" aria-label={t('Collections')}>{tiers.map(name=>
           <button key={name} aria-pressed={selectedTier===name} onClick={()=>navigate('Gallery',name)}>
-            {t(name)}<span>{collections[name].length}</span>
+            {t(name==='Signature'?'Featured':name)}<span>{collections[name].length}</span>
           </button>)}</nav>}
         <div className="tools">
           {(!showcase||onlySaved)&&<select className="category" aria-label={t('Category')} value={category} onChange={e=>setCategory(e.target.value)}>

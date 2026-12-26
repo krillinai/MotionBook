@@ -12,10 +12,10 @@ export function Preview({preset,example,frame,frames}:{preset:Preset;example?:Ex
   return <Thumbnail component={Composition} inputProps={inputProps} compositionWidth={width} compositionHeight={height}
     durationInFrames={frames} fps={fps} frameToDisplay={frame} style={{width:'100%',aspectRatio:width/height}}/>;
 }
-export default function Live({id,itemKey,frame}:{id:string;itemKey:string;frame:number}){
+export default function Live({id,itemKey,frame}:{id:string;itemKey:string;frame?:number}){
   const spec=studioCatalog.find(s=>s.id===id)!;
   const preset=useMemo(()=>defaults(spec,itemKey),[spec,itemKey]);
-  return <Preview preset={preset} frame={frame} frames={Math.round(spec.seconds*fps)}/>;
+  return <Preview preset={preset} frame={frame??Math.round(spec.poster*fps)} frames={Math.round(spec.seconds*fps)}/>;
 }
 
 const sets=[
