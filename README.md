@@ -9,7 +9,7 @@ Edit the copy, data, timing and colors in the [online playground](https://krilli
 
 <p>
   <a href="docs/catalog.md"><img src="docs/brand/components.svg" height="22" alt="85 components"></a>
-  <a href="#gallery"><img src="docs/brand/previews.svg" height="22" alt="48 animated previews"></a>
+  <a href="#gallery"><img src="docs/brand/previews.svg" height="22" alt="24 animated previews"></a>
   <a href="website/README.md"><img src="docs/brand/format.svg" height="22" alt="16:9, 9:16 and 1:1"></a>
 </p>
 
@@ -19,13 +19,9 @@ Edit the copy, data, timing and colors in the [online playground](https://krilli
 
 ## Gallery
 
-[Browse all 70 motions](https://krillinai.github.io/MotionBook/) or start with [8 featured picks](https://krillinai.github.io/MotionBook/?view=featured). Related styles share one editor. Select a style from the menu above the preview, or search by name to open it directly.
+[Browse all 70 motions](https://krillinai.github.io/MotionBook/) · [Featured picks](https://krillinai.github.io/MotionBook/?view=featured) · [Playground guide](website/README.md)
 
-Try [Ranking Opener](https://krillinai.github.io/MotionBook/?view=all#GitHubTrendOpening). Paste a list of names and values, then switch between landscape (1920 × 1080), portrait (1080 × 1920) and square (1080 × 1080). **Copy code** uses the selected dimensions. [Playground guide](website/README.md)
-
-[Openers](#openers-and-emphasis) · [Chapters](#chapters-and-transitions) · [Numbers](#numbers-and-charts) · [Flows](#structures-and-flows) · [Interfaces](#interfaces-and-actions) · [Trends](#trends-and-scale) · [Documents](#documents-and-tables) · [Time](#time-and-progress) · [Rankings](#rankings-and-benchmarks) · [Captions](#captions-and-quotes) · [Cards](#cards-and-checklists) · [Media](#media-and-transitions)
-
-Select a preview to edit it in MotionBook or a name to read the source. [Browse all components](docs/catalog.md). Data, interfaces and commands are illustrative.
+Select a preview to edit it in MotionBook or a name to read the source. Switch between 16:9, 9:16 and 1:1 in the editor. Data, interfaces and commands are illustrative.
 
 ### Playground Highlights
 
@@ -45,124 +41,44 @@ Select a preview to edit it in MotionBook or a name to read the source. [Browse 
   <a href="https://krillinai.github.io/MotionBook/#Relief"><img src="docs/previews/contour-field.gif" width="32%" alt="Contour Field shifts amber ridgelines below the title Altitude"></a>
 </p>
 
-### Openers and Emphasis
+### Titles and Captions
 
-[Ranking Opener](src/editorial/case-scenes.tsx) · [Keyword Reveal](src/titles/Titles.tsx) · [Docked Title](src/titles/Titles.tsx)
+[Docked Title](src/titles/Titles.tsx) · [Keycap Press](src/titles/ChapterMarker.tsx) · [Caption Underline](src/titles/Cues.tsx)
 
 <p>
-  <a href="https://krillinai.github.io/MotionBook/#GitHubTrendOpening"><img src="docs/previews/ranking.gif" width="32%" alt="Four bars reveal download counts from highest to lowest"></a>
-  <a href="https://krillinai.github.io/MotionBook/#KeywordReveal"><img src="docs/previews/keyword.gif" width="32%" alt="The word Motion expands in Data in Motion"></a>
   <a href="https://krillinai.github.io/MotionBook/#DockTitle"><img src="docs/previews/dock.gif" width="32%" alt="The numbered MotionBook title shrinks into the upper left corner"></a>
-</p>
-
-### Chapters and Transitions
-
-[Number Fill](src/titles/ChapterMarker.tsx) · [Keycap Press](src/titles/ChapterMarker.tsx) · [Progress Ring](src/titles/ChapterMarker.tsx)
-
-<p>
-  <a href="https://krillinai.github.io/MotionBook/#ChapterMarker-1"><img src="docs/previews/fill.gif" width="32%" alt="The number 02 fills from the bottom to reveal Task Breakdown"></a>
   <a href="https://krillinai.github.io/MotionBook/#ChapterMarker-2"><img src="docs/previews/keys.gif" width="32%" alt="The third key drops to reveal Voice Input"></a>
-  <a href="https://krillinai.github.io/MotionBook/#ChapterMarker-3"><img src="docs/previews/progress.gif" width="32%" alt="A ring reaches three fifths and reveals Image Zoom"></a>
+  <a href="https://krillinai.github.io/MotionBook/#KeywordCaption"><img src="docs/previews/keyword-caption.gif" width="32%" alt="An underline highlights details in Spot the details"></a>
 </p>
 
-### Numbers and Charts
+### Data and Scale
 
-[Number Roll](src/charts/Data.tsx) · [Stacked Area](src/charts/DiagramShots.tsx) · [Ring Breakdown](src/diagrams/Explain.tsx)
+[Stacked Area](src/charts/DiagramShots.tsx) · [Market Cap Race](src/charts/TechCompare.tsx) · [Scale Grid](src/editorial/NarrativeBeats.tsx)
 
 <p>
-  <a href="https://krillinai.github.io/MotionBook/#StarGain"><img src="docs/previews/counter.gif" width="32%" alt="Completion rolls up to 98.6%"></a>
   <a href="https://krillinai.github.io/MotionBook/#AreaLayers"><img src="docs/previews/area.gif" width="32%" alt="Three monthly series stack to show the final monthly total"></a>
-  <a href="https://krillinai.github.io/MotionBook/#ShareRing"><img src="docs/previews/ring.gif" width="32%" alt="The inference slice moves out of the ring to show 52%"></a>
-</p>
-
-### Structures and Flows
-
-[Process Bottleneck](src/editorial/NarrativeBeats.tsx) · [Payment Split](src/diagrams/MarketStories.tsx) · [Split and Rejoin](src/diagrams/Explain.tsx)
-
-<p>
-  <a href="https://krillinai.github.io/MotionBook/#BottleneckFlow"><img src="docs/previews/bottleneck-flow.gif" width="32%" alt="Work queues at a bottleneck and clears"></a>
-  <a href="https://krillinai.github.io/MotionBook/#CashSplit"><img src="docs/previews/flow.gif" width="32%" alt="A $100 payment splits into $85 and $15 streams"></a>
-  <a href="https://krillinai.github.io/MotionBook/#SplitRejoin"><img src="docs/previews/fork.gif" width="32%" alt="Chip purchases and extra power capacity feed into one budget request"></a>
-</p>
-
-### Interfaces and Actions
-
-[Terminal Output](src/titles/Titles.tsx) · [Chat Replies](src/editorial/NarrativeBeats.tsx) · [Card Merge](src/screens/Screens.tsx)
-
-<p>
-  <a href="https://krillinai.github.io/MotionBook/#TerminalRun"><img src="docs/previews/terminal.gif" width="32%" alt="A terminal types a command and zooms in on its output"></a>
-  <a href="https://krillinai.github.io/MotionBook/#ChatExchange"><img src="docs/previews/chat-exchange.gif" width="32%" alt="A question is followed by three replies"></a>
-  <a href="https://krillinai.github.io/MotionBook/#CardMerge"><img src="docs/previews/merge.gif" width="32%" alt="Script, Review and Export appear before Review moves to the center"></a>
-</p>
-
-### Trends and Scale
-
-[Trace a Curve](src/editorial/ArchiveReading.tsx) · [Rank Changes](src/charts/TechNumbers.tsx) · [Scale Grid](src/editorial/NarrativeBeats.tsx)
-
-<p>
-  <a href="https://krillinai.github.io/MotionBook/#CurveTrace"><img src="docs/previews/curve.gif" width="32%" alt="A response time curve stops at 46 milliseconds"></a>
-  <a href="https://krillinai.github.io/MotionBook/#RankShift"><img src="docs/previews/rank-shift.gif" width="32%" alt="Matrix rises from third to first across two quarters"></a>
+  <a href="https://krillinai.github.io/MotionBook/#CapRace"><img src="docs/previews/cap-race.gif" width="32%" alt="Nova takes first place as four companies trade ranks"></a>
   <a href="https://krillinai.github.io/MotionBook/#ScaleGrid"><img src="docs/previews/grid.gif" width="32%" alt="71 cells light up to represent 7,100 agents at 100 per cell"></a>
 </p>
 
-### Documents and Tables
+### Processes and Interfaces
 
-[Expand Two Rows](src/editorial/ArchiveReading.tsx) · [Passage Highlight](src/diagrams/CrossEpisode.tsx) · [Table Reveal](src/diagrams/Explain.tsx)
-
-<p>
-  <a href="https://krillinai.github.io/MotionBook/#ListExpand"><img src="docs/previews/list-expand.gif" width="32%" alt="Two adjacent rows move into focus"></a>
-  <a href="https://krillinai.github.io/MotionBook/#ArticleSweep"><img src="docs/previews/highlight.gif" width="32%" alt="A sentence about a 50% input price cut stands out in its paragraph"></a>
-  <a href="https://krillinai.github.io/MotionBook/#LedgerReveal"><img src="docs/previews/table.gif" width="32%" alt="The Serve row reveals a June value of 132"></a>
-</p>
-
-### Time and Progress
-
-[Calendar Compression](src/charts/TimeStories.tsx) · [Parallel Wait](src/charts/TimeStories.tsx) · [Forecast Steps](src/diagrams/InterviewDiagrams.tsx)
+[Process Bottleneck](src/editorial/NarrativeBeats.tsx) · [Chat Replies](src/editorial/NarrativeBeats.tsx) · [Factor Reveal](src/diagrams/Explain.tsx)
 
 <p>
-  <a href="https://krillinai.github.io/MotionBook/#TimeFold"><img src="docs/previews/calendar.gif" width="32%" alt="Ten century-long pages collapse into one year"></a>
-  <a href="https://krillinai.github.io/MotionBook/#ParallelClock"><img src="docs/previews/clock.gif" width="32%" alt="One day passes for 10,000 parallel tasks on a 30-day clock"></a>
-  <a href="https://krillinai.github.io/MotionBook/#HorizonSteps"><img src="docs/previews/timeline.gif" width="32%" alt="Two known time spans lead into an uncertain forecast"></a>
-</p>
-
-### Rankings and Benchmarks
-
-[Market Cap Race](src/charts/TechCompare.tsx) · [Benchmark Zoom](src/charts/TechCompare.tsx) · [Ranking Countdown](src/titles/Lists.tsx)
-
-<p>
-  <a href="https://krillinai.github.io/MotionBook/#CapRace"><img src="docs/previews/cap-race.gif" width="32%" alt="Nova takes first place as four companies trade ranks"></a>
-  <a href="https://krillinai.github.io/MotionBook/#ModelBoard"><img src="docs/previews/model-board.gif" width="32%" alt="A zoom reveals a gap of 1.8 percentage points between the top two scores"></a>
-  <a href="https://krillinai.github.io/MotionBook/#RankReveal"><img src="docs/previews/rank-reveal.gif" width="32%" alt="A countdown from third place ends with Echo at 4,832 points"></a>
-</p>
-
-### Captions and Quotes
-
-[Word Relay](src/editorial/NarrativeBeats.tsx) · [Caption Underline](src/titles/Cues.tsx) · [Quote Opener](src/editorial/case-scenes.tsx)
-
-<p>
-  <a href="https://krillinai.github.io/MotionBook/#WordRelay"><img src="docs/previews/word-relay.gif" width="32%" alt="Read, Plan and Act lead into From idea to action"></a>
-  <a href="https://krillinai.github.io/MotionBook/#KeywordCaption"><img src="docs/previews/keyword-caption.gif" width="32%" alt="An underline highlights details in Spot the details"></a>
-  <a href="https://krillinai.github.io/MotionBook/#InterviewHook"><img src="docs/previews/interview-hook.gif" width="32%" alt="A turning clock introduces the quote Start with the question"></a>
-</p>
-
-### Cards and Checklists
-
-[Factor Reveal](src/diagrams/Explain.tsx) · [Card Spotlight](src/charts/DiagramShots.tsx) · [Checklist](src/titles/Cues.tsx)
-
-<p>
+  <a href="https://krillinai.github.io/MotionBook/#BottleneckFlow"><img src="docs/previews/bottleneck-flow.gif" width="32%" alt="Work queues at a bottleneck and clears"></a>
+  <a href="https://krillinai.github.io/MotionBook/#ChatExchange"><img src="docs/previews/chat-exchange.gif" width="32%" alt="A question is followed by three replies"></a>
   <a href="https://krillinai.github.io/MotionBook/#FactorDeck"><img src="docs/previews/factor-deck.gif" width="32%" alt="Three cards flip to reveal GPUs, Racks and Power"></a>
-  <a href="https://krillinai.github.io/MotionBook/#CardSpotlight"><img src="docs/previews/card-spotlight.gif" width="32%" alt="Focus shifts from training to testing and deployment"></a>
-  <a href="https://krillinai.github.io/MotionBook/#EvidenceChecklist"><img src="docs/previews/evidence-checklist.gif" width="32%" alt="Source, text and audio checks appear in sequence"></a>
 </p>
 
-### Media and Transitions
+### Documents, Time and Media
 
-[Screen to Full Frame](src/screens/Screens.tsx) · [Before and After](src/screens/Showcase.tsx) · [Motion Wall](src/screens/MotionWall.tsx)
+[Passage Highlight](src/diagrams/CrossEpisode.tsx) · [Calendar Compression](src/charts/TimeStories.tsx) · [Before and After](src/screens/Showcase.tsx)
 
 <p>
-  <a href="https://krillinai.github.io/MotionBook/#ScreenExpand"><img src="docs/previews/screen-expand.gif" width="32%" alt="The Studio window expands from a monitor to fill the screen"></a>
+  <a href="https://krillinai.github.io/MotionBook/#ArticleSweep"><img src="docs/previews/highlight.gif" width="32%" alt="A sentence about a 50% input price cut stands out in its paragraph"></a>
+  <a href="https://krillinai.github.io/MotionBook/#TimeFold"><img src="docs/previews/calendar.gif" width="32%" alt="Ten century-long pages collapse into one year"></a>
   <a href="https://krillinai.github.io/MotionBook/#BeforeAfter"><img src="docs/previews/before-after.gif" width="32%" alt="A slider compares Take A and Take B"></a>
-  <a href="https://krillinai.github.io/MotionBook/#MotionWall"><img src="docs/previews/motion-wall.gif" width="32%" alt="A playing clip recedes into a tilted gallery and returns to full screen"></a>
 </p>
 
 [Full component index](docs/catalog.md) · [Six accent colors](docs/guide.md#accent-colors) · [Back to gallery](#gallery)
