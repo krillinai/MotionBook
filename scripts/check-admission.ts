@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {catalog,initial,motionMeta,studioCatalog,validate} from '../catalog';
 import {componentCards,findComponents} from '../discovery';
 import {suggestMotion} from '../recommend';
-import {entries,featured} from '../website/library';
+import {entries,collections} from '../website/library';
 import {defaults,snippet} from '../website/preset';
 import {formats,reflows,type Format} from '../src/studies';
 
@@ -32,7 +32,9 @@ const grouped = {
 for (const key of independent) assert.equal(entries.find(e=>e.key===key)?.family,key,key);
 for (const [key,parent] of Object.entries(grouped)) assert.equal(entries.find(e=>e.key===key)?.family,parent,key);
 assert.equal(new Set(entries.map(e=>e.family)).size,70);
-assert.equal(featured.length,8);
+const {Signature:featured,Essentials,Library,All}=collections;
+assert.deepEqual([featured.length,Essentials.length,Library.length],[5,48,43]);
+assert.deepEqual(All.map(e=>e.key).sort(),entries.map(e=>e.key).sort(),'Each style must appear in exactly one tier');
 for (const variant of [1,2,3]) {
   const chapter=studioCatalog.find(s=>s.id==='ChapterMarker')!;
   assert.equal(defaults(chapter,'ChapterMarker-'+variant).params.variant,variant);
@@ -57,7 +59,6 @@ for(const item of entries){
     assert.ok(snippet(preset,spec.seconds,30).includes(`width={${width}} height={${height}}`),item.key);
   }
 }
-assert.ok(featured.every(e=>e.family===e.key));
 assert.equal(new Set(featured.map(e=>e.key)).size,featured.length);
 assert.deepEqual(new Set(entries.map(e=>e.id)),new Set(studioCatalog.map(s=>s.id)));
 console.log('Admission:',catalog.length,'core IDs,',componentCards(catalog,new Map(),'','All').length,'core cards,',entries.length,'styles,',new Set(entries.map(e=>e.family)).size,'website families,',featured.length,'featured.');

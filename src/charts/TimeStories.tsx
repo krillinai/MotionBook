@@ -1,4 +1,5 @@
 import React from 'react';
+import {useVideoConfig} from 'remotion';
 import { mix, p, q, textWidth } from '../../motion';
 import { S } from '../core/theme';
 import { useT } from '../core/ui';
@@ -17,29 +18,45 @@ function label(value: string, x: number, y: number, size: number, width: number,
 // Each calendar represents one block, so the peak always matches their sum.
 export function TimeFold({ title, unit, block, copies, target, marks = [] }:
   Timing & { block: number; copies: number; target: number }) {
-  const t = useT(), [expand = 1.1, collapse = 113 / 30] = marks;
-  const spread = q(t, expand, expand + 1.12), fold = q(t, collapse, collapse + .64);
-  const amount = Math.round(mix(block, block * copies, spread));
-  const size = Math.min(212, 855 / textWidth(`${number(block * copies)} ${unit}`, 1));
-  return <svg width={1920} height={1080} style={{background: ink}}>
-    {label(title, 138, 148, 48, 1630, S.muted)}
-    {label(`${number(amount)} ${unit}`, 122, 408, size, 855, fold > .5 ? paper : S.accent)}
-    <g opacity={fold} transform={`translate(${80 * (1 - fold)} 0)`}>
-      {label('→', 1040, 363, 110, 180, paper)}
-      {label(`${number(target)} ${unit}`, 1290, 415, 216, 490, S.accent)}
+  const t=useT(),[expand=1.1,collapse=113/30]=marks;
+  const {width,height}=useVideoConfig(),compact=width<=height,tall=height>width;
+  const w=compact?1080:1920,h=compact?height:1080;
+  const cols=compact?Math.min(5,copies):copies,rows=Math.ceil(copies/cols);
+  const pitch=Math.min(215,(w-170)/cols);
+  const scale=compact&&!tall?.77:1;
+  const rise=range(copies).map(i=>i?p(t,expand+(i-1)*.98/(copies-1),expand+(i-1)*.98/(copies-1)+.32):1);
+  const opened=rise.filter(r=>r>=.5).length;
+  const fold=q(t,collapse,collapse+.68),result=q(t,collapse+.42,collapse+.72);
+  const sourceY=compact?h*.283:403;
+  const destX=compact?w/2:1470,destY=compact?h*.888:sourceY;
+  const stackX=compact?w/2:destX,stackY=compact?h*.52:721;
+  const fit=(value:string,size:number,room:number)=>Math.min(size,room/Math.max(1,
+    Array.from(value).reduce((n,c)=>n+(/[^\x00-\x7f]|[MW@]/.test(c)?1:.68),0)));
+  const duration=(amount:number)=>number(amount)+' '+unit;
+  const fontSize=fit(duration(block*copies),tall?172:compact?126:182,compact?912:900);
+  return <svg width={w} height={h} style={{background:ink}} fontFamily={S.body} textAnchor="middle" fontWeight={750}>
+    <text x={compact?w/2:131} y={h*.117} textAnchor={compact?'middle':'start'} fill={S.muted}
+      fontSize={fit(title,compact?52:56,w*.84)}>{title}</text>
+    <text x={compact?w/2:131} y={sourceY} textAnchor={compact?'middle':'start'}
+      fontSize={fontSize} fill={fold>.5?paper:S.accent}>{duration(block*opened)}</text>
+    <g opacity={result}>
+      <path d="M-42 0H42M12 -30L42 0L12 30" stroke={paper} strokeWidth={9} fill="none"
+        transform={compact?`translate(540 ${h*.701}) rotate(90) scale(.7)`:'translate(1070 345)'}/>
+      <text x={destX} y={destY} fill={S.accent} fontSize={fit(duration(target),compact?158:185,compact?904:578)}>{duration(target)}</text>
     </g>
-    <path d="M148 679H1433m-54 -54 54 54 -54 54" fill="none" stroke={S.muted} strokeWidth={7} opacity={fold}/>
-    {range(copies).map(i => {
-      const offset = i / (copies - 1);
-      const start = expand + (i - 1) * .918 / (copies - 1);
-      const rise = i ? p(t, start, start + .48) : 1;
-      const at = collapse + offset * .162, u = q(t, at, at + .52);
-      const x = mix(216 + offset * 1485, 1570, u);
-      const y = 675 + 90 * (1 - rise) - 66 * Math.sin(u * Math.PI);
-      return <g key={i} opacity={rise} transform={`translate(${x} ${y}) scale(${1 + .25 * u})`}>
-        <rect x={-72} y={-101} width={144} height={202} rx={11} fill={u > .65 || !i ? S.accent : paper} stroke={ink} strokeWidth={4}/>
-        <path d="M-70 -50H70M-37 -114v36M37 -114v36" stroke={ink} strokeWidth={9}/>
-        {label(String(u > .65 ? target : block), 0, 40, u > .65 ? 86 : 64, 122, ink, 1, 'middle')}
+    {range(copies).map(i=>{
+      const row=Math.floor(i/cols),rowLength=Math.min(cols,copies-row*cols);
+      const delay=i/(copies-1)*.14;
+      const move=q(t,collapse+delay,collapse+delay+.52);
+      const x=mix(w/2+(i%cols-(rowLength-1)/2)*pitch,stackX,move);
+      const y=mix(stackY+(row-(rows-1)/2)*243*scale,stackY,move)+48*(1-rise[i]);
+      const last=i===copies-1;
+      const amount=last&&result>=.5?target:block;
+      return <g key={i} opacity={rise[i]*(last?1:1-result)}
+        transform={`translate(${x} ${y}) scale(${scale*(1+(last?.18:0)*result)})`}>
+        <rect x="-72" y="-101" width="144" height="202" rx="11" fill={(!i||last&&result>.5)?S.accent:paper} stroke={ink} strokeWidth="4"/>
+        <path d="M-70 -50H70M-37 -114v36M37 -114v36" stroke={ink} strokeWidth="9"/>
+        <text y="43" fill={ink} fontSize={fit(String(amount),75,126)}>{amount}</text>
       </g>;
     })}
   </svg>;

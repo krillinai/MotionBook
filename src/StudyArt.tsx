@@ -18,6 +18,10 @@ function balancedLines(value:string,max:number,width:number){
   return [chars.slice(0,split).join('').trim(),chars.slice(split).join('').trim()];
 }
 
+// Keep a single Latin word intact, even when its two-line treatment would be larger.
+const phraseRows=(line:string,max:number,width:number)=>
+  /[\s\u3000-\u9fff]/.test(line)?balancedLines(line,max,width):[line];
+
 // The same normalized artwork renders on the gallery clock and the Remotion timeline.
 export function StudyArt({preset,progress}:{preset:Preset;progress:number}) {
   const id=useId().replace(/:/g,'');
@@ -137,17 +141,25 @@ export function StudyArt({preset,progress}:{preset:Preset;progress:number}) {
     </g>;
   } else if(component==='Traverse'){
     bg=a;
-    const n=+p.blades;
-    const wipe=(i:number)=>ease((t-.13-i/n*.39)/.37,curve==='Natural'?'Glide':curve);
-    const exit=timed((t-.12)/.24),enter=timed((t-.57)/.27);
-    const lines=range(n).map(i=><rect key={i} x={w*i/n} width={w/n+.5} y={h*(1-wipe(i))} height={h}/>);
-    art=<g textAnchor="middle" fontWeight="700">
-      <defs><clipPath id={id}>{lines}</clipPath></defs>
-      <circle cx="500" cy={cy} r={wide?207:362} fill={ink}/>
-      <text x="500" y={cy+45-60*exit} opacity={1-exit} fill={a} fontSize={fit(String(p.from),149,wide?373:640)}>{p.from}</text>
+    const n=+p.blades,radius=wide?222:408;
+    const wipe=(i:number)=>ease((t-.18-i/(n-1)*.31)/.31,curve==='Natural'?'Glide':curve);
+    const masks=range(n).map(i=>portrait
+      ? <rect key={i} x={w*(1-wipe(i))} y={h*i/n} width={w} height={h/n+.5}/>
+      : <rect key={i} x={w*i/n} width={w/n+.5} y={h*(1-wipe(i))} height={h}/>);
+    const words=[String(p.from),String(p.to)];
+    const rows=words.map(word=>phraseRows(word,wide?132:214,radius*1.5));
+    const size=Math.min(...rows.flat().map(line=>fit(line,wide?132:214,radius*1.48)));
+    const face=(i:number)=><g>
+      <circle cx="500" cy={cy} r={radius} fill={i?a:ink}/>
+      {rows[i].map((line,j)=><text key={j} x="500" y={cy+size*(.34+(j-(rows[i].length-1)/2)*1.16)}
+        fill={i?ink:a}>{line}</text>)}
+    </g>;
+    art=<g textAnchor="middle" fontWeight="700" fontSize={size}>
+      <defs><clipPath id={id}>{masks}</clipPath></defs>
+      {face(0)}
       <g clipPath={`url(#${id})`}>
-        <rect width={w} height={h} fill={ink}/><circle cx="500" cy={cy} r={wide?207:362} fill={a}/>
-        <text x="500" y={cy+45+60*(1-enter)} opacity={enter} fill={ink} fontSize={fit(String(p.to),149,wide?373:640)}>{p.to}</text>
+        <rect width={w} height={h} fill={ink}/>
+        {face(1)}
       </g>
     </g>;
   } else if(component==='Signal'){
@@ -166,16 +178,23 @@ export function StudyArt({preset,progress}:{preset:Preset;progress:number}) {
     </g>;
   } else if(component==='Typeset'){
     const lines=[String(p.first),String(p.second)];
-    const size=Math.min(...lines.map(line=>fit(line,wide?210:270,855)));
-    const gap=wide?size:portrait?size*1.45:size*1.15;
+    const limit=wide?175:portrait?295:236;
+    const groups=lines.map(line=>wide?[line]:phraseRows(line,limit,804));
+    const count=groups.flat().length;
+    const size=Math.min((h*.88)/(count*1.22+.26),...groups.flat().map(line=>fit(line,limit,wide?828:804)));
+    const leading=1.22*size;
+    const gap=Math.min(size*.26,wide?23:58);
+    const top=cy-(count*leading+gap)/2;
     art=<g fontSize={size} fontWeight="700">
-      {lines.map((line,i)=>{
+      {groups.map((rows,i)=>{
+        const offset=i?groups[0].length*leading+gap:0;
         const slide=timed((t*2800-i*+p.delay)/1050);
-        const y=cy+(i-.5)*gap+size*.32;
+        const y=top+offset;
         return <g key={i}>
-          <clipPath id={id+i}><rect y={y-.78*size} width={w} height={size}/></clipPath>
+          <clipPath id={id+i}><rect y={y} width={w} height={rows.length*leading}/></clipPath>
           <g clipPath={`url(#${id+i})`}>
-            <text x={i?928:65} y={y+size*(1-slide)} textAnchor={i?'end':'start'} fill={i?a:white}>{line}</text>
+            {rows.map((line,j)=><text key={j} x={i?932:68} y={y+leading*(j+.78+rows.length*(1-slide))}
+              textAnchor={i?'end':'start'} fill={i?a:white}>{line}</text>)}
           </g>
         </g>;
       })}

@@ -491,7 +491,10 @@ export const catalog: Spec[] = [
   {
     id: 'BeforeAfter', name:'Before and After',group:'Media and Results',seconds:3.7,poster:3.2,
     fields:{left:text('Left label','Grayscale',9),right:text('Right label','Original'),split:num('Stop position (%)',50,70,30)},
-    draw:(p,m)=><BeforeAfter before={panel(m,0,'A')} after={panel(m,1,'B')} left={String(p.left)} right={String(p.right)} split={+p.split}/>,
+    draw:(p,m)=><BeforeAfter
+      before={m?panel(m,0,'A'):<AbsoluteFill style={{filter:'grayscale(1)'}}><Signal name="" index={1}/></AbsoluteFill>}
+      after={m?panel(m,1,'B'):<Signal name="" index={1}/>}
+      left={String(p.left)} right={String(p.right)} split={+p.split}/>,
   },
   {
     id: 'WindowStack', name:'Window Stack',group:'Interfaces and Actions',seconds:3.5,poster:1.87,

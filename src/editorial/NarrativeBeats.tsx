@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill} from 'remotion';
+import {AbsoluteFill,useVideoConfig} from 'remotion';
 import {mix,p,q,springAt,textWidth,typed,wipe} from '../../motion';
 import {S} from '../core/theme';
 import {center,useT} from '../core/ui';
@@ -7,26 +7,43 @@ import {editorialSurface} from './Editorial';
 
 // Queue length illustrates congestion, not measured throughput.
 export function BottleneckFlow({words,conclusion,marks=[]}:{words:string[];conclusion:string;marks?:number[]}) {
-  const t=useT(), [at=1.85]=marks;
-  const gate=q(t,at-.45,at+.06),emit=q(t,at+.12,at+.82);
-  const release=[at,at+.66].map(a=>q(t,a,a+.58));
+  const t=useT(),[at=1.85]=marks;
+  const {width,height}=useVideoConfig();
+  const compact=width<=height,tall=height>width;
+  const w=compact?1080:1920,h=compact?height:1080;
+  const pitch=compact?(tall?91:55):99;
+  const gate=compact?(tall?1130:674):1070;
+  const lane=compact?313:557;
+  const size=pitch*.72;
+  const release=[at,at+.64].map(time=>q(t,time,time+.59));
+  const fit=(text:string,max:number,room:number)=>Math.min(max,room/Math.max(1,
+    Array.from(text).reduce((n,c)=>n+(/[^\x00-\x7f]|[MW@]/.test(c)?1:.67),0)));
+  const labelSize=Math.min(...words.map(word=>fit(word,compact?65:71,compact?498:375)));
+  const axisEnd=gate+pitch*5.8;
+  const output=gate+pitch*4.75;
+  const pulse=release.reduce((sum,r)=>sum+Math.sin(Math.PI*r),0);
   return <AbsoluteFill style={editorialSurface}>
-    <svg width="1920" height="1080" fill={S.ink} textAnchor="middle" fontFamily={S.body} fontWeight={750}>
-      <text x={960} y={321} fontSize={Math.min(108,1550/textWidth(conclusion,1))} fontWeight={850}>{conclusion}</text>
-      <path d="M185 552H1735l-29 -29m29 29-29 29" stroke={S.line} strokeWidth={6} fill="none"/>
-      {Array.from({length:7},(_,i)=>{
-        const arrive=q(t,at*(i*.11-.15),at*(i*.11+.27));
-        const x=840-94*i-135*(1-arrive)+94*(release[0]+release[1]);
-        const exit=release[i]??0;
-        return <rect key={i} x={mix(x,1570-i*100,exit)-37} y={515} width={74} height={74} rx={15}
-          fill={exit>.55?S.accent:S.ink} opacity={arrive*(.52+.48*Math.max(exit,1-i*.17))}/>;
+    <svg width={w} height={h} fill={S.ink} textAnchor="middle" fontFamily={S.body} fontWeight={750}>
+      <text x={w/2} y={compact?h*.134:275} fontSize={fit(conclusion,compact?87:110,w*.86)}>{conclusion}</text>
+      <g transform={compact?`translate(${lane} 0) rotate(90)`:`translate(0 ${lane})`}>
+        <path d={`M${gate-8.9*pitch} 0H${axisEnd}l-25 -25m25 25-25 25`} stroke={S.line} strokeWidth={6} fill="none"/>
+        {Array.from({length:7},(_,i)=>{
+          const arrive=q(t,at*(i*.1-.12),at*(i*.1+.26));
+          const advance=release.slice(0,Math.min(i,2)).reduce((a,b)=>a+b,0);
+          const start=gate+pitch*(-1.74-i+advance-.9*(1-arrive));
+          const x=mix(start,output-i*pitch,release[i]??0);
+          return <rect key={i} x={x-size/2} y={-size/2} width={size} height={size} rx={size*.16}
+            fill={x>gate?S.accent:S.ink} opacity={arrive}/>;
+        })}
+        {[1,-1].map(side=><path key={side} transform={`translate(${gate} 0) scale(${pitch/100} ${side*pitch/100})`}
+          d={`M-130 120 L-42 ${55-pulse*9} H42 L130 120`} fill="none" stroke={S.accent} strokeWidth="15" strokeLinejoin="round" strokeLinecap="round"/>)}
+      </g>
+      {words.map((word,i)=>{
+        const pos=[gate-5.05*pitch,gate,output-.45*pitch][i];
+        return <text key={i} x={compact?523:pos} y={compact?pos+labelSize*.33:828}
+          textAnchor={compact?'start':'middle'} fontSize={labelSize} fill={i===1?S.accent:S.ink}
+          opacity={i===2?.53+.47*release[0]:1}>{word}</text>;
       })}
-      <rect x={952} y={465} width={184} height={174} rx={26} fill={S.dark}/>
-      <circle cx={1044} cy={552} r={52} fill="none" stroke={S.line} strokeWidth={12}/>
-      <circle cx={1044} cy={552} r={52} fill="none" stroke={S.accent} strokeWidth={12} strokeLinecap="round"
-        pathLength={1} strokeDasharray="1 1" strokeDashoffset={1-q(t,at-.72,at+.55)} transform="rotate(-90 1044 552)"/>
-      {words.map((word,i)=><text key={i} x={[520,1044,1530][i]} y={772} fontSize={Math.min(64,425/textWidth(word,1))}
-        fill={i===1?S.accent:S.ink} opacity={[1,.54+.46*gate,.4+.6*emit][i]}>{word}</text>)}
     </svg>
   </AbsoluteFill>;
 }
@@ -94,34 +111,43 @@ export function WordRelay({words,conclusion,index=false}:{words:string[];conclus
 }
 
 export function ScaleGrid({total,perCell,unit,title}: {total:number;perCell:number;unit:string;title:string}) {
-  const t=useT(),count=total/perCell,cols=Math.ceil(Math.sqrt(count)),rows=Math.ceil(count/cols);
-  const step=Math.min(194,816/cols), unfold=wipe(t,.38,1.14);
-  const progress=q(t,1.04,3.04)*(count-1);
+  const t=useT(),{width,height}=useVideoConfig();
+  const compact=width<=height,tall=height>width;
+  const count=total/perCell,cols=Math.ceil(Math.sqrt(count)),rows=Math.ceil(count/cols);
+  const side=compact?(tall?866:535):818;
+  const step=Math.min(208,side/cols), cx=compact?540:1410, cy=compact?(tall?1330:759):540;
+  const progress=q(t,1.1,3.04)*(count-1);
   const lit=1+Math.floor(progress);
   const number=(n:number)=>n.toLocaleString('en-US');
-  const done=p(t,3.05,3.55);
-  const equation=`${number(count)} cells × ${number(perCell)} = ${number(total)}`;
-  const intro=p(t,-.05,.5);
+  const equation=`${number(count)} × ${number(perCell)} = ${number(total)}`;
+  const legend=`${number(perCell)} ${unit} per cell`;
+  const fit=(s:string,max:number,w:number)=>Math.min(max,w/Array.from(s).reduce((a,c)=>a+(/[^\x00-\x7f]|[MW@]/.test(c)?1:.66),0));
+  const textWidth=compact?905:750;
+  const square=compact&&!tall;
+  const readout=Math.min(square?130:184,textWidth/(number(total).length*.63));
   return <AbsoluteFill style={{background:S.bg}}>
-    <svg width={1920} height={1080} fontFamily={S.body} fill={S.ink} fontWeight={750}>
-      <text x={132} y={277} fontSize={Math.min(55,725/textWidth(title,1))}>{title}</text>
-      <text x={121} y={518+46*(1-intro)} opacity={intro} fontFamily={S.mono} fontSize={Math.min(183,1130/number(total).length)} fill={S.accent}>{number(lit*perCell)}</text>
-      <text x={132} y={624} fontSize={57}>{unit}</text>
-      <path d="M132 722 H824" stroke={S.line} strokeWidth={4}/>
-      <path d={`M132 722 h${692*lit/count}`} stroke={S.accent} strokeWidth={5}/>
-      <text x={132} y={805} fontSize={40}>{number(perCell)} {unit} per cell</text>
-      <text x={132} y={882+22*(1-done)} fontSize={Math.min(40,690/textWidth(equation,1))} fill={S.muted} opacity={done}>{equation}</text>
+    <svg width={compact?1080:1920} height={compact?height:1080} fontFamily={S.body} fill={S.ink} fontWeight={750}>
+      <g transform={`translate(${compact?540:115} ${square?91:tall?218:258})`} textAnchor={compact?'middle':'start'}>
+        <text fontSize={fit(title,square?46:56,textWidth)}>{title}</text>
+        <text y={square?142:230} fontFamily={S.mono} fontSize={readout} fill={S.accent}>{number(lit*perCell)}</text>
+        <text y={square?228:357} fontSize={square?42:56}>{unit}</text>
+        <g transform={`translate(${compact?-textWidth/2:0} ${square?256:425})`}>
+          <path d={`M0 0h${textWidth}`} stroke={S.line} strokeWidth="4"/>
+          <path d={`M0 0h${textWidth*lit/count}`} stroke={S.accent} strokeWidth="6"/>
+        </g>
+        <text y={square?315:515} fontSize={fit(legend,40,textWidth)}>{legend}</text>
+        <text y={square?372:589} fontSize={fit(equation,39,textWidth)} fill={S.muted} opacity={p(t,3.04,3.43)}>{equation}</text>
+      </g>
       {Array.from({length:count},(_,i)=>{
-        const col=i%cols,row=Math.floor(i/cols),delay=.32*(col+row)/(cols+rows-2);
-        const show=i===0?unfold: wipe(t,.48+delay,1.05+delay);
-        const x=1440+(col-(cols-1)/2)*step,y=540+(row-(rows-1)/2)*step;
-        const age=(progress-i)/Math.max(1,count-1);
-        const flash=i>0 && i<lit ? (1-q(age,0,.125))*(1-done) : 0;
-        const size=i===0?mix(220,step*.81,unfold)*springAt(t,0,.58):step*(.81+.12*flash)*show;
-        return <g key={i} transform={`translate(${mix(1440,x,show)} ${mix(540,y,show)})`}>
-          <rect x={-size/2} y={-size/2} width={size} height={size} rx={size*.13} fill={i<lit?S.accent:S.dark}/>
-          {flash>0 && <rect x={-size/2} y={-size/2} width={size} height={size} rx={size*.13} fill="white" opacity={flash*.8}/>}
-        </g>;
+        const col=i%cols,row=Math.floor(i/cols);
+        const rowLength=Math.min(cols,count-row*cols);
+        const x=cx+(col-(rowLength-1)/2)*step,y=cy+(row-(rows-1)/2)*step;
+        const delay=.33*(col+row)/(cols+rows-2);
+        const show=i===0?1:wipe(t,.28+delay,.74+delay);
+        const flash=i>0&&i<lit?(1-q((progress-i)/Math.max(1,count-1),0,.12))*(1-q(t,3.04,3.32)):0;
+        const size=step*(.81+.1*flash)*show;
+        return <rect key={i} x={x-size/2} y={y-size/2} width={size} height={size}
+          rx={size*.13} fill={i<lit?S.accent:S.dark}/>;
       })}
     </svg>
   </AbsoluteFill>;

@@ -96,7 +96,8 @@ export function splitCaption(text: string, marks: readonly WordMark[]) {
   requireTimes(...marks.map((m) => m.at));
   let cursor = 0;
   const parts = marks.map(({ word, at }) => {
-    const atChar = text.indexOf(word, cursor);
+    // A single terminal emphasis belongs to the final word, even when the lead repeats it.
+    const atChar = marks.length===1&&text.endsWith(word)?text.length-word.length:text.indexOf(word,cursor);
     if (!word.trim() || atChar < 0) throw new Error('Missing or out-of-order keyword: ' + word);
     const prefix = text.slice(cursor, atChar);
     cursor = atChar + word.length;
@@ -119,69 +120,32 @@ export function KeywordCaption({
   y?: number;
   width?: number;
 }) {
-  const t = useT(),
-    { parts, tail } = splitCaption(text, marks);
-  const video=useVideoConfig();
-  const compact=width===1920 && video.width<=video.height;
-  if(compact){
-    width=video.width;
-    size=Math.min(y>720?56:86,820/Math.max(1,...marks.map(m=>textWidth(m.word,1))));
-  }
-  if (size <= 0 || (!compact && textWidth(text, size) > width*.9))
-    throw new RangeError('Split the caption, do not shrink its font');
-  return (
-    <div
-      style={{
-        position: 'absolute',
-        left: 0,
-        width,
-        ...(compact?(y>720?{bottom:video.height*.12}:{top:'50%',transform:'translateY(-50%)'}):{top:y}),
-        display: 'flex',
-        justifyContent: 'center',
-        zIndex: 50,
-      }}
-    >
-      <div
-        style={{
-          background: 'rgba(10,13,10,.91)',
-          borderRadius: 18,
-          fontSize: size,
-          lineHeight: 1.38,
-          padding: '7px 28px 11px',
-          fontWeight: 600,
-          color: '#fff',
-          ...(compact?{whiteSpace:'pre-wrap',textAlign:'center',maxWidth:width-130,textWrap:'balance',overflowWrap:'anywhere'}:{whiteSpace:'pre'}),
-        }}
-      >
-        {parts.map(({ prefix, word, at }, i) => {
-          const k = q(t, at, at + 0.17);
-          return (
-            <React.Fragment key={i}>
-              {prefix}
-              <span
-                style={{
-                  display: 'inline-block',
-                  position: 'relative',
-                  color: t >= at ? S.accent : 'inherit',
-                }}
-              >
-                {word}
-                <span
-                  style={{
-                    position: 'absolute',
-                    left: 0,
-                    bottom: -2,
-                    height: 4,
-                    width: `${100 * k}%`,
-                    background: S.accent,
-                  }}
-                />
-              </span>
-            </React.Fragment>
-          );
-        })}
-        {tail}
-      </div>
+  const t=useT(),video=useVideoConfig();
+  const {parts,tail}=splitCaption(text,marks);
+  const compact=width===1920&&video.width<=video.height;
+  const lower=y>720;
+  if(size<=0)throw new RangeError('Caption size must be positive');
+  if(compact)width=video.width;
+  const room=width*(compact?.86:.9)-64;
+  const units=(s:string)=>Array.from(s).reduce((n,c)=>n+(/[^\x00-\x7f]|[MW@]/.test(c)?1:.7),0);
+  const limit=compact?(lower?68:108):lower?size:Math.min(132,size*1.38);
+  const largest=Math.max(1,...parts.flatMap(({word,prefix})=>[units(word),...prefix.split(/\s/).map(units)]));
+  const fontSize=Math.min(limit,room/(compact?largest:Math.max(1,units(text))));
+  const position=compact?(lower?{bottom:video.height*.115}:{top:'50%',transform:'translateY(-50%)'}):{top:y};
+  return <div style={{position:'absolute',left:0,width,...position,display:'flex',justifyContent:'center',zIndex:50}}>
+    <div style={{maxWidth:room+64,boxSizing:'border-box',background:lower?'rgba(9,12,10,.94)':'transparent',
+      borderRadius:16,fontSize,fontWeight:700,lineHeight:1.43,color:'#fff',padding:'5px 30px 19px',
+      whiteSpace:'pre-wrap',textAlign:'center',textWrap:'balance',overflowWrap:'anywhere'}}>
+      {parts.map(({prefix,word,at},i)=>{
+        const stroke=q(t,at,at+.23);
+        return <React.Fragment key={i}>{prefix}<span style={{display:'inline-block',position:'relative',
+          color:t>=at?S.accent:'inherit',whiteSpace:'pre'}}>
+          {word}
+          <span style={{position:'absolute',left:0,bottom:-Math.max(6,fontSize*.078),height:Math.max(5,fontSize*.078),width:'100%',
+            borderRadius:fontSize*.04,background:S.accent,transformOrigin:'left',transform:`scaleX(${stroke})`}}/>
+        </span></React.Fragment>;
+      })}
+      {tail}
     </div>
-  );
+  </div>;
 }

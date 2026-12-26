@@ -52,7 +52,8 @@ for (const spec of active) {
     const {pages, delay} = await sharp(gif).metadata();
     if (!pages || !delay) throw Error(`Missing animation: ${file}`);
     // The curated clips hold a representative frame for longer than the motion.
-    const page = delay.indexOf(Math.max(...delay));
+    // The longest hold for the layer stack is the closed stack, not the exploded view.
+    const page = key==='ChipExplode' ? Math.floor(pages/2) : delay.indexOf(Math.max(...delay));
     const webp=await (await poster(gif,page,accent)).webp({quality:94}).toBuffer();
     const asset = `${key}-${createHash('sha256').update(gif).update(webp).digest('hex').slice(0,10)}`;
     await writeFile(`${target}/${asset}.webp`,webp);

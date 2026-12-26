@@ -55,31 +55,51 @@ export function regionPixels(full:Pick<Box,'w'|'h'>,region:Box):Box {
 
 export function RegionLift({media,region,label,aspect}: {media:ReactNode;region:Box;label:string;aspect:number}) {
   const t=useT();
-  const {width,height}=useVideoConfig(),compact=width<=height;
-  const fh=compact?Math.min((width-120)/aspect,height*.62):900;
-  const full={w:fh*aspect,h:fh,x:(width-fh*aspect)/2,y:(height-fh)/2};
-  const crop=regionPixels(full,region);
+  const {width,height}=useVideoConfig(),compact=width<=height,tall=height>width;
   const lift=wipe(t,.65,1.46)-quintic(t,3.25,4.02);
   const focus=q(t,.19,.61)-q(t,4,4.33);
-  const caption=p(t,1.06,1.59)-q(t,3.15,3.47);
-  const ratio=mix(1,Math.min((compact?width-160:1340)/crop.w,(compact?height*.55:675)/crop.h,compact?8:4),lift);
+  const caption=p(t,1.42,1.73)-q(t,2.98,3.24);
+  // Use the source image's own aspect so edge selections refer to the entire screenshot.
+  const [sourceAspect,setSourceAspect]=React.useState(aspect);
+  const source=React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(()=>{
+    if(!source.current?.querySelector('img'))setSourceAspect(aspect);
+  },[media,aspect]);
+  const readImage=(el:EventTarget|null)=>{
+    if(el instanceof HTMLImageElement&&el.naturalHeight)setSourceAspect(el.naturalWidth/el.naturalHeight);
+  };
+  const separate=compact&&region.w*region.h<7500;
+  const fh=Math.min((width-120)/sourceAspect,compact?height*.62:900);
+  const full={w:fh*sourceAspect,h:fh,x:(width-fh*sourceAspect)/2,y:(height-fh)/2};
+  const crop=regionPixels(full,region);
+  const contextScale=separate?Math.min(1,height*.345/fh):1;
+  const contextY=height*(tall?.25:.222);
+  const maxWidth=compact?width-152:1380,maxHeight=separate?height*.34:height*.61;
+  const ratio=mix(1,Math.min(maxWidth/crop.w,maxHeight/crop.h,compact?16:6),lift);
   const w=crop.w*ratio,h=crop.h*ratio;
   const x=mix(full.x+crop.x+crop.w/2,width/2,lift)-w/2;
-  const y=mix(full.y+crop.y+crop.h/2,compact?height*.57:584,lift)-h/2;
-  const inset=8+18*(1-focus)+7*lift;
+  const y=mix(full.y+crop.y+crop.h/2,separate?height*.706:height*.55,lift)-h/2;
+  const inset=8+7*lift;
+  const labelUnits=Array.from(label).reduce((n,c)=>n+(/[^\x00-\x7f]|[MW@]/.test(c)?1:.72),0);
+  const labelSize=Math.min(tall?58:49,(width-148)/Math.max(1,labelUnits));
   return <AbsoluteFill>
-    <div style={{...frame,...abs(full),transform:`scale(${1-.065*lift})`,filter:`blur(${lift*6}px)`}}>{media}</div>
-    <AbsoluteFill style={{background:'#080b09',opacity:.69*focus}}/>
+    <div ref={source} onLoadCapture={e=>readImage(e.target)} style={{...frame,...abs(full),transform:`translateY(${separate?(contextY-height/2)*lift:0}px) scale(${mix(1,contextScale,lift)})`}}>
+      {media}
+      {separate&&<div style={{position:'absolute',...abs(crop),outline:`5px solid ${S.accent}`,opacity:lift,
+        boxShadow:'0 0 0 2000px #080b0966'}}/>}
+    </div>
+    {!separate&&<AbsoluteFill style={{background:'#080b09',opacity:.69*focus}}/>}
     <div style={{position:'absolute',left:x,top:y,width:w,height:h,opacity:focus}}>
-      <div style={{...frame,inset:0,borderRadius:9+lift*8,boxShadow:shadow}}>
-        <div style={{position:'absolute',left:-crop.x*ratio,top:-crop.y*ratio,width:full.w*ratio,height:full.h*ratio}}>{media}</div>
+      <div style={{...frame,inset:0,borderRadius:Math.min(12,h*.04,w*.04),boxShadow:shadow}}>
+        <div style={{position:'absolute',width:full.w,height:full.h,transformOrigin:'0 0',
+          transform:`scale(${ratio}) translate(${-crop.x}px,${-crop.y}px)`}}>{media}</div>
       </div>
       {[0,1,2,3].map(i=><div key={i} style={{position:'absolute',[i%2?'right':'left']:-inset,[i>=2?'bottom':'top']:-inset,
         width:Math.min(42,w*.23),height:Math.min(42,h*.32),border:`5px solid ${S.accent}`,borderWidth:'5px 0 0 5px',borderTopLeftRadius:12,
         transform:`scale(${i%2?-1:1},${i>=2?-1:1})`}}/>)}
-      <div style={{position:'absolute',left:0,top:-119,opacity:caption,whiteSpace:'nowrap',transform:`translateY(${20*(1-caption)}px)`,
-        fontSize:fit(label,55,compact?width-x-60:Math.min(1300,1760-x)),fontWeight:800,color:'white'}}>{label}</div>
     </div>
+    <div style={{position:'absolute',left:0,right:0,top:separate?height*.47:height*.13,opacity:caption,
+      transform:'translateY(-50%)',whiteSpace:'nowrap',textAlign:'center',fontSize:labelSize,fontWeight:800,color:'white'}}>{label}</div>
   </AbsoluteFill>;
 }
 
@@ -107,22 +127,29 @@ export function SubjectRelay({before,after,left,right}: {before:ReactNode;after:
 
 export function BeforeAfter({before,after,left,right,split}: {before:ReactNode;after:ReactNode;left:string;right:string;split:number}) {
   const t=useT();
-  const divider=92-84*quintic(t,.28,1.62)+(split-8)*quintic(t,1.89,2.98);
-  const grip=springAt(t,.02,.52)-.12*(q(t,.2,.36)-q(t,1.3,1.61)+q(t,1.7,1.93)-q(t,2.71,2.96));
-  const lock=q(t,2.86,3.3);
+  const {width,height}=useVideoConfig();
+  const compact=width<=height;
+  const divider=94-88*quintic(t,.42,1.58)+(split-6)*quintic(t,1.94,2.93);
+  const grip=p(t,0,.34)-.24*q(t,2.7,3.06);
+  const margin=compact?36:64;
   return <AbsoluteFill>
-    <AbsoluteFill style={{transform:`scale(${1+.035*q(t,0,3.7)})`}}>{before}</AbsoluteFill>
-    <AbsoluteFill style={{clipPath:`inset(0 0 0 ${divider}%)`}}>
-      <AbsoluteFill style={{transform:`scale(${1+.035*q(t,0,3.7)})`}}>{after}</AbsoluteFill>
-    </AbsoluteFill>
-    {[left,right].map((text,i)=><div key={i} style={{position:'absolute',top:78,[i?'right':'left']:80,color:i?S.onAccent:S.ink,
-      fontSize:fit(text,48,360),fontWeight:800,background:i?S.accent:'#101310ed',padding:'12px 30px',borderRadius:10,
-      opacity:q(i?100-divider:divider,13,27)}}>{text}</div>)}
-    <div style={{position:'absolute',left:`${divider}%`,marginLeft:-2,top:0,bottom:0,width:4,background:S.accent,boxShadow:'0 0 16px #000b'}}>
-      <div style={{position:'absolute',left:-49,top:'calc(50% - 51px)',width:102,height:102,borderRadius:51,background:'#101310ed',color:S.accent,
-        ...center,transform:`scale(${grip})`,outline:`4px solid ${S.accent}`,boxShadow:shadow}}>
-        <svg width="74" height="46" viewBox="0 0 74 46"><path d="M20 10L7 23L20 36 M54 10L67 23L54 36 M37 5V41" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/></svg>
-        <AbsoluteFill style={{borderRadius:'50%',outline:`2px solid ${S.accent}`,transform:`scale(${1+.68*lock})`,opacity:Math.sin(Math.PI*lock)}}/>
+    <AbsoluteFill style={{isolation:'isolate'}}>{before}</AbsoluteFill>
+    <AbsoluteFill style={{clipPath:`inset(0 0 0 ${divider}%)`}}>{after}</AbsoluteFill>
+    {[left,right].map((text,i)=>{
+      // Size to the resting split. Fade before the moving divider reaches the caption.
+      const room=width*(i?100-split:split)/100-margin*2;
+      const units=Array.from(text).reduce((n,c)=>n+(/[^\x00-\x7f]|[MW@]/.test(c)?1:.72),0);
+      const size=Math.min(compact?46:52,(room-40)/Math.max(1,units));
+      const available=width*(i?100-divider:divider)/100-margin*2;
+      const show=q(available,units*size+22,units*size+40);
+      return <div key={i} style={{position:'absolute',top:height*.065,[i?'right':'left']:margin,
+        color:i?S.onAccent:S.ink,background:i?S.accent:'#101310ed',padding:'11px 20px',borderRadius:8,
+        fontSize:size,fontWeight:750,lineHeight:1.25,whiteSpace:'nowrap',opacity:show}}>{text}</div>;
+    })}
+    <div style={{position:'absolute',left:`${divider}%`,marginLeft:-2,top:0,bottom:0,width:4,background:S.accent,boxShadow:'0 0 0 1px #10131066'}}>
+      <div style={{position:'absolute',left:-41,top:'calc(50% - 43px)',width:86,height:86,borderRadius:'50%',
+        background:'#101310',color:S.accent,...center,transform:`scale(${grip})`,outline:`4px solid ${S.accent}`}}>
+        <svg width="64" height="46" viewBox="0 0 74 46"><path d="M20 10L7 23L20 36 M54 10L67 23L54 36" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/></svg>
       </div>
     </div>
   </AbsoluteFill>;

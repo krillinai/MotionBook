@@ -1,7 +1,11 @@
+import React from 'react';
+import {useVideoConfig} from 'remotion';
+import {useT} from '../core/ui';
+import {S} from '../core/theme';
 import {flat,line,dot,type Cue} from '../core/DepthStage';
 import {block,clear,text} from '../core/ChartMarks';
 import {study,type Highlight} from '../core/StudyPalette';
-import {mix} from '../../motion';
+import {mix,q,requireTimes} from '../../motion';
 import type {Params} from '../registry/catalog';
 
 type C=CanvasRenderingContext2D;
@@ -139,38 +143,53 @@ function pricePrint(c:C,d:Params,k:Cue,hi:Highlight){
 }
 export const TokenPrice=flat(priceMarks,(c,d,t,k,hi)=>pricePrint(c,d,k,hi));
 
-export const RankShift=flat([.06,1.65,3.1,4.55],(c,d,t,k,hi)=>{
-  const {names,a,b,from,to,max}=rankData(d),reveal=k(3,.62);
-  stage(c,d,d.showNotes?`Unit  /  ${d.unit}`:'');
-  if(!d.showTitle&&!d.showNotes)c.translate(0,-67);
-  text(c,d.start,d.showNotes?111:711,292,52,556,muted,d.showNotes?'left':'right');
-  fade(c,k(1,.49),()=>text(c,d.end,d.showNotes?1809:1213,292,52,556,white,d.showNotes?'right':'left'));
-  const palette=to.map(rank=>[hi.accent,silver,muted,'#8a928b'][rank]),y=(n:number)=>418+n*150;
-  const order=[0,1,2,3].sort((x,y)=>to[y]-to[x]);
-  for(const i of order){
-    const r=k(1,1.4,from[i]*.11),col=palette[i],start=y(from[i]),end=y(to[i]);
-    if(!r)continue;
-    const path=new Path2D();path.moveTo(774,start);path.bezierCurveTo(966,start,958,end,1150,end);
-    c.save();c.beginPath();c.rect(755,344,19+396*r,582);c.clip();
-    c.lineWidth=24;c.strokeStyle=study.black;c.stroke(path);c.lineWidth=to[i]?7:14;c.strokeStyle=col;c.stroke(path);c.restore();
-    for(const [x,v] of [[774,start],[1150,end]])if(x===774||r>.96){dot(c,x,v,16,col);dot(c,x,v,7,ink)}
-  }
-  for(let i=0;i<4;i++){
-    const delta=from[i]-to[i],color=palette[i];
-    for(const j of [0,1]){
-      const rank=j?to[i]:from[i],r=k(j?2:0,.73,.135*rank),value=j?b[i]:a[i];
-      const x=j?1198:106;
-      c.save();c.translate(x+(j?1:-1)*38*(1-r),y(rank));c.globalAlpha=r;
-      if(d.showNotes)text(c,`0${rank+1}`,0,-7,44,71,j&&rank===0?hi.accent:muted,'left',600);
-      if(d.showNotes){
-        text(c,names[i],90,-10,55,j?267:322,white,'left');
-        text(c,fmt(value),j?505:602,-10,62,j?132:169,color,'right');
-        line(c,90,38,505,38,8,'#a7ccdd29');
-        line(c,90,38,90+415*value/max*r,38,9,color);
-      }else text(c,names[i],j?15:605,0,62,485,color,j?'left':'right');
-      if(j&&d.showResult)fade(c,reveal,()=>text(c,delta===0?'—':`${delta>0?'↑':'↓'}${Math.abs(delta)}`,613,-9,42,90,rank===0?hi.accent:muted,'right'));
-      c.restore();
-    }
-  }
-  if(d.showNotes)text(c,'Ranked from highest to lowest',108,996,34,800,muted,'left',500);
-},[1220,549,.034]);
+export function RankShift({data:d,marks=[.06,1.65,3.1,4.55]}:{data:Params;marks?:number[]}){
+  if(marks.length!==4)throw Error('Expected 4 timing marks.');
+  requireTimes(...marks);
+  const {names,a,b,from,to}=rankData(d),t=useT();
+  const {width,height}=useVideoConfig(),compact=width<=height,tall=height>width;
+  const w=compact?1080:1920,h=compact?height:1080;
+  const edge=compact?56:112,span=compact?278:485;
+  const left=compact?428:735,right=w-left;
+  const y=(rank:number)=>h*(.326+rank*.157);
+  const cue=(index:number,duration:number,delay=0)=>q(t,marks[index]+delay,marks[index]+delay+duration);
+  const fit=(s:string|number,max:number,room:number)=>Math.min(max,room/Math.max(1,
+    Array.from(String(s)).reduce((v,c)=>v+(/[^\x00-\x7f]|[MW@]/.test(c)?1:/[., ]/.test(c)?.33:.68),0)));
+  const colors=to.map(r=>r===0?S.accent:S.ink);
+  const size=Math.min(...names.map(name=>fit(name,compact?46:62,span)));
+  const rowOffset=d.showNotes?(compact&&!tall?31:39):0;
+  // Identity belongs to the input index, not the current rank or the winning color.
+  const markers=['M-13 0a13 13 0 1 0 26 0a13 13 0 1 0 -26 0','M-12 -12h24v24h-24Z','M0 -17L17 0 0 17 -17 0Z','M0 -16L16 12H-16Z'];
+  return <svg width={w} height={h} fontFamily={S.body} fill={S.ink} fontWeight={700}>
+    {!!d.showTitle&&<text x={edge} y={h*.114} fontSize={fit(d.title,compact?61:73,w*.6)}>{d.title}</text>}
+    {!!d.showNotes&&<text x={w-edge} textAnchor="end" y={h*.114} fontSize={fit(d.unit,40,w*.24)} fill={S.muted}>{d.unit}</text>}
+    {[d.start,d.end].map((label,j)=><text key={j} x={j?w-edge:edge} y={h*.216}
+      textAnchor={j?'end':'start'} fontSize={fit(label,compact?44:52,span)} fill={S.muted}>{label}</text>)}
+    {[0,1,2,3].sort((i,j)=>to[j]-to[i]).map(i=>{
+      const start=y(from[i]),end=y(to[i]);
+      const reach=cue(1,1.24,from[i]*.1);
+      const bend=left+(right-left)*(.29+i*.14);
+      const path=`M${left} ${start} C${bend} ${start} ${bend} ${end} ${right} ${end}`;
+      return <g key={i} strokeDasharray={`${reach} 1`} fill="none">
+        <path d={path} stroke={S.bg} strokeWidth="20" pathLength="1"/>
+        <path d={path} stroke={to[i]===0?S.accent:S.muted} strokeWidth={to[i]===0?10:6} pathLength="1"/>
+      </g>;
+    })}
+    {names.map((name,i)=>[0,1].map(j=>{
+      const rank=j?to[i]:from[i],value=fmt(j?b[i]:a[i]),delta=from[i]-to[i];
+      const labelX=j?right+(compact?34:53):left-(compact?34:53);
+      const anchor=j?'start':'end';
+      const show=j?cue(2,.54,rank*.105):cue(0,.58,rank*.105);
+      return <g key={i+'-'+j} transform={`translate(0 ${y(rank)})`} fill={colors[i]} opacity={show}>
+        <path d={markers[i]} transform={`translate(${j?right:left} 0)`}/>
+        <text x={labelX} textAnchor={anchor} y={size*.34-rowOffset} fontSize={size}>{name}</text>
+        {!!d.showNotes&&<text x={labelX} textAnchor={anchor} y={rowOffset+13}
+          fontSize={fit(value,compact?38:45,span)} fontWeight={550} style={{fontVariantNumeric:'tabular-nums'}}>{value}</text>}
+        {!j&&!!d.showNotes&&<text x={edge} y="12" fontSize={compact?28:40} fill={S.muted}>#{rank+1}</text>}
+        {!!j&&!!d.showResult&&<text x={w-edge} y="12" textAnchor="end" fontSize={compact?30:43}
+          opacity={cue(3,.58)}>{delta===0?'—':`${delta>0?'↑':'↓'}${Math.abs(delta)}`}</text>}
+      </g>;
+    }))}
+    {!!d.showSource&&<text x={edge} y={h*.935} fontSize={fit(d.source,34,w-edge*2)} fill={S.muted} fontWeight={500}>{d.source}</text>}
+  </svg>;
+}

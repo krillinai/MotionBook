@@ -5,13 +5,13 @@ import {useT} from './core/ui';
 import type {Spec,Params} from './registry/catalog';
 import {q} from '../motion';
 import {rankingData} from './editorial/case-scenes';
-import {tokenData,volumeLabel,stockData,rankData} from './charts/TechNumbers';
+import {tokenData,volumeLabel,stockData} from './charts/TechNumbers';
 import {cohorts} from './charts/DiagramShots';
 import {relayMarks} from './charts/LedgerRelay';
 import {boardData,stepData,capData,cadenceData,relativeData} from './charts/TechCompare';
 
 type Scene={spec:Spec;params:Params;accent:string;media:boolean;children:ReactNode;backdrop?:ReactNode};
-const native=new Set(['DockTitle','Handoff','PhoneApproval','SubjectRelay','BeforeAfter','RegionLift','KeywordCaption','MediaWall','CardMerge','GalleryRelay','WindowStack','MorphWindow','SubjectBridge']);
+const native=new Set(['BottleneckFlow','TimeFold','RankShift','ScaleGrid','DockTitle','Handoff','PhoneApproval','SubjectRelay','BeforeAfter','RegionLift','KeywordCaption','MediaWall','CardMerge','GalleryRelay','WindowStack','MorphWindow','SubjectBridge']);
 export function CompactScene(props:Scene){
   const {height:h}=useVideoConfig();
   const {spec:{id},accent,children}=props;
@@ -26,7 +26,7 @@ function Layout({spec:{id},params:p,children,h,media}:Scene&{h:number}){
   // The gutter between the illustration and its legend becomes vertical space.
   const panels:Record<string,[number,number,number]>={
     ChipExplode:[690,1.14,.77],ParallelClock:[1110,.88,1.15],
-    ScaleGrid:[930,1,.95],LogoGroups:[958,.99,.99],
+    LogoGroups:[958,.99,.99],
     AreaLayers:[1300,.76,1.02],DeltaMeasure:[1260,.78,1.05],
     MarketStack:[1390,.72,1.1],LedgerRelay:[1180,.83,1.05],
     EvidenceDates:[498,1.2,.69],EvidenceBoundary:[1120,.87,1.07],
@@ -44,7 +44,7 @@ function Layout({spec:{id},params:p,children,h,media}:Scene&{h:number}){
           <div style={{position:'absolute',left:-x,width:1920,height:1080}}>{children}</div>
         </div>
       </div>;
-    const uneven=id==='ChipExplode'||id==='ScaleGrid';
+    const uneven=id==='ChipExplode';
     const center=uneven?.41:.5;
     const fit=id==='LogoGroups'?1:tall?.94:uneven?.73:.53;
     const upper=id==='LogoGroups'?.34:uneven?.235:.28;
@@ -278,20 +278,19 @@ function Layout({spec:{id},params:p,children,h,media}:Scene&{h:number}){
       </div>)}
     </>);
   }
-  if(id==='RateCalendar'||id==='TimeFold'){
-    const rate=id==='RateCalendar',count=rate?+p.total:+p.block*+p.copies,span=rate?count/+p.daily:+p.target;
-    const years=rate&&span>=365.25;
+  if(id==='RateCalendar'){
+    const count=+p.total,span=count/+p.daily;
+    const years=span>=365.25;
     const finish=q(t,1.85,2.65);
     return stack(<>
-      {header(rate?p.daily+' '+(+p.daily===1&&p.unit==='items'?'item':p.unit)+' per day':p.title)}
+      {header(p.daily+' '+(+p.daily===1&&p.unit==='items'?'item':p.unit)+' per day')}
       <div style={{fontSize:88}}>{Math.round(count*q(t,0,1.15)).toLocaleString('en-US')} {p.unit}</div>
       <div style={{display:'grid',gridTemplateColumns:'repeat(10,1fr)',gap:tall?16:10,width:tall?680:440,alignSelf:'center'}}>
-        {Array.from({length:rate?Math.min(100,count):+p.copies},(_,i)=><div key={i} style={{aspectRatio:1,
-          background:i<q(t,0,1.15)*(rate?Math.min(100,count):+p.copies)?S.accent:S.dark,
-          transform:`scale(${rate?1:1-finish*.68})`}}/>)}
+        {Array.from({length:Math.min(100,count)},(_,i)=><div key={i} style={{aspectRatio:1,
+          background:i<q(t,0,1.15)*(Math.min(100,count))?S.accent:S.dark}}/>)}
       </div>
-      {rate&&foot(count>100?(count%100?'Illustration':'Per cell: '+count/100+' '+p.unit):p.unit)}
-      <div style={{fontSize:88,color:S.accent,opacity:finish}}>{rate?'≈ ':''}{+(years?span/365.25:span).toFixed(1)} {rate?years?'years':'days':p.unit}</div>
+      {foot(count>100?(count%100?'Illustration':'Per cell: '+count/100+' '+p.unit):p.unit)}
+      <div style={{fontSize:88,color:S.accent,opacity:finish}}>≈ {+(years?span/365.25:span).toFixed(1)} {years?'years':'days'}</div>
     </>,tall?88:32);
   }
   if(id==='TerminalRun'){
@@ -387,9 +386,9 @@ function Layout({spec:{id},params:p,children,h,media}:Scene&{h:number}){
       {!!(change?p.explain:p.showResult)&&<div style={{fontSize:42,...enter(change?2.5:4.77)}}>{change?p.why:p.title}</div>}
     </>);
   }
-  if(id==='StockEvent'||id==='StockWindow'||id==='CurveTrace'||id==='RankShift'){
-    const rank=id==='RankShift',curve=id==='CurveTrace',dual=id==='StockWindow';
-    const data=rank?rankData(p):null, prices=rank||curve?null:stockData(p), relative=dual?relativeData(p):null;
+  if(id==='StockEvent'||id==='StockWindow'||id==='CurveTrace'){
+    const curve=id==='CurveTrace',dual=id==='StockWindow';
+    const prices=curve?null:stockData(p), relative=dual?relativeData(p):null;
     const values=curve?String(p.values).split(',').map(Number):prices?.prices??[];
     const at=curve?+p.point-1:prices?.i??0;
     const series=relative?[relative.a,relative.b]:[values];
@@ -399,33 +398,20 @@ function Layout({spec:{id},params:p,children,h,media}:Scene&{h:number}){
     const pct=(v:number)=>+(100*v).toFixed(2)+'%';
     return stack(<>
       {(curve||!!p.showTitle)&&header(p.title)}
-      {!rank&&foot(curve?p.unit:dual?p.event:p.event+' · '+p.unit)}
-      {data?<div style={{position:'relative',height:plot+130}}>
-        <div style={{display:'flex',justifyContent:'space-between',fontSize:42}}>{p.start}<span>{p.end}</span></div>
-        <svg width="928" height={plot+40} style={{position:'absolute',top:90,left:0}}>{data.names.map((name,i)=>{
-          const a=plot/4*data.from[i]+30,b=plot/4*data.to[i]+30;
-          return <g key={i} fill={data.to[i]===0?S.accent:S.ink}>
-            <path d={`M300 ${a} C464 ${a} 464 ${b} 628 ${b}`} stroke="currentColor" color={data.to[i]===0?S.accent:S.muted} fill="none" strokeWidth="6" pathLength="1" strokeDasharray={q(t,1.65,3.1)+' 1'}/>
-            {[a,b].map((row,j)=><g key={j} opacity={j?q(t,1.65,2.14):1}>
-              <text x={j?652:8} y={row} fontSize={38}>{name}</text>
-              {!!p.showNotes&&<text x={j?652:8} y={row+42} fontSize={32}>{(j?data.b:data.a)[i]} {p.unit}</text>}
-              {!!p.showResult&&!!j&&<text x={920} y={row+42} fontSize={30} textAnchor="end" opacity={q(t,4.55,5.1)}>{data.from[i]-data.to[i]}</text>}
-            </g>)}
-          </g>;
-        })}</svg>
-      </div>:<svg width="928" height={plot+136}>
+      {foot(curve?p.unit:dual?p.event:p.event+' · '+p.unit)}
+      <svg width="928" height={plot+136}>
         {[0,.25,.5,.75,1].map(v=><path key={v} d={'M48 '+(60+plot*v)+'h830'} stroke={S.line} strokeWidth={2}/>)}
         {series.map((row,j)=><polyline key={j} points={row.map((v,i)=>x(i)+','+y(v)).join(' ')} stroke={j?S.muted:S.accent} fill="none" strokeWidth={8} pathLength="1" strokeDasharray={q(t,0,curve?2.15:4.42)+' 1'}/>)}
         <g opacity={q(t,1.44,2)}>
           <line x1={x(at)} x2={x(at)} y1={36} y2={plot+96} stroke={S.muted} strokeDasharray="10 12" strokeWidth={4}/>
           <circle cx={x(at)} cy={y(series[0][at])} r={15} fill={S.ink}/>
         </g>
-      </svg>}
-      {!rank&&<div style={{fontSize:56,color:S.accent,...enter(curve?2.12:dual?4.44:2.82)}}>
+      </svg>
+      <div style={{fontSize:56,color:S.accent,...enter(curve?2.12:dual?4.44:2.82)}}>
         {relative?<>{p.stock} {pct(relative.a.at(-1)!)} · {p.index} {pct(relative.b.at(-1)!)}{ !!p.showResult&&<div>{+relative.gap.toFixed(2)} pp</div>}</>:
          curve?values[at]+' '+p.unit:<>{values[at]} → {values[at+1]} {!!p.showResult&&pct(prices!.change)}</>}
-      </div>}
-      {!!p.showNotes&&!rank&&foot(dual?'Returns since the pre-event close':values.length+' trading days')}
+      </div>
+      {!!p.showNotes&&foot(dual?'Returns since the pre-event close':values.length+' trading days')}
       {!!p.showSource&&foot(p.source)}
     </>,tall?64:26);
   }
@@ -449,18 +435,12 @@ function Layout({spec:{id},params:p,children,h,media}:Scene&{h:number}){
       {!!p.showNotes&&foot(record?[p.stamp,p.subject,p.question,p.note].join(' · '):p.note)}
     </>,tall?66:22);
   }
-  if(id==='BottleneckFlow'||id==='FeedbackLoop'||id==='RequestFork'){
-    const queue=id==='BottleneckFlow',loop=id==='FeedbackLoop';
+  if(id==='FeedbackLoop'||id==='RequestFork'){
+    const loop=id==='FeedbackLoop';
     const block=(v:ReactNode,on=false)=><div style={{fontSize:tall?62:48,paddingBlock:tall?44:24,background:on?S.accent:S.dark,color:on?S.onAccent:S.ink,borderRadius:16}}>{v}</div>;
     return stack(<>
-      {header(queue?p.conclusion:p.title)}
-      {queue?<>{block(p.a)}
-        <div style={{display:'flex',gap:16,justifyContent:'center'}}>{Array.from({length:7},(_,i)=>
-          <span key={i} style={{background:S.muted,width:54,height:54,borderRadius:8,...enter(.08+i*.27)}}/>)}</div>
-        {block(p.b,true)}
-        <div style={{display:'flex',gap:16,justifyContent:'center'}}>{[0,1].map(i=>
-          <span key={i} style={{background:S.accent,width:54,height:54,borderRadius:8,...enter(.85+i*1.12)}}/>)}</div>
-        {block(p.c)}</>:loop?<>
+      {header(p.title)}
+      {loop?<>
         {block(p.input,t<1.5)}
         <div style={{fontSize:48,...enter(.32)}}>↓ {p.output}</div>
         {block(p.revision,t>=1.5)}
