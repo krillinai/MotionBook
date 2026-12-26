@@ -182,6 +182,61 @@ aside textarea {resize:vertical;font:13px/1.55 monospace}
 }
 @media(prefers-reduced-motion:reduce) {.edit {transition:none}}
 .formats .icon {padding:0}
+.selection {padding-bottom:10px;border-bottom:1px solid var(--line)}
+.selection .media {margin-top:7px}
+.media button:not(.icon) {flex:1;white-space:nowrap}
+.media button:hover:not(.icon) {background:#f0f2ee}
+.media small {width:100%;overflow-wrap:anywhere}
+.media .fileName {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.coordinates {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.coordinates label {margin-top:8px}
+.regionActions {display:flex;justify-content:space-between;margin-top:6px}
+.regionActions button {font-size:13px;min-height:36px;gap:5px}
+.regionActions button:hover {text-decoration:underline;text-underline-offset:4px}
+.cropScroll {width:100%;height:100%;display:flex;overflow:auto;position:relative}
+.cropSurface {position:relative;margin:auto;flex:none;align-self:flex-start;touch-action:none;user-select:none;cursor:crosshair}
+.cropSurface img {width:100%;height:100%;display:block;pointer-events:none}
+.cropMask {position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.cropMask div {position:absolute;box-shadow:0 0 0 100vmax #09120880}
+.cropBox {position:absolute;cursor:move;outline:2px solid var(--lime);box-shadow:inset 0 0 0 1px #0008;container-type:size}
+.cropBox i {position:absolute;width:20px;height:20px;display:grid;place-items:center;transform:translate(-50%,-50%)}
+.cropBox i::before {content:'';height:8px;width:8px;background:white;border:1px solid #232722;border-radius:2px}
+.cropSurface.pan {cursor:grab}
+.cropSurface.pan:active {cursor:grabbing}
+.cropSurface:not(.auto) .cropBox {pointer-events:none}
+.cropTools .primary {margin-left:auto;padding-block:8px}
+.cropTools button[title]:not(.icon) {min-width:30px}
+@container (height < 58px) {
+  .cropBox i:is([data-mode=n],[data-mode=s],[data-mode=w],[data-mode=e]) {display:none}
+}
+@container (width < 58px) {
+  .cropBox i:is([data-mode=n],[data-mode=s],[data-mode=w],[data-mode=e]) {display:none}
+}
+.allFormats {width:100%;height:100%;padding:16px;gap:12px;box-sizing:border-box;display:grid;grid-template-columns:1.778fr .5625fr 1fr;grid-template-rows:100%}
+.allFormats button {container-type:size;min-width:0;min-height:0;position:relative;color:white}
+.allFormats button>div {pointer-events:none}
+.allFormats button>span {position:absolute;top:100%;left:50%;transform:translate(-50%,-10%);background:#262825;padding:0 5px;font-size:12px}
+.allFormats button:hover>span {color:var(--lime)}
+@container (aspect-ratio < 1.45) {
+  .allFormats {grid-template-columns:1.4fr 1fr;grid-template-rows:42% 1fr;gap:18px 10px}
+  .allFormats button[data-format="9:16"] {grid-row:1/3;grid-column:2}
+}
+@media(max-width:1020px) {
+  .formats button {padding-inline:8px}
+  .formats small {font-size:0}
+}
+@media(max-width:550px) {
+  .formats button span {display:none}
+  .formats button {min-height:36px;min-width:34px}
+  .actions button.primary svg {display:none}
+  .actions select {max-width:76px}
+  .actions {gap:2px}
+  .actions .icon {width:31px}
+  .coordinates {grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .coordinates label {font-size:12px;align-content:end}
+  .coordinates input[type=number] {padding:7px 5px}
+  .cropBox i {width:28px;height:28px}
+}
 .editor.expanded {grid-template-columns:100%;grid-template-rows:50px minmax(0,1fr)}
 .expanded aside,.expanded .actions {display:none}
 .stage:focus-visible {outline-offset:-3px}

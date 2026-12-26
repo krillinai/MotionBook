@@ -21,7 +21,7 @@ npm ci
 npm pack ./packages/remotion
 ```
 
-The only MotionBook file your host needs is `krillinai-motionbook-remotion-0.1.0.tgz`. Keep the archive with your project if you plan to reinstall from its lockfile. This is a local package; no npm registry release is required.
+The only MotionBook file your host needs is `krillinai-motionbook-remotion-0.2.0.tgz`. Keep the archive with your project if you plan to reinstall from its lockfile. This is a local package; no npm registry release is required.
 
 ## Render in a new project
 
@@ -29,7 +29,7 @@ Start in an empty directory containing the archive. The versions below match thi
 
 ```sh
 npm init -y
-npm install --save-exact react@19.2.4 react-dom@19.2.4 remotion@4.0.515 @remotion/cli@4.0.515 ./krillinai-motionbook-remotion-0.1.0.tgz
+npm install --save-exact react@19.2.4 react-dom@19.2.4 remotion@4.0.515 @remotion/cli@4.0.515 ./krillinai-motionbook-remotion-0.2.0.tgz
 npm install -D --save-exact typescript@5.9.3 @types/react@19.2.17 @types/react-dom@19.2.7
 npx --no-install motionbook add Rise
 npx --no-install tsc --noEmit --strict --skipLibCheck --jsx react-jsx --target es2022 --module esnext --moduleResolution bundler src/Rise.tsx

@@ -25,6 +25,8 @@
 | 想做什么 | 在编辑器里怎么做 |
 | --- | --- |
 | 导出视频或循环动图 | 选择 **16:9**、**9:16** 或 **1:1**，再导出 MP4 或 GIF。另有 9 款动效支持透明背景 WebM。 |
+| 一次导出三种画幅 | 点击 **对比 → 导出三份**，下载含三份成片和对应 JSON 预设的 ZIP。 |
+| 突出截图中的细节 | 打开 [Region Lift](https://krillinai.github.io/MotionBook/#RegionLift)，选择图片，在原图上拖出选区，点击 **完成**。**替换图片** 会保留选区的百分比坐标。[支持的动效和 JSON 格式](website/README.md#select-a-screenshot-region) |
 | 把修改后的版本发给别人 | 点击 **复制链接** 分享当前设置。**收藏** 只在本机浏览器里记录这款动效。 |
 | 让 AI 修改预设 | 点击 **复制预设** 或 **下载 JSON**。例如：“把 `params.value` 改成 92，保留标签、节奏和配色，返回修改后的 JSON。” |
 
@@ -47,6 +49,10 @@ npm run render
 渲染结果在 `out/video.mp4`。修改 `src/preset.json` 后可重新渲染。运行 `npm start` 可在 Remotion Studio 中预览。
 
 [用 CLI 导入动效 ID、链接或 JSON](docs/developer-quickstart.md#build-once) · [通过复制代码使用完整动效库](website/README.md#use-a-scene-in-remotion)
+
+## MotionBook Skill
+
+以上六款动效也支持通过智能体将中英文需求转成预设、带类型的 Remotion 入口或无声 MP4。[安装 Skill](skills/motionbook/references/install.md) 后，可以这样试：「$motionbook，做一个竖屏留存率计数器，1.5 秒滚到 87.5%，保留可编辑的预设。」[Skill 说明](skills/motionbook/SKILL.md) · [示例与字段范围](skills/motionbook/references/fields.md)
 
 ## 动效预览
 

@@ -1,4 +1,5 @@
-import {colors, initial, validate, type Preset, type Spec} from '../catalog';
+import {colors, initial, validate, upgradeParams, type Preset, type Spec} from '../catalog';
+import {hasRegion,readRegion} from './region';
 import {chapterStyles} from '../discovery';
 import {formats} from '../src/studies';
 
@@ -33,11 +34,21 @@ export function readLink(spec: Spec, key: string, config?: string): {preset:Pres
   const preset = defaults(spec, key);
   if (!config) return {preset};
   try {
-    const {params, accent, speed, format, curve} = JSON.parse(decodeURIComponent(config));
-    const next = {...preset, params, accent, speed, format, curve};
-    validate(next);
-    return {preset: next};
+    return {preset:importPreset(spec,preset,JSON.parse(decodeURIComponent(config)))};
   } catch { return {preset, warning: 'Invalid link. Default settings restored.'}; }
+}
+
+export function importPreset(spec:Spec,current:Preset,value:Preset|Preset['params']):Preset {
+  if(hasRegion(spec.id)&&!('params' in value)) {
+    const next={...current,params:{...current.params,...readRegion(value)}};
+    validate(next);
+    return next;
+  }
+  const {component,schema,params,accent,speed,format,curve}=value as Preset;
+  if((component!==undefined&&component!==spec.id)||(schema!==undefined&&schema!==1))throw Error('Invalid preset format.');
+  const next:Preset={component:spec.id,schema:1,params:upgradeParams(spec,params),accent,speed,format,curve};
+  validate(next);
+  return next;
 }
 
 export function shareURL(preset: Preset) {

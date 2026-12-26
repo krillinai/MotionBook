@@ -8,9 +8,17 @@
 2. Select **9:16**. Play or scrub the timeline to check the final reading. If a field is invalid, the preview keeps the last valid settings.
 3. Choose **MP4** and click **Export**. At 1× the file is 1080 × 1920 and runs for three seconds. To share editable settings instead, choose **Copy link**.
 
+## Select a screenshot region
+
+Open [Region Lift](https://krillinai.github.io/MotionBook/#RegionLift), [Focus](https://krillinai.github.io/MotionBook/#Focus), [ScreenshotSpot](https://krillinai.github.io/MotionBook/#ScreenshotSpot) or [EvidenceBoundary](https://krillinai.github.io/MotionBook/#EvidenceBoundary). Choose a PNG, JPEG or WebP. Draw on the original, drag the box or resize it, then click **Done**. Use **Select region** to adjust it again. **Replace image** keeps the coordinates relative to the new image.
+
+**Copy region** gives percentages from the top left, for example `{"x":18,"y":13,"w":30,"h":15}`. **Import JSON** accepts a region or a full preset for the current motion. Width and height must each be at least 1% and the box must fit inside the image. Reattach your local image when reopening a preset.
+
 ## Export a file
 
 Choose an aspect ratio and set **Speed** to adjust the duration. Export renders one pass without audio or playback controls. Images you choose stay on your device and appear in the file.
+
+Choose **Compare** in the editor to preview all three aspect ratios at the same frame. Click a preview to return to one size, or choose **Export all** to render all three in sequence. The ZIP pairs each media file with a JSON preset. This is separate from the editable **Remotion project** ZIP.
 
 | Format | Output |
 | --- | --- |

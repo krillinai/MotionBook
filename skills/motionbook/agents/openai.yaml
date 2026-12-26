@@ -1,0 +1,4 @@
+interface:
+  display_name: "MotionBook"
+  short_description: "Build editable Remotion shots from a brief"
+  default_prompt: "Use $motionbook to render a vertical completion counter that rolls to 87.5%."

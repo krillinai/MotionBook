@@ -25,6 +25,8 @@
 | What you need | In the editor |
 | --- | --- |
 | A video or looping GIF | Choose **16:9**, **9:16** or **1:1**, then export MP4 or GIF. Nine motions also support transparent WebM. |
+| All three sizes | Choose **Compare → Export all** for one ZIP with three renders and their JSON presets. |
+| A screenshot detail | Open [Region Lift](https://krillinai.github.io/MotionBook/#RegionLift), choose an image, drag a box on the original and click **Done**. **Replace image** keeps the same percentages. [Supported motions and JSON](website/README.md#select-a-screenshot-region) |
 | A version someone else can edit | **Copy link** shares the current settings. **Saved** bookmarks the motion in this browser. |
 | A preset for an AI agent | **Copy preset** or **Download JSON**. Try: “Change `params.value` to 92. Keep the label, timing and colors. Return the updated JSON.” |
 
@@ -47,6 +49,10 @@ npm run render
 Open `out/video.mp4`. To change the shot, edit `src/preset.json` and render again. Run `npm start` to preview it in Remotion Studio.
 
 [Use the CLI with an ID, link or JSON](docs/developer-quickstart.md#build-once) · [Use Copy code with the full catalog](website/README.md#use-a-scene-in-remotion)
+
+## MotionBook Skill
+
+Ask an agent to turn an English or Chinese brief into a preset, a typed Remotion entry or a silent MP4 for the same six motions. [Install the Skill](skills/motionbook/references/install.md), then try: “$motionbook, make a vertical retention counter that rolls to 87.5% in 1.5 seconds. Keep the editable preset.” [Skill instructions](skills/motionbook/SKILL.md) · [Examples and field limits](skills/motionbook/references/fields.md)
 
 ## Gallery
 

@@ -2,7 +2,7 @@ import {useLanguage} from './i18n';
 import {useEffect,useRef,useState} from 'react';
 import {Download,FileDown,X} from 'lucide-react';
 import {fps,type Preset,type Example} from '../catalog';
-import {formats} from '../src/studies';
+import {formats,type Format} from '../src/studies';
 import type {FileType} from './render';
 
 // Only offer alpha where the artwork has a single removable backdrop.
@@ -10,9 +10,9 @@ const overlays=new Set(['Rise','Folio','Orbit','Aftertype','Typeset','Signal','R
 
 type Props={
   scene:{preset:Preset;example?:Example};frames:number;disabled:boolean;
-  busy:boolean;setBusy:(busy:boolean)=>void;
+  busy:boolean;setBusy:(busy:boolean)=>void;all:boolean;
 };
-export function Export({scene,frames,disabled,busy,setBusy}:Props){
+export function Export({scene,frames,disabled,busy,setBusy,all}:Props){
   const {t}=useLanguage();
   const [type,setType]=useState<FileType>('mp4');
   const [progress,setProgress]=useState(0);
@@ -22,10 +22,10 @@ export function Export({scene,frames,disabled,busy,setBusy}:Props){
   const {component,format,speed}=scene.preset;
   const [width,height]=formats[format??'16:9'];
   const scale=type==='gif'?.5:1;
-  const filename=`MotionBook-${component}-${width*scale}x${height*scale}.${type}`;
+  const filename=all?`MotionBook-${component}-${type}.zip`:`MotionBook-${component}-${width*scale}x${height*scale}.${type}`;
   useEffect(()=>()=>job.current?.abort(),[]);
   useEffect(()=>()=>{if(download)URL.revokeObjectURL(download);},[download]);
-  useEffect(()=>{setDownload('');setError('');},[scene,type]);
+  useEffect(()=>{setDownload('');setError('');},[scene,type,all]);
   async function start(){
     if(job.current)return;
     const controller=new AbortController();
@@ -34,7 +34,21 @@ export function Export({scene,frames,disabled,busy,setBusy}:Props){
     try{
       const {render}=await import('./render');
       controller.signal.throwIfAborted();
-      const blob=await render(scene,frames,type,controller.signal,setProgress);
+      let blob:Blob;
+      if(all){
+        const {zipSync,strToU8}=await import('fflate');
+        const files:Record<string,Uint8Array>={};
+        const ratios=Object.keys(formats) as Format[];
+        for(const [i,format] of ratios.entries()){
+          controller.signal.throwIfAborted();
+          const preset={...scene.preset,format};
+          const output=await render({...scene,preset},frames,type,controller.signal,n=>setProgress(Math.floor((i*100+n)/ratios.length)));
+          const name=component+'-'+formats[format].map(n=>n*scale).join('x');
+          files[name+'.'+type]=new Uint8Array(await output.arrayBuffer());
+          files[name+'.json']=strToU8(JSON.stringify({...preset,example:undefined},null,2));
+        }
+        blob=new Blob([zipSync(files,{level:0}).slice()],{type:'application/zip'});
+      }else blob=await render(scene,frames,type,controller.signal,setProgress);
       controller.signal.throwIfAborted();
       const link=document.createElement('a');
       link.href=URL.createObjectURL(blob);
@@ -62,8 +76,8 @@ export function Export({scene,frames,disabled,busy,setBusy}:Props){
     <select aria-label={t('Export format')} title={`${width*scale} × ${height*scale} · ${fps*scale} fps`} value={type} onChange={e=>setType(e.target.value as FileType)}>
       <option value="mp4">MP4</option>
       {overlays.has(component)&&<option value="webm">{t('WebM (alpha)')}</option>}
-      <option value="gif">GIF · {width/2}×{height/2}</option>
+      <option value="gif">{all?'GIF':`GIF · ${width/2}×${height/2}`}</option>
     </select>
-    <button className="primary" disabled={disabled} onClick={start}><Download size={16}/>{t('Export')}</button>
+    <button className="primary" disabled={disabled} title={all?t('Export all formats as ZIP'):undefined} onClick={start}><Download size={16}/>{t(all?'Export all':'Export')}</button>
   </>;
 }

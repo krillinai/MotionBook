@@ -24,8 +24,8 @@ export function Focus({source, target, children, at=0, offset=120, scale=.95,
   if(width<=height){
     box={x:60,y:height*.18,w:width-120,h:height*.64};
     offset=0;
-    scale=Math.min(scale,(box.w-90)/target.w,(box.h-90)/target.h);
   }
+  scale=Math.min(scale,(box.w-90)/target.w,(box.h-90)/target.h);
   const show = p(time,0,.36);
   const move = q(time,.38,1.1);
   const mark = q(time,.8,1.2);

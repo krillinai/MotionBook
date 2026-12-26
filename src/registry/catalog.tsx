@@ -78,6 +78,16 @@ const full = { ...stageBox, radius: 0 },
 const pair = { left: text('Previous scene', 'Audio'), right: text('Next scene', 'Video') };
 const source = { w: 2880, h: 1620 };
 const target = { x: 1430, y: 722, w: 1030, h: 180 };
+const percent = (label:string,value:number,min=0) => ({label,value,min,max:min ? 100 : 99,decimals:2});
+function regionFields(x:number,y:number,w:number,h:number) {
+  return {x:percent('Left (%)',x),y:percent('Top (%)',y),w:percent('Region width (%)',w,1),h:percent('Region height (%)',h,1)};
+}
+const detailFields=regionFields(49.65,44.57,35.76,11.11);
+function detailArea(p:Params,m?:Input) {
+  if(m?.area)return m.area;
+  if(Object.entries(detailFields).every(([key,f])=>p[key]===f.value))return {source,target};
+  return {source,target:{x:+p.x*source.w/100,y:+p.y*source.h/100,w:+p.w*source.w/100,h:+p.h*source.h/100}};
+}
 
 export type MotionMeta = {
   description: string;
@@ -447,8 +457,8 @@ export const catalog: Spec[] = [
   {
     id: 'EvidenceBoundary',name:'Evidence and Claims',group:'Data and Time',seconds:3.3,poster:2.85,
     fields:{observed:text('Observation','Higher score',12),question:text('Open question','Faster too?',12),
-      x:num('Left (%)',21,95),y:num('Top (%)',16,95),w:num('Region width (%)',41,100,5),h:num('Region height (%)',61,100,5)},
-    draw:(p,m)=><EvidenceBoundary box={[+p.x/100,+p.y/100,+p.w/100,+p.h/100]} marks={m?.marks}
+      ...regionFields(21,16,41,61)},
+    draw:(p,m)=><EvidenceBoundary source={m?.area?.source} box={[+p.x/100,+p.y/100,+p.w/100,+p.h/100]} marks={m?.marks}
       boundary={{observed:String(p.observed),question:String(p.question)}}>{panel(m,0,'')}</EvidenceBoundary>,
   },
   {
@@ -470,11 +480,11 @@ export const catalog: Spec[] = [
   },
   {
     id: 'RegionLift', name:'Region Lift',group:'Interfaces and Actions',seconds:4.5,poster:2,
-    fields:{label:text('Focus title','Runs and pass rate',20),x:num('Left (%)',18,95),y:num('Top (%)',13,95),w:num('Region width (%)',30,100,5),h:num('Region height (%)',15,100,5)},
+    fields:{label:text('Focus title','Runs and pass rate',20),...regionFields(18,13,30,15)},
     draw:(p,m)=><RegionLift media={m?<Footage input={m}/>:<AbsoluteFill style={{background:S.windowBody}}>
       <div style={{position:'absolute',left:'18%',top:'13%',width:'30%',height:'15%',...center,fontSize:32,background:S.dark}}>942 runs · 98.2%</div>
       <div style={{position:'absolute',inset:'32% 12% 12% 18%'}}><Signal name={String(p.label)}/></div>
-    </AbsoluteFill>} label={String(p.label)} aspect={m?1.6:16/9}
+    </AbsoluteFill>} label={String(p.label)} aspect={m?.area?m.area.source.w/m.area.source.h:m?1.6:16/9}
       region={{x:+p.x,y:+p.y,w:+p.w,h:+p.h}}/>,
   },
   {
@@ -861,12 +871,12 @@ export const catalog: Spec[] = [
     fields: {
       label: text('Focus text', '1920 × 1080', 12),
       scale: num('Zoom (%)', 100, 125, 60),
+      ...detailFields,
     },
     draw: (p, m) => (
       <>
         <Focus
-          source={m?.area?.source ?? source}
-          target={m?.area?.target ?? target}
+          {...detailArea(p,m)}
           scale={+p.scale / 100}
           offset={0}
         >
@@ -882,10 +892,10 @@ export const catalog: Spec[] = [
     group: 'Interfaces and Actions',
     seconds: 3.3,
     poster: 2.65,
-    fields: { label: text('Selection', '3840 × 2160', 12) },
+    fields: { label: text('Selection', '3840 × 2160', 12), ...detailFields },
     draw: (p, m) => (
       <>
-        <ScreenshotSpot source={m?.area?.source ?? source} target={m?.area?.target ?? target}>
+        <ScreenshotSpot {...detailArea(p,m)}>
           {m ? <Footage input={m} /> : <Dashboard title={String(p.label)} />}
         </ScreenshotSpot>
         {m && <Note label={p.label} />}
@@ -1141,6 +1151,7 @@ export type Preset = {
   speed: number;
 };
 const legacyFields:Record<string,string> = {
+  Focus:'label scale',ScreenshotSpot:'label',
   LogoGroups:'a b active',PredictionGap:'left right',HorizonSteps:'title first second third target',
   GitHubStarDifference:'first second third difference', GitHubWorkflowHandoff:'one two three four', HorizonRuler:'first second third',
 };
@@ -1264,7 +1275,7 @@ export function validate(input: Preset, example?: Example) {
   if(spec.id==='CashSplit')settlement(params);
   if (spec.id === 'ChapterMarker' && +input.params.rank > +input.params.total)
     throw Error('The current chapter cannot exceed the chapter count.');
-  if (['RegionLift','EvidenceBoundary'].includes(spec.id) && (+params.x + +params.w>100 || +params.y + +params.h>100))
+  if (['RegionLift','EvidenceBoundary','Focus','ScreenshotSpot'].includes(spec.id) && (+params.x + +params.w>100 || +params.y + +params.h>100))
     throw Error('Keep the selected region within the screenshot bounds.');
   if(spec.id==='EvidenceBoundary' && !/\S\?$/.test(String(params.question).normalize('NFKC'))) throw Error('End the open question with a question mark.');
   if (spec.id==='ScaleGrid') {

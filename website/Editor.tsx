@@ -8,7 +8,10 @@ import {Transport,useClock,reduced} from './Playback';
 import {Check, Copy, Code2, Download, FileArchive, Link, RotateCcw, X, ImagePlus, Maximize2, Minimize2} from 'lucide-react';
 import {studioCatalog, colors, fps, validate, type Preset, type Spec} from '../catalog';
 import {chapterStyles} from '../discovery';
-import {defaults, readLink, shareURL, snippet} from './preset';
+import {defaults, importPreset, readLink, shareURL, snippet} from './preset';
+import {RegionEditor,type LocalImage} from './RegionEditor';
+import {hasRegion,regionOf,regionKeys} from './region';
+import {Crop,FileUp,PanelsTopLeft} from 'lucide-react';
 import type gallery from './gallery.json';
 
 const slots: Record<string, number> = {
@@ -17,11 +20,12 @@ const slots: Record<string, number> = {
   SubjectRelay:2, BeforeAfter:2, WindowStack:3, SubjectBridge:3, CardMerge:3, MediaWall:4, GalleryRelay:6,
 };
 
-function Fields({spec, draft, update}: {spec: Spec; draft: Preset; update: (p: Preset) => void}) {
+function Fields({spec, draft, update,coordinates=false}: {spec: Spec; draft: Preset; update: (p: Preset) => void;coordinates?:boolean}) {
   const {t}=useLanguage();
   const fields = Object.entries(spec.fields);
   const hidden = new Set(fields.flatMap(([k,f]) => 'overlay' in f && !draft.params[k] ? (f.overlay ?? []) : []));
   return fields.map(([key, field]) => {
+    if(hasRegion(spec.id)&&coordinates!==regionKeys.some(k=>k===key))return null;
     if (hidden.has(key)) return null;
     const value = draft.params[key];
     function set(next: number | string) {
@@ -54,7 +58,13 @@ export default function Editor({item, entries, config, close}: Props) {
   const [preset, setPreset] = useState(start.preset);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState(start.warning ?? '');
-  const [files, setFiles] = useState<string[]>([]);
+  const [files, setFiles] = useState<LocalImage[]>([]);
+  const [compare,setCompare]=useState(false);
+  const [editing,setEditing]=useState(false);
+  const [loading,setLoading]=useState(false);
+  const revision=useRef(0);
+  const jsonInput=useRef<HTMLInputElement>(null);
+  const selectable=hasRegion(spec.id);
   const fileInput = useRef<HTMLInputElement>(null);
   const count = slots[spec.id];
   const format=preset.format??'16:9';
@@ -87,7 +97,7 @@ export default function Editor({item, entries, config, close}: Props) {
       setPacking(false);
     }
   }
-  const clock=useClock(Math.round(spec.seconds*fps),!busy,preset.speed,loop,Math.round(spec.poster*fps),spec.id==='RankShift'?fps:0);
+  const clock=useClock(Math.round(spec.seconds*fps),!busy&&!editing,preset.speed,loop,Math.round(spec.poster*fps),spec.id==='RankShift'?fps:0);
   useEffect(()=>{if(!reduced())clock.preview();},[]);
   useEffect(()=>{
     function shortcut(e:KeyboardEvent){
@@ -102,7 +112,36 @@ export default function Editor({item, entries, config, close}: Props) {
     {name:'Drift',accent:colors[1].accent,curve:'Glide',speed:.75},
     {name:'Pop',accent:colors[5].accent,curve:'Natural',speed:1},
   ] as const;
-  useEffect(() => () => files.forEach(url => URL.revokeObjectURL(url)), [files]);
+  useEffect(() => () => files.forEach(file => URL.revokeObjectURL(file.url)), [files]);
+  useEffect(()=>()=>{revision.current++;},[]);
+  function clearImages(){
+    revision.current++;
+    setLoading(false);setEditing(false);setFiles([]);
+  }
+  async function choose(list:File[]){
+    if(!list.length)return;
+    if(list.length!==count||list.some(f=>!['image/png','image/jpeg','image/webp'].includes(f.type))){
+      setNotice(`Choose ${count} PNG, JPEG or WebP ${count===1?'image':'images'}.`);return;
+    }
+    const id=++revision.current;
+    setLoading(true);
+    const urls=list.map(file=>URL.createObjectURL(file));
+    let accepted=false;
+    try{
+      const images=await Promise.all(urls.map(async(url,i)=>{
+        const img=new Image();img.src=url;await img.decode();
+        return {url,name:list[i].name,w:img.naturalWidth,h:img.naturalHeight};
+      }));
+      if(id!==revision.current)return;
+      accepted=true;
+      setFiles(images);setNotice('');setEditing(selectable);
+    }catch{
+      if(id===revision.current)setNotice('Image could not be read. Choose another PNG, JPEG or WebP.');
+    }finally{
+      if(!accepted)urls.forEach(url=>URL.revokeObjectURL(url));
+      if(id===revision.current)setLoading(false);
+    }
+  }
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => setNotice(''), 3000);
@@ -118,9 +157,12 @@ export default function Editor({item, entries, config, close}: Props) {
   }
   const inputProps = useMemo(() => {
     if (!files.length) return {preset};
-    const example = {id:'local', source:'Local', component: spec.id, params:preset.params, media:files, mediaBase:''};
+    const {w,h}=files[0];
+    const region=regionOf(preset.params);
+    const area=selectable?{source:{w,h},target:{x:w*region.x/100,y:h*region.y/100,w:w*region.w/100,h:h*region.h/100}}:undefined;
+    const example = {id:'local', source:'Local', component: spec.id, params:preset.params, media:files.map(f=>f.url), mediaBase:'',area};
     return {preset: {...preset, example:example.id}, example};
-  }, [preset, files, spec]);
+  }, [preset, files, spec, selectable]);
   async function copy(text: string, message: string) {
     try {await navigator.clipboard.writeText(text); setNotice(message);}
     catch {setNotice('Clipboard unavailable. Download the preset instead.');}
@@ -132,6 +174,24 @@ export default function Editor({item, entries, config, close}: Props) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setNotice('Preset downloaded');
   }
+  function showFormat(format:Format){
+    setEditing(false);setCompare(false);update({...draft,format});
+  }
+  function finish(){
+    setEditing(false);clock.setRunning(false);clock.seek(Math.round(spec.poster*fps));
+  }
+  const media=count&&<div className="media">
+    <input hidden ref={fileInput} type="file" multiple={count > 1} accept="image/png,image/jpeg,image/webp" onChange={e=>{
+      void choose(Array.from(e.target.files??[]));e.target.value='';
+    }}/>
+    <button disabled={loading} onClick={()=>fileInput.current?.click()}><ImagePlus size={16}/>
+      {loading?t('Preparing…'):files.length&&count===1?t('Replace image'):zh?t('chooseImages').replace('$1',String(count)):count===1?'Choose image':`Choose ${count} images`}</button>
+    {!!files.length&&<>
+      <button className="icon" title={t('Clear images')} onClick={clearImages}><X size={16}/></button>
+      {selectable&&<small className="fileName">{files[0].name} · {files[0].w} × {files[0].h}</small>}
+      <small>{t('Included in exports. Links and presets exclude images.')}</small>
+    </>}
+  </div>;
   return <div className={expanded?'editor expanded':'editor'}>
     <div className="editorTop">
       {family.length > 1 ? <select aria-label={t('Component')} disabled={busy} value={item.key} onChange={e => location.hash = e.target.value}>
@@ -142,18 +202,35 @@ export default function Editor({item, entries, config, close}: Props) {
     </div>
     <div className="monitor" inert={busy}>
       <div className="formats" role="group" aria-label={t('Aspect ratio')}>
-        {(Object.keys(formats) as Format[]).map(f=><button key={f} aria-pressed={format===f} onClick={()=>update({...draft,format:f})}>{f}</button>)}
-        <small>{width} × {height}</small>
+        {(Object.keys(formats) as Format[]).map(f=><button key={f} aria-pressed={!editing&&!compare&&format===f} onClick={()=>showFormat(f)}>{f}</button>)}
+        <button title={t('Compare formats')} aria-pressed={!editing&&compare} onClick={()=>{setEditing(false);setCompare(editing||!compare);}}>
+          <PanelsTopLeft size={16}/><span>{t('Compare')}</span></button>
+        {selectable&&<button title={t('Select region')} aria-pressed={editing} onClick={()=>files.length?editing?finish():setEditing(true):fileInput.current?.click()}>
+          <Crop size={16}/><span>{t('Select region')}</span></button>}
+        <small>{!compare&&!editing&&`${width} × ${height}`}</small>
         <button className="icon" title={t(expanded?'Show settings':'Expand preview')} onClick={()=>setExpanded(!expanded)}>
           {expanded?<Minimize2 size={17}/>:<Maximize2 size={17}/>}
         </button>
       </div>
+      {editing&&files[0]?<RegionEditor image={files[0]} key={files[0].url} box={regionOf(preset.params)}
+        update={box=>update({...draft,params:{...draft.params,...box}})} done={finish}/>:<>
       <div className="stage" tabIndex={0} role="group" aria-label={t('Motion preview')}>
-        <div style={{width:`min(100%, ${100*width/height}cqh)`,aspectRatio:width/height}}>
+        {compare?<div className="allFormats">
+          {(Object.keys(formats) as Format[]).map(f=>{
+            const [w,h]=formats[f];
+            return <button key={f} data-format={f} onClick={()=>showFormat(f)}>
+              <div style={{width:`min(100%, ${100*w/h}cqh)`,aspectRatio:w/h}}>
+                <Preview {...inputProps} preset={{...inputProps.preset,format:f}} frame={clock.frame} frames={clock.frames}/>
+              </div>
+              <span>{f}</span>
+            </button>;
+          })}
+        </div>:<div style={{width:`min(100%, ${100*width/height}cqh)`,aspectRatio:width/height}}>
           <Preview {...inputProps} frame={clock.frame} frames={clock.frames}/>
-        </div>
+        </div>}
       </div>
       <Transport clock={clock} loop={loop} setLoop={setLoop} rate={preset.speed}/>
+      </>}
     </div>
     <aside inert={busy}>
       <div className="settingsHead"><strong>{t('Settings')}</strong>
@@ -161,8 +238,24 @@ export default function Editor({item, entries, config, close}: Props) {
         <button className="project" title={t('Download Remotion project (.zip)')} disabled={!!error||packing}
           onClick={downloadProject}><FileArchive size={16}/>{t(packing?'Preparing…':'Remotion project')}</button>}
       <button className="icon" title={t('Reset settings')} onClick={() => {
-        update(defaults(spec, item.key)); setFiles([]); clock.seek(Math.round(spec.poster*fps));
+        update(defaults(spec, item.key)); clearImages();setCompare(false);clock.seek(Math.round(spec.poster*fps));
       }}><RotateCcw size={16}/></button></div>
+      {selectable&&<div className="selection">
+        {media}
+        <div className="coordinates"><Fields spec={spec} draft={draft} update={update} coordinates/></div>
+        <div className="regionActions">
+          <button disabled={!!error} onClick={()=>copy(JSON.stringify(regionOf(preset.params)),'Region copied')}><Copy size={15}/>{t('Copy region')}</button>
+          <button onClick={()=>jsonInput.current?.click()}><FileUp size={15}/>{t('Import JSON')}</button>
+          <input ref={jsonInput} type="file" accept=".json,application/json" hidden onChange={async e=>{
+            const file=e.target.files?.[0];e.target.value='';
+            if(!file)return;
+            try{
+              update(importPreset(spec,preset,JSON.parse(await file.text())));
+              setNotice('Settings loaded');
+            }catch{setNotice('Choose a valid preset or region for this motion.');}
+          }}/>
+        </div>
+      </div>}
       <div className="looks" role="group" aria-label={t('Style presets')}>
         {looks.map(({name,...look})=><button key={name} aria-pressed={draft.accent===look.accent&&draft.speed===look.speed&&(draft.curve??'Natural')===look.curve}
           onClick={()=>{update({...draft,...look});if(!reduced())clock.replay();}}>
@@ -179,17 +272,7 @@ export default function Editor({item, entries, config, close}: Props) {
       <label>{t('Speed')}<select aria-label={t('Speed')} value={draft.speed} onChange={e => update({...draft,speed:Number(e.target.value)})}>
         {[0.5,0.75,1,1.25,1.5,2].map(n => <option key={n} value={n}>{n}x · {(Math.ceil(clock.frames/n)/fps).toFixed(2)}s</option>)}</select></label></div>
       <Fields spec={spec} draft={draft} update={update}/>
-      {count && <div className="media">
-        <input hidden ref={fileInput} type="file" multiple={count > 1} accept="image/png,image/jpeg,image/webp" onChange={e => {
-          const list = Array.from(e.target.files ?? []); e.target.value = '';
-          if (list.length !== count || list.some(f => !['image/png','image/jpeg','image/webp'].includes(f.type))) {
-            setNotice(`Choose ${count} PNG, JPEG or WebP ${count === 1 ? 'image' : 'images'}.`); return;
-          }
-          setFiles(list.map(f => URL.createObjectURL(f)));
-        }}/>
-        <button onClick={() => fileInput.current?.click()}><ImagePlus size={16}/>{zh?t('chooseImages').replace('$1',String(count)):count === 1 ? 'Choose image' : `Choose ${count} images`}</button>
-        {!!files.length && <><button className="icon" title={t('Clear images')} onClick={() => setFiles([])}><X size={16}/></button><small>{t('Included in exports. Links and presets exclude images.')}</small></>}
-      </div>}
+      {!selectable&&media}
     </aside>
     <div className="actions">
       {!busy&&<>
@@ -199,7 +282,7 @@ export default function Editor({item, entries, config, close}: Props) {
       <button className="icon" title={t('Copy code')} disabled={!!error} onClick={() => copy(snippet(preset,spec.seconds,fps),'Code copied')}><Code2 size={17}/></button>
       <button className="icon" title={t('Copy preset')} disabled={!!error} onClick={()=>copy(JSON.stringify(preset,null,2),'Preset copied')}><Copy size={16}/></button>
       </>}
-      <Export scene={inputProps} frames={clock.frames} disabled={!!error} busy={busy} setBusy={setBusy}/>
+      <Export scene={inputProps} frames={clock.frames} disabled={!!error||loading} busy={busy} setBusy={setBusy} all={compare&&!editing}/>
     </div>
   </div>;
 }

@@ -11,8 +11,8 @@ export function cropPose(source: { w: number; h: number }, target: Box, box: Box
       (x) => Number.isFinite(x) && x > 0,
     ) ||
     ![target.x, target.y].every((x) => Number.isFinite(x) && x >= 0) ||
-    target.x + target.w > source.w ||
-    target.y + target.h > source.h
+    target.x + target.w > source.w + 1e-8 ||
+    target.y + target.h > source.h + 1e-8
   )
     throw new RangeError('Check source pixels and target bounds');
   const fit = Math.min(1, box.w / source.w, box.h / source.h);

@@ -60,13 +60,15 @@ export function RegionLift({media,region,label,aspect}: {media:ReactNode;region:
   const focus=q(t,.19,.61)-q(t,4,4.33);
   const caption=p(t,1.42,1.73)-q(t,2.98,3.24);
   // Use the source image's own aspect so edge selections refer to the entire screenshot.
-  const [sourceAspect,setSourceAspect]=React.useState(aspect);
+  const [measured,setMeasured]=React.useState<number>();
   const source=React.useRef<HTMLDivElement>(null);
   React.useLayoutEffect(()=>{
-    if(!source.current?.querySelector('img'))setSourceAspect(aspect);
-  },[media,aspect]);
+    const img=source.current?.querySelector('img');
+    setMeasured(img?.naturalHeight ? img.naturalWidth/img.naturalHeight : undefined);
+  },[aspect,media]);
+  const sourceAspect=measured??aspect;
   const readImage=(el:EventTarget|null)=>{
-    if(el instanceof HTMLImageElement&&el.naturalHeight)setSourceAspect(el.naturalWidth/el.naturalHeight);
+    if(el instanceof HTMLImageElement&&el.naturalHeight)setMeasured(el.naturalWidth/el.naturalHeight);
   };
   const separate=compact&&region.w*region.h<7500;
   const fh=Math.min((width-120)/sourceAspect,compact?height*.62:900);

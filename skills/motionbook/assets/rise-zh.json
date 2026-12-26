@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "component": "Rise",
+  "params": {"label": "\u5b8c\u6210\u7387", "value": 87.5, "unit": "%", "roll": 1500},
+  "accent": "#52EAC1",
+  "speed": 1,
+  "format": "9:16",
+  "curve": "Natural"
+}

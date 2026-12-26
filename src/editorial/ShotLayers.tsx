@@ -26,10 +26,13 @@ export type ShotLayer = Interval & (
   | {type:'tag';text:string;side:'left'|'right'}
 );
 
-export function EvidenceBoundary({box,boundary,marks=[],children}:{box:Region;boundary:Boundary;marks?:number[];children:ReactNode}) {
+export function EvidenceBoundary({box,boundary,marks=[],children,source}:{box:Region;boundary:Boundary;marks?:number[];children:ReactNode;source?:{w:number;h:number}}) {
   const t=useCurrentFrame()/useVideoConfig().fps;
   const [seen=34/30,ask=62/30]=marks;
-  const [x,y,w,h]=box.map((v,i)=>v*(i%2?1080:1920));
+  const fit=source?Math.min(1920/source.w,1080/source.h):1;
+  const width=source?source.w*fit:1920,height=source?source.h*fit:1080;
+  const dx=(1920-width)/2,dy=(1080-height)/2;
+  const [x,y,w,h]=[dx+box[0]*width,dy+box[1]*height,box[2]*width,box[3]*height];
   const focus=q(t,seen-.95,seen-.61),lift=q(t,seen-.64,seen+.04);
   const scale=mix(1,Math.min(1000/w,786/h,2.2),lift);
   const left=mix(x,570-w*scale/2,lift),top=mix(y,472-h*scale/2,lift);
@@ -37,7 +40,7 @@ export function EvidenceBoundary({box,boundary,marks=[],children}:{box:Region;bo
   // A single live source: mask the surrounding page before moving the crop.
   return <AbsoluteFill style={{background:S.bg,fontFamily:S.body,color:S.ink}}>
     <AbsoluteFill style={{transformOrigin:'0 0',transform:`translate(${left-x*scale}px,${top-y*scale}px) scale(${scale})`}}>
-      {children}
+      {source?<div style={{position:'absolute',left:dx,top:dy,width,height}}>{children}</div>:children}
       <div style={{position:'absolute',left:x,top:y,width:w,height:h,borderRadius:9*focus,
         boxShadow:`0 0 0 2500px rgba(16,19,16,${.55*focus+.45*lift})`}}/>
     </AbsoluteFill>

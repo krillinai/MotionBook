@@ -1,6 +1,6 @@
 {
   "name": "@krillinai/motion-packs",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": false,
   "type": "module",
   "description": "MotionBook: editable titles, charts, diagrams and transitions for Remotion.",
@@ -28,7 +28,8 @@
     "check:library": "node scripts/check-library.mjs",
     "check:studies": "tsx scripts/check-studies.tsx",
     "check:admission": "npm run gallery && tsx scripts/check-admission.ts",
-    "check:all": "npm run check:admission && npm run check && npm run check:library && npm run check:studies"
+    "check:regions": "tsx scripts/check-regions.ts",
+    "check:all": "npm run check:admission && npm run check && npm run check:library && npm run check:studies && npm run check:regions"
   },
   "peerDependencies": {
     "three": "0.180.0",
