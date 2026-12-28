@@ -4,9 +4,11 @@ import {createRoot} from 'react-dom/client';
 import {useCurrentFrame} from 'remotion';
 import {Composition, fps, type Preset, type Example} from '../catalog';
 import {formats} from '../src/studies';
+import {footageBox} from '../src/editorial/documentary';
+import {loadVideo,seekVideo,type Footage} from './footage';
 
 export type FileType='mp4'|'webm'|'gif';
-type Scene={preset:Preset;example?:Example};
+type Scene={preset:Preset;example?:Example;footage?:Footage;transparent?:boolean};
 
 function Artwork(props:Scene){
   return <div data-frame={useCurrentFrame()} style={{position:'relative',width:'100%',height:'100%',
@@ -35,7 +37,7 @@ async function inlineMedia(scene:Scene,signal:AbortSignal){
   return {...scene,example:{...scene.example,media}};
 }
 
-async function paint(node:HTMLElement,ctx:CanvasRenderingContext2D,width:number,height:number,alpha:boolean){
+async function paint(node:HTMLElement,ctx:CanvasRenderingContext2D,width:number,height:number,alpha:boolean,video:HTMLVideoElement|undefined,preset:Preset){
   const copy=node.cloneNode(true) as HTMLElement;
   const canvases=node.querySelectorAll('canvas');
   copy.querySelectorAll('canvas').forEach((canvas,i)=>{
@@ -54,6 +56,17 @@ async function paint(node:HTMLElement,ctx:CanvasRenderingContext2D,width:number,
   image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   await image.decode();
   ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+  if(video){
+    const box=footageBox(ctx.canvas.width,ctx.canvas.height,video.videoWidth,video.videoHeight,+preset.params.position,+preset.params.focus);
+    ctx.fillStyle='#070b12';
+    ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);
+    ctx.drawImage(video,box.left,box.top,box.width,box.height);
+    if(box.height<ctx.canvas.height){
+      const fade=ctx.createLinearGradient(0,box.height*.8,0,box.height);
+      fade.addColorStop(0,'#070b1200');fade.addColorStop(1,'#070b12');
+      ctx.fillStyle=fade;ctx.fillRect(0,0,ctx.canvas.width,box.height);
+    }
+  }
   ctx.drawImage(image,0,0,ctx.canvas.width,ctx.canvas.height);
 }
 
@@ -67,7 +80,8 @@ export async function render(scene:Scene,frames:number,type:FileType,signal:Abor
   canvas.height=gif?height/2:height;
   const ctx=canvas.getContext('2d',{alpha,willReadFrequently:gif});
   if(!ctx)throw Error('Canvas unavailable. Try a different browser.');
-  const inputProps=await inlineMedia(scene,signal);
+  const video=scene.footage&&!alpha?await loadVideo(scene.footage.url):undefined;
+  const inputProps=await inlineMedia({...scene,transparent:alpha||!!video},signal);
   signal.throwIfAborted();
   const writer=gif?(await import('./gif')).gifWriter(ctx,count)
     :await (await import('./encode')).videoWriter(canvas,alpha);
@@ -82,13 +96,14 @@ export async function render(scene:Scene,frames:number,type:FileType,signal:Abor
     for(let i=0;i<count;i+=gif?2:1){
       signal.throwIfAborted();
       const frame=Math.floor(i*preset.speed);
-      if(frame!==last){
+      if(frame!==last||video){
+        if(video)await seekVideo(video,i/fps,signal);
         flushSync(()=>root.render(<Thumbnail component={Artwork} inputProps={inputProps}
           compositionWidth={width} compositionHeight={height} durationInFrames={frames}
           fps={fps} frameToDisplay={frame} style={{width,height}}/>));
         const node=host.querySelector<HTMLElement>(`[data-frame="${frame}"]`);
         if(!node)throw Error('Frame unavailable. Retry export.');
-        await paint(node,ctx,width,height,alpha);
+        await paint(node,ctx,width,height,alpha,video,preset);
         last=frame;
       }
       await writer.add(i);

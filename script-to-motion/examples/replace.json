@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "component": "Relief",
+  "params": {"title": "\u5185\u5b58\u6d4b\u8bd5", "density": 36, "height": 85},
+  "accent": "#75D9FF",
+  "speed": 1,
+  "format": "16:9",
+  "curve": "Natural"
+}

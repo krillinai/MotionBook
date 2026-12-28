@@ -1,0 +1,23 @@
+1
+00:00:00,200 --> 00:00:02,400
+Press the key to start chapter 2 of 5, “Publishing”
+
+2
+00:00:02,400 --> 00:00:05,100
+To publish, first write, then check, finally post
+
+3
+00:00:05,000 --> 00:00:07,800
+Compare delays: East 45 ms versus West 28 ms
+
+4
+00:00:08,100 --> 00:00:11,400
+We process 12 files per day out of 360 files
+
+5
+00:00:11,400 --> 00:00:14,400
+Aurora gained 4200 stars
+
+6
+00:00:14,400 --> 00:00:15,100
+Magnify the export button on this screenshot

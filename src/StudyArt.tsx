@@ -3,7 +3,7 @@ import type {Preset} from './registry/catalog';
 import {clamp, ease, formats, studyFor} from './studies';
 import {blend} from './core/theme';
 
-const ink='#141519', white='#fffdf5';
+import {paletteFor} from './core/stylebook';
 const range=(n:number)=>Array.from({length:n},(_,i)=>i);
 const out=(t:number)=>1-(1-clamp(t))**3;
 const fit=(s:string,max:number,w:number)=>Math.min(max,w/Math.max(1,[...s].reduce((sum,c)=>sum+(/[MW@%]/.test(c)?.94:/[il1. ]/.test(c)?.32:/[^\x00-\x7f]/.test(c)?1:.64),0)));
@@ -25,7 +25,9 @@ const phraseRows=(line:string,max:number,width:number)=>
 // The same normalized artwork renders on the gallery clock and the Remotion timeline.
 export function StudyArt({preset,progress}:{preset:Preset;progress:number}) {
   const id=useId().replace(/:/g,'');
-  const {component,params:p,accent:a,curve,format='16:9'}=preset;
+  const {component,params:p,curve,format='16:9'}=preset;
+  const style=paletteFor(preset.stylebook);
+  const ink=style?.bg??'#141519', white=style?.ink??'#fffdf5', a=style?.accent??preset.accent;
   const [width,height]=formats[format];
   const w=1000,h=1000*height/width, cy=h/2, portrait=h>1100, wide=h<800;
   const timed=(t:number)=>!curve||curve==='Natural'?out(t):ease(t,curve);
@@ -65,7 +67,7 @@ export function StudyArt({preset,progress}:{preset:Preset;progress:number}) {
       </g>
     </g>;
   } else if(component==='Folio'){
-    bg=blend(a,'#111053',.70);
+    bg=style?.bg??blend(a,'#111053',.70);
     const fan=timed(t/.7),text=timed((t-.18)/.39);
     const x=wide?748:500,y=wide?cy:portrait?530:274,radius=wide?223:portrait?421:234;
     const measure=wide?428:830;
@@ -94,7 +96,7 @@ export function StudyArt({preset,progress}:{preset:Preset;progress:number}) {
     const data=[+p.a,+p.b,100-+p.a-+p.b], labels=[p.one,p.two,p.three];
     const pick=+p.pick,enter=timed(t/.47),focus=timed((t-.39)/.28);
     const x=wide?267:500,y=wide?cy:portrait?560:301,scale=wide ? .95:portrait?1.69:1.12;
-    const colors=data.map((_,i)=>i===pick?a:blend(a,ink,i===(pick+1)%3 ? .37:.59));
+    const colors=data.map((_,i)=>style?.series[(i-pick+3)%3]??(i===pick?a:blend(a,ink,i===(pick+1)%3 ? .37:.59)));
     const row=wide?118:portrait?158:105;
     const labelMax=wide?38:portrait?55:46, measure=wide?260:540;
     art=<g>

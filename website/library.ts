@@ -1,5 +1,6 @@
 import original from './gallery.json';
 import {studies} from '../src/studies';
+import {documentaries} from '../src/editorial/documentary';
 
 // Both live studies and catalog presets participate in the same picker.
 // Each variant keeps its own settings and route.
@@ -11,7 +12,9 @@ const families:Record<string,string>={
 };
 const live=studies.map((s,order)=>({key:s.id,id:s.id,family:s.id,order,
   seconds:s.seconds,asset:'',group:s.group,name:s.name,search:s.id.toLowerCase()+' '+s.tags}));
-export const entries=[...live,...original].map(item=>({...item,family:families[item.key]??item.family}));
+const interviews=documentaries.map(({id,name,group,seconds},order)=>({id,name,group,seconds,order,key:id,family:id,asset:'',
+  search:(id+' '+name+' interview documentary \u7eaa\u5f55\u7247 \u8bbf\u8c08 \u53e3\u64ad '+['\u4eba\u7269\u4ecb\u7ecd \u4eba\u540d\u6761 lower third','\u8ddd\u79bb \u533a\u95f4 \u6807\u5c3a','\u8d77\u70b9 \u7ec8\u70b9 \u8f68\u8ff9 \u8def\u7ebf'][order]).toLowerCase()}));
+export const entries=[...live,...original,...interviews].map(item=>({...item,family:families[item.key]??item.family}));
 
 // Keys, not families: variations of one component can serve different purposes.
 const byKey = new Map(entries.map(item => [item.key, item]));
@@ -20,6 +23,7 @@ const keys = {
     'Folio', 'Relief', 'Traverse', 'Rise', 'ChipExplode',
   ],
   Essentials: [
+    ...interviews.map(i=>i.key),
     'RankShift', 'Orbit', 'RegionLift', 'Typeset', 'ScaleGrid',
     'BeforeAfter', 'AreaLayers', 'CurveTrace', 'WindowStack', 'SubjectBridge',
     'GalleryRelay', 'KeywordCaption', 'AllocationShift', 'ChapterMarker-2', 'DockTitle',
@@ -60,6 +64,7 @@ export const collections = {
 
 // A shot may serve multiple purposes. Keep the same editorial order in every filter.
 const topics = {
+  Documentary: interviews.map(i=>i.key),
   Openers: ['Folio','ChapterMarker-1','ChapterMarker-2','ChapterMarker-3','ChapterWindow','DockTitle',
     'GitHubTrendOpening','InterviewHook','Typeset','Aftertype','KeywordReveal','RankReveal'],
   Text: ['Typeset','Aftertype','KeywordCaption','KeywordReveal','WordRelay','DockTitle','ChapterWindow',

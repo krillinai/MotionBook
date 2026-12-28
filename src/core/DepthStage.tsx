@@ -3,8 +3,7 @@ import * as T from 'three';
 import {requireTimes,q,quintic} from '../../motion';
 import {useT} from './ui';
 import type {Params} from '../registry/catalog';
-import {defaultPalette} from './theme';
-import {study,highlight,type Highlight} from './StudyPalette';
+import {study,paintWithPalette,type Highlight} from './StudyPalette';
 
 export function surface(w:number,h:number){
   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
@@ -89,8 +88,6 @@ export function folio(s:ReturnType<typeof studio>,map:T.Texture,z:number){
 
 export type Cue=(index:number,duration?:number,delay?:number)=>number;
 type Ctx=CanvasRenderingContext2D;
-const frameHighlight=(canvas:HTMLCanvasElement)=>
-  highlight(getComputedStyle(canvas).getPropertyValue('--mb-accent').trim()||defaultPalette.accent);
 type Paint=(c:Ctx,d:Params,t:number,k:Cue,h:Highlight)=>void;
 export function flat(defaults:number[],paint:Paint,travel?:[number,number,number]){
   return function Graphic({data,marks=defaults}:{data:Params;marks?:number[]}){
@@ -104,7 +101,7 @@ export function flat(defaults:number[],paint:Paint,travel?:[number,number,number
           const [x,y,distance]=travel,r=quintic(t,marks[0],marks.at(-1)!+.84),z=1+distance*r;
           c.translate(x*(1-z),y*(1-z));c.scale(z,z);
         }
-        paint(c,data,t,(i,len=.6,delay=0)=>q(t,marks[i]+delay,marks[i]+delay+len),frameHighlight(c.canvas));
+        paintWithPalette(c.canvas,hi=>paint(c,data,t,(i,len=.6,delay=0)=>q(t,marks[i]+delay,marks[i]+delay+len),hi));
       }finally{c.restore()}
     });
     return <canvas width={1920} height={1080} ref={canvas}/>;
@@ -211,8 +208,9 @@ export function DepthStage({build,data,marks,defaults,children}:Props){
   useLayoutEffect(()=>{
     if(!ref.current)return;
     const gl=renderer();if(!gl){setFlat(true);return}
-    const h=frameHighlight(ref.current);
-    const key=JSON.stringify([h.accent,data]);
+    const canvas=ref.current;
+    paintWithPalette(canvas,h=>{
+    const key=JSON.stringify([h,data]);
     if(cache.current?.key!==key){
       if(cache.current)dispose(cache.current.stage);
       cache.current={key,stage:build(data,h)};
@@ -220,7 +218,7 @@ export function DepthStage({build,data,marks,defaults,children}:Props){
     const {stage}=cache.current;
     const at=(time:number):Cue=>(i,duration=.64,delay=0)=>q(time,times[i]+delay,times[i]+delay+duration);
     const cue=at(t),exposure=stage.exposure?.(cue)??0,samples=exposure>0?5:1;
-    const ctx=ref.current.getContext('2d')!;
+    const ctx=canvas.getContext('2d')!;
     // Centered subframes make a seek and sequential playback produce the same frame.
     ctx.save();
     for(let i=0;i<samples;i++){
@@ -233,6 +231,7 @@ export function DepthStage({build,data,marks,defaults,children}:Props){
     ctx.restore();
     falloff(ctx,736+358*cue(0,3.8),380,.55);
     ctx.save();stage.overlay?.(ctx,cue);ctx.restore();
+    });
   });
   return flat?<>{children}</>:<canvas ref={ref} width={1920} height={1080}/>;
 }

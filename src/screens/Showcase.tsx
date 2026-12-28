@@ -145,7 +145,7 @@ export function BeforeAfter({before,after,left,right,split}: {before:ReactNode;a
       const available=width*(i?100-divider:divider)/100-margin*2;
       const show=q(available,units*size+22,units*size+40);
       return <div key={i} style={{position:'absolute',top:height*.065,[i?'right':'left']:margin,
-        color:i?S.onAccent:S.ink,background:i?S.accent:'#101310ed',padding:'11px 20px',borderRadius:8,
+        color:i?S.onAccent:S.ink,background:i?S.accent:'var(--mb-canvas, #101310ed)',padding:'11px 20px',borderRadius:8,
         fontSize:size,fontWeight:750,lineHeight:1.25,whiteSpace:'nowrap',opacity:show}}>{text}</div>;
     })}
     <div style={{position:'absolute',left:`${divider}%`,marginLeft:-2,top:0,bottom:0,width:4,background:S.accent,boxShadow:'0 0 0 1px #10131066'}}>

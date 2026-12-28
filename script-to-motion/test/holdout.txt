@@ -1,0 +1,32 @@
+Rise|render|&#x4ea4;&#x4ed8;&#x7387;&#x8fbe;&#x5230;&#x4e86;96%
+Rise|render|Conversion rose to 41.2%
+ChipExplode|render|&#x4e5d;&#x5c42; HBM
+ChipExplode|render|Separate the four layers of DRAM
+Folio|render|&#x7b2c;&#x4e8c;&#x7ae0;&#xff0c;&#x5171;&#x56db;&#x7ae0;&#xff1a;&#x6f6e;&#x6c50;
+Folio|render|Chapter 5 of 9: Early days
+StepChain|render|&#x88c5;&#x914d;&#x5206;&#x4e09;&#x6b65;&#xff1a;&#x5148;&#x5b9a;&#x4f4d;&#xff0c;&#x518d;&#x56fa;&#x5b9a;&#xff0c;&#x6700;&#x540e;&#x590d;&#x67e5;
+StepChain|render|To ship, first pack, then seal, finally send
+ScaleGrid|render|3000&#x4eba;&#xff0c;&#x6bcf;&#x683c;&#x4ee3;&#x8868;30&#x4eba;
+RateCalendar|render|900 pages at 18 pages a day
+CompareBars|render|&#x6bd4;&#x8f83;&#x901f;&#x5ea6;&#xff1a;&#x5317;&#x7ebf;70&#x516c;&#x91cc;&#xff0c;&#x5357;&#x7ebf;85&#x516c;&#x91cc;
+CompareBars|render|Compare fees: Home 40 USD versus Away 65 USD
+EvidenceChecklist|render|&#x6253;&#x52fe;&#x786e;&#x8ba4;&#xff1a;&#x90ae;&#x4ef6;&#x3001;&#x7535;&#x8bdd;&#x3001;&#x4f4f;&#x5740;
+InterviewHook|render|Bao says: Aim higher
+KeywordCaption|render|&#x5728;“&#x522b;&#x5fd8;&#x4e86;”&#x540e;&#x9762;&#x7684;“&#x559d;&#x6c34;”&#x5e95;&#x4e0b;&#x753b;&#x6761;&#x7ebf;
+Signal|render|&#x8ba9;“&#x96e8;&#x6ef4;”&#x4f34;&#x7740;&#x58f0;&#x6ce2;&#x8f7b;&#x8f7b;&#x8df3;&#x52a8;
+Aftertype|render|Add a ghosted trail behind “Orbiting”
+Typeset|render|Put “Slow” on the first line and “down” on the next line
+AgentGrid|render|&#x7528;64&#x4e2a;&#x667a;&#x80fd;&#x4f53;&#x5206;&#x62c5;“&#x7ffb;&#x8bd1;”&#xff0c;&#x76ee;&#x6807;“&#x4ea4;&#x7a3f;”&#xff0c;&#x95ee;“&#x80fd;&#x8d76;&#x4e0a;&#x4e48;”
+TimeFold|render|&#x628a;“&#x526a;&#x7247;”&#x7684;4&#x6bb5;3“&#x65f6;”&#x538b;&#x5230;2
+LimitLine|pending|&#x5c55;&#x793a;&#x8b66;&#x6212;&#x503c;&#x548c;&#x8fc7;&#x5f80;&#x8bb0;&#x5f55;
+StockEvent|pending|The share price reacted to the announcement
+StockWindow|pending|&#x80a1;&#x4ef7;&#x76f8;&#x5bf9;&#x5927;&#x76d8;&#x6709;&#x6ca1;&#x6709;&#x8dd1;&#x8d62;
+PhoneApproval|pending|Can I approve it from my phone
+EvidenceDates|pending|&#x6309;&#x65e5;&#x671f;&#x628a;&#x524d;&#x540e;&#x4e24;&#x4efd;&#x539f;&#x4ef6;&#x653e;&#x5230;&#x4e00;&#x8d77;
+ScreenshotSpot|pending|&#x5708;&#x51fa;&#x7f51;&#x9875;&#x622a;&#x56fe;&#x4e0a;&#x4e0d;&#x4e00;&#x81f4;&#x7684;&#x5730;&#x65b9;
+Focus|pending|Can you zoom in on the fine print
+BeforeAfter|pending|&#x5de6;&#x53f3;&#x5206;&#x5c4f;&#x770b;&#x4eae;&#x5ea6;&#x53d8;&#x5316;
+-|pending|&#x6211;&#x4eec;&#x660e;&#x65e9;&#x518d;&#x804a;&#x5427;
+-|pending|Tomorrow will be warm
+-|pending|The market was quiet
+-|skip|Skip this aside

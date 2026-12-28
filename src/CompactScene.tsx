@@ -1,5 +1,6 @@
 import React,{type ReactNode} from 'react';
 import {AbsoluteFill,useVideoConfig} from 'remotion';
+import {scenePalette} from './core/stylebook';
 import {S,themeVars} from './core/theme';
 import {useT} from './core/ui';
 import type {Spec,Params} from './registry/catalog';
@@ -10,12 +11,12 @@ import {cohorts} from './charts/DiagramShots';
 import {relayMarks} from './charts/LedgerRelay';
 import {boardData,stepData,capData,cadenceData,relativeData} from './charts/TechCompare';
 
-type Scene={spec:Spec;params:Params;accent:string;media:boolean;children:ReactNode;backdrop?:ReactNode};
+type Scene={stylebook?:string;spec:Spec;params:Params;accent:string;media:boolean;children:ReactNode;backdrop?:ReactNode};
 const native=new Set(['BottleneckFlow','TimeFold','RankShift','ScaleGrid','DockTitle','Handoff','PhoneApproval','SubjectRelay','BeforeAfter','RegionLift','KeywordCaption','MediaWall','CardMerge','GalleryRelay','WindowStack','MorphWindow','SubjectBridge']);
 export function CompactScene(props:Scene){
   const {height:h}=useVideoConfig();
-  const {spec:{id},accent,children}=props;
-  return <AbsoluteFill style={{...themeVars({accent}),background:S.bg,color:S.ink,fontFamily:S.body,fontWeight:500,overflow:'hidden'}}>
+  const {spec:{id},children}=props;
+  return <AbsoluteFill style={{...themeVars(scenePalette(props)),background:S.bg,color:S.ink,fontFamily:S.body,fontWeight:500,overflow:'hidden'}}>
     {props.backdrop}
     {native.has(id)||['PageTurn','ScreenshotSpot','ScreenExpand','Focus','MotionWall','ChapterWindow'].includes(id)?children:<Layout {...props} h={h}/>}
   </AbsoluteFill>;

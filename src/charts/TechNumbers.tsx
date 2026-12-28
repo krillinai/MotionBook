@@ -9,7 +9,6 @@ import {mix,q,requireTimes} from '../../motion';
 import type {Params} from '../registry/catalog';
 
 type C=CanvasRenderingContext2D;
-const {text:white,muted,ink,silver}=study;
 const fmt=(v:number)=>v.toLocaleString('en-US',{maximumFractionDigits:4});
 export {fmt as formatMetric};
 export function series(s:string|number,count?:number){
@@ -56,7 +55,7 @@ export function validateTech(id:string,d:Params){
 }
 function stage(c:C,d:Params,label:string){
   clear(c);
-  const main=white,sub=muted;
+  const main=study.text,sub=study.muted;
   if(d.showTitle){text(c,d.title,108,118,80,1070,main,'left');line(c,108,203,1812,203,2,sub+'66')}
   if(label)text(c,label,1812,129,42,588,sub,'right',600);
   if(d.showSource)text(c,d.source,1812,993,34,846,sub,'right',500);
@@ -69,11 +68,11 @@ export const StockEvent=flat([.12,1.5,2.15,3.42],(c,d,t,k,hi)=>{
   c.save();if(!d.showTitle&&!d.showNotes)c.translate(0,-74);
   const {min,max,count}=priceAxis(p);
   const X=(j:number)=>232+j*1528/last,Y=(v:number)=>876-460*(v-min)/(max-min);
-  const event=(X(i)+X(i+1))/2,r=k(1,.58),after=k(2,.87),tone=change<0?study.loss:change>0?hi.accent:silver;
+  const event=(X(i)+X(i+1))/2,r=k(1,.58),after=k(2,.87),tone=change<0?study.loss:change>0?hi.accent:study.silver;
   const x0=Math.min(1550,Math.max(421,event));
   if(d.showNotes)for(let j=0;j<=count;j++){
     const value=mix(min,max,j/count),y=Y(value);line(c,210,y,1788,y,2,'#e1e7df2f');
-    text(c,fmt(value),187,y,34,143,muted,'right',500);
+    text(c,fmt(value),187,y,34,143,study.muted,'right',500);
   }
   if(d.showNotes)for(let j=0;j<=last;j++){
     line(c,X(j),416,X(j),877,1.5,'#e1e7df18');line(c,X(j),877,X(j),891,2,'#bdd4e580');
@@ -82,35 +81,35 @@ export const StockEvent=flat([.12,1.5,2.15,3.42],(c,d,t,k,hi)=>{
   fade(c,r,()=>{
     const strip=c.createLinearGradient(event,0,1788,0);strip.addColorStop(0,'#ffffff0c');strip.addColorStop(1,'#ffffff00');
     c.fillStyle=strip;c.fillRect(event,416,1788-event,460);
-    c.setLineDash([8,9]);line(c,event,391,event,888,3,silver);c.setLineDash([]);
-    text(c,d.showNotes?`${d.event} · after hours`:d.event,x0,369,42,472,silver);
-    line(c,x0,393,event,393,2,silver);
+    c.setLineDash([8,9]);line(c,event,391,event,888,3,study.silver);c.setLineDash([]);
+    text(c,d.showNotes?`${d.event} · after hours`:d.event,x0,369,42,472,study.silver);
+    line(c,x0,393,event,393,2,study.silver);
   });
   const tip=i*k(0,1.32)+after+(last-i-1)*k(3,1.55);
   const path=new Path2D();path.moveTo(X(0),Y(p[0]));let head=Y(p[0]);
   c.save();c.lineCap='round';
   for(let j=1;j<=last&&j-1<tip;j++){
     const f=Math.min(1,tip-j+1),x=X(j-1+f),y=Y(mix(p[j-1],p[j],f));
-    const col=j<=i?muted:tone;
+    const col=j<=i?study.muted:tone;
     c.shadowBlur=10;c.shadowColor=col+'40';line(c,X(j-1),head,x,y,j<=i?6:9,col);
     path.lineTo(x,y);head=y;
   }
   c.restore();path.lineTo(X(tip),876);path.lineTo(X(0),876);path.closePath();
   c.save();c.clip(path);
   const area=c.createLinearGradient(0,420,0,879);area.addColorStop(0,tone+'47');area.addColorStop(1,tone+'00');c.fillStyle=area;c.fillRect(event,416,1788-event,460);c.restore();
-  dot(c,X(tip),head,12,white);dot(c,X(tip),head,6,tip<=i?silver:tone);
+  dot(c,X(tip),head,12,study.text);dot(c,X(tip),head,6,tip<=i?study.silver:tone);
   for(const [j,v] of [[i,r],[i+1,k(2,.33,.68)]])fade(c,v,()=>{
-    const col=j===i?silver:tone;
+    const col=j===i?study.silver:tone;
     dot(c,X(j),Y(p[j]),32,col+'32');dot(c,X(j),Y(p[j]),19,col);dot(c,X(j),Y(p[j]),10,'#101310');
   });
-  if(d.showNotes)fade(c,r,()=>text(c,`Prior close  ${fmt(p[i])}`,109,278,55,520,silver,'left'));
+  if(d.showNotes)fade(c,r,()=>text(c,`Prior close  ${fmt(p[i])}`,109,278,55,520,study.silver,'left'));
   fade(c,k(2,.4,.67),()=>{
-    if(d.showNotes)text(c,`Next close  ${fmt(p[i+1])}`,687,278,55,554,white,'left');
-    else text(c,`${fmt(p[i])}  →  ${fmt(p[i+1])}`,109,278,70,880,white,'left');
+    if(d.showNotes)text(c,`Next close  ${fmt(p[i+1])}`,687,278,55,554,study.text,'left');
+    else text(c,`${fmt(p[i])}  →  ${fmt(p[i+1])}`,109,278,70,880,study.text,'left');
     if(d.showResult)text(c,percent(change),1811,280,91,510,tone,'right');
   });
   c.restore();
-  if(d.showNotes)text(c,`${p.length} trading days`,108,996,34,851,muted,'left',500);
+  if(d.showNotes)text(c,`${p.length} trading days`,108,996,34,851,study.muted,'left',500);
 },[1160,570,.038]);
 
 function ratioLabel(n:number){return n<.0001?'<0.0001':fmt(n)}
@@ -127,17 +126,17 @@ function pricePrint(c:C,d:Params,k:Cue,hi:Highlight){
   const tone=hi.accent;
   for(const [i,v] of [a,b].entries()){
     const y=priceY(d,i),r=k(i,.87),w=974*v/Math.max(a,b);
-    text(c,i?'New':'Old',110,y,49,184,white,'left');
+    text(c,i?'New':'Old',110,y,49,184,study.text,'left');
     block(c,341,y-46,974,92,study.panel,28);
     block(c,341,y-46,w*r,92,i?tone:study.text,28);
-    fade(c,r,()=>text(c,fmt(v),1804,y,97,454,i?tone:white,'right'));
+    fade(c,r,()=>text(c,fmt(v),1804,y,97,454,i?tone:study.text,'right'));
   }
   if(d.showNotes||d.showResult)line(c,110,677,1810,677,2,'#b7c4af66');
   if(d.showNotes)fade(c,k(2,.5),()=>text(c,`Price change  ${percent(change)}`,108,741,49,840,tone,'left'));
   if(d.showResult)fade(c,k(3,.68),()=>{
-    text(c,`${fmt(+d.budget)} ${d.unit} buys`,108,822,52,953,white,'left');
+    text(c,`${fmt(+d.budget)} ${d.unit} buys`,108,822,52,953,study.text,'left');
     text(c,`${volumeLabel(oldVolume)}  →  ${volumeLabel(newVolume)}`,108,914,61,1044,tone,'left');
-    text(c,'Same budget',1804,747,42,547,white,'right',550);
+    text(c,'Same budget',1804,747,42,547,study.text,'right',550);
     text(c,`${ratioLabel(multiple)}×`,1808,869+26*(1-k(3,.68)),158,542,tone,'right');
   });
 }

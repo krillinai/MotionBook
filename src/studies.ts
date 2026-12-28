@@ -1,5 +1,6 @@
 import type {Preset, Spec} from './registry/catalog';
 import palette from './core/palettes.json';
+import {isDocumentary} from './editorial/documentary';
 
 export const formats = {'16:9':[1920,1080], '9:16':[1080,1920], '1:1':[1080,1080]} as const;
 export const curves = ['Natural', 'Linear', 'Glide', 'Snap'] as const;
@@ -52,7 +53,7 @@ const compactIds=new Set([
   'GitHubWorkflowHandoff','KeywordCaption','EvidenceChecklist','Focus','MorphWindow','ScreenExpand','InterviewHook',
   'TimeFold',
 ]);
-export const reflows = (id:string) => !!studyFor(id) || compactIds.has(id);
+export const reflows = (id:string) => !!studyFor(id) || compactIds.has(id) || isDocumentary(id);
 export const studyFor = (id:string) => studies.find(s=>s.id===id);
 export function studyPreset(s:Study):Preset {
   return {schema:1,component:s.id, params:Object.fromEntries(Object.entries(s.fields).map(([k,f])=>[k,f.value])),

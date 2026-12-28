@@ -26,7 +26,7 @@ export function wallPose(t:number,angle:number,drift:number,marks=defaults) {
 function Line({value,max,width,t,start,accent=false}:{value:string;max:number;width:number;t:number;start:number;accent?:boolean}) {
   const size=Math.min(max,width/Math.max(1,textWidth(value,1)));
   return <div style={{fontSize:size,whiteSpace:'pre',lineHeight:1.12,fontWeight:900,
-    color:accent?S.accent:'#fbfcfa',WebkitTextStroke:`${size*.023}px currentColor`}}>
+    color:accent?S.overlayAccent:'#fbfcfa',WebkitTextStroke:`${size*.023}px currentColor`}}>
     {Array.from(value).map((ch,i)=>{
       const at=start+i*.032,enter=p(t,at,at+.38);
       return <span key={i} style={{display:'inline-block',opacity:q(t,at,at+.14),

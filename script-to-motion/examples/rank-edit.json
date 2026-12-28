@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "component": "RankShift",
+  "params": {
+    "showTitle": 1, "showNotes": 1, "showResult": 0, "showSource": 0,
+    "title": "\u8054\u8d5b\u79ef\u5206", "unit": "\u5206", "start": "\u6625\u5b63", "end": "\u79cb\u5b63",
+    "one": "\u9752\u5c71", "two": "\u6d77\u6e2f", "three": "\u767d\u4e91", "four": "\u661f\u6cb3",
+    "before": "32,41,29,25", "after": "46,31,38,27", "source": "SRT / TXT"
+  },
+  "accent": "#52EAC1", "speed": 1, "format": "16:9", "curve": "Natural"
+}

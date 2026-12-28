@@ -1,6 +1,7 @@
 import {LanguageSwitch,useLanguage} from './i18n';
 import {motionIds} from '../packages/remotion/package.json';
 import {useEffect, useMemo, useRef, useState} from 'react';
+import {StylePicker,lastStyle,rememberStyle} from './StylePicker';
 import {Preview} from './Live';
 import {Export} from './Export';
 import {formats,curves,reflows,studyFor,type Format,type Curve} from '../src/studies';
@@ -13,6 +14,9 @@ import {RegionEditor,type LocalImage} from './RegionEditor';
 import {hasRegion,regionOf,regionKeys} from './region';
 import {Crop,FileUp,PanelsTopLeft} from 'lucide-react';
 import type gallery from './gallery.json';
+import {isDocumentary} from '../src/editorial/documentary';
+import {loadVideo} from './footage';
+import {Video} from 'lucide-react';
 
 const slots: Record<string, number> = {
   KeywordReveal:1, KeywordCaption:1, DockTitle:1, ChapterWindow:1, RegionLift:1, Focus:1,
@@ -53,9 +57,14 @@ export default function Editor({item, entries, config, close}: Props) {
   const {t,zh}=useLanguage();
   const spec = studioCatalog.find(s => s.id === item.id)!;
   const family = entries.filter(c => c.family === item.family);
-  const [start] = useState(() => readLink(spec, item.key, config));
+  const [start] = useState(() => {
+    const value=readLink(spec,item.key,config);
+    if(!config)value.preset.stylebook=lastStyle();
+    return value;
+  });
   const [draft, setDraft] = useState(start.preset);
   const [preset, setPreset] = useState(start.preset);
+  useEffect(()=>rememberStyle(preset.stylebook),[preset.stylebook]);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState(start.warning ?? '');
   const [files, setFiles] = useState<LocalImage[]>([]);
@@ -67,6 +76,7 @@ export default function Editor({item, entries, config, close}: Props) {
   const selectable=hasRegion(spec.id);
   const fileInput = useRef<HTMLInputElement>(null);
   const count = slots[spec.id];
+  const interview=isDocumentary(spec.id);
   const format=preset.format??'16:9';
   const [width,height]=formats[format];
   const [loop,setLoop]=useState(true);
@@ -120,6 +130,20 @@ export default function Editor({item, entries, config, close}: Props) {
   }
   async function choose(list:File[]){
     if(!list.length)return;
+    if(interview){
+      const id=++revision.current,url=URL.createObjectURL(list[0]);
+      setLoading(true);
+      try{
+        const video=await loadVideo(url);
+        if(id!==revision.current){URL.revokeObjectURL(url);return;}
+        setFiles([{url,name:list[0].name,w:video.videoWidth,h:video.videoHeight}]);
+        setNotice('');clock.replay();
+      }catch{
+        URL.revokeObjectURL(url);
+        if(id===revision.current)setNotice('Choose a playable local video.');
+      }finally{if(id===revision.current)setLoading(false);}
+      return;
+    }
     if(list.length!==count||list.some(f=>!['image/png','image/jpeg','image/webp'].includes(f.type))){
       setNotice(`Choose ${count} PNG, JPEG or WebP ${count===1?'image':'images'}.`);return;
     }
@@ -157,12 +181,13 @@ export default function Editor({item, entries, config, close}: Props) {
   }
   const inputProps = useMemo(() => {
     if (!files.length) return {preset};
+    if (interview) return {preset,footage:files[0]};
     const {w,h}=files[0];
     const region=regionOf(preset.params);
     const area=selectable?{source:{w,h},target:{x:w*region.x/100,y:h*region.y/100,w:w*region.w/100,h:h*region.h/100}}:undefined;
     const example = {id:'local', source:'Local', component: spec.id, params:preset.params, media:files.map(f=>f.url), mediaBase:'',area};
     return {preset: {...preset, example:example.id}, example};
-  }, [preset, files, spec, selectable]);
+  }, [preset, files, spec, selectable,interview]);
   async function copy(text: string, message: string) {
     try {await navigator.clipboard.writeText(text); setNotice(message);}
     catch {setNotice('Clipboard unavailable. Download the preset instead.');}
@@ -240,6 +265,24 @@ export default function Editor({item, entries, config, close}: Props) {
       <button className="icon" title={t('Reset settings')} onClick={() => {
         update(defaults(spec, item.key)); clearImages();setCompare(false);clock.seek(Math.round(spec.poster*fps));
       }}><RotateCcw size={16}/></button></div>
+      <StylePicker value={draft.stylebook} onChange={stylebook=>update({...draft,stylebook})}/>
+      {interview&&<div className="media">
+        <input hidden ref={fileInput} type="file" accept="video/*" onChange={e=>{
+          void choose(Array.from(e.target.files??[]));e.target.value='';
+        }}/>
+        <button disabled={loading} onClick={()=>fileInput.current?.click()}><Video size={16}/>
+          {t(loading?'Preparing…':files.length?'Replace video':'Choose video')}</button>
+        {!!files.length&&<button className="icon" title={t('Remove video')} onClick={clearImages}><X size={16}/></button>}
+        <button onClick={()=>jsonInput.current?.click()}><FileUp size={16}/>{t('Import JSON')}</button>
+        <input ref={jsonInput} hidden type="file" accept=".json,application/json" onChange={async e=>{
+          const file=e.target.files?.[0];e.target.value='';
+          if(!file)return;
+          try{update(importPreset(spec,preset,JSON.parse(await file.text())));setNotice('Settings loaded');}
+          catch{setNotice('Choose a valid preset or region for this motion.');}
+        }}/>
+        {files[0]&&<small className="fileName">{files[0].name} · {files[0].w} × {files[0].h}</small>}
+        <small>{t('Silent MP4 / GIF includes video. Alpha WebM, JSON, links and projects exclude it.')} {t('Short clips hold the last frame.')}</small>
+      </div>}
       {selectable&&<div className="selection">
         {media}
         <div className="coordinates"><Fields spec={spec} draft={draft} update={update} coordinates/></div>
@@ -256,6 +299,8 @@ export default function Editor({item, entries, config, close}: Props) {
           }}/>
         </div>
       </div>}
+      {!draft.stylebook&&<details className="legacyLooks">
+      <summary>{t('Accent')} · {t('Style presets')}</summary>
       <div className="looks" role="group" aria-label={t('Style presets')}>
         {looks.map(({name,...look})=><button key={name} aria-pressed={draft.accent===look.accent&&draft.speed===look.speed&&(draft.curve??'Natural')===look.curve}
           onClick={()=>{update({...draft,...look});if(!reduced())clock.replay();}}>
@@ -266,6 +311,7 @@ export default function Editor({item, entries, config, close}: Props) {
           style={{background:c.accent}} onClick={() => update({...draft,accent:c.accent})}>
           {draft.accent === c.accent && <Check size={16} strokeWidth={3}/>}</button>)}
       </div>
+      </details>}
       <div className="timing">
       <label>{t('Easing')}<select value={draft.curve??'Natural'} onChange={e=>update({...draft,curve:e.target.value as Curve})}>
         {curves.filter(c=>c!=='Linear'||studyFor(spec.id)).map(c=><option key={c} value={c}>{t(c)}</option>)}</select></label>

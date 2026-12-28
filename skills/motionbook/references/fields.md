@@ -1,6 +1,12 @@
 # Preset contract
 
-Use schema 1, the exact component ID, a complete `params` object, `accent` and numeric `speed`. Optional `format` and `curve` default to 16:9 and Natural. Get the live defaults with `node "$SKILL/scripts/shot.mjs" ID`. Values are integers unless stated otherwise. Text must be nonblank and single-line, with limits in UTF-16 code units.
+Use schema 1, the exact component ID, a complete `params` object, `accent` and numeric `speed`. Optional `format` and `curve` default to 16:9 and Natural. Run `node "$SKILL/scripts/shot.mjs" describe KEY` for live defaults, limits, options, overlay switches and usage. Numbers are integers unless decimals are specified. Text is nonblank and single-line unless optional or multiline; limits count UTF-16 code units. The shared gallery validator also checks relationships such as chart totals, time order, table shapes and screenshot bounds.
+
+A patch is a JSON object with any subset of `params`, `accent`, `stylebook`, `speed`, `format`, `curve`. Omitted values come from the chosen key or input preset. Set hidden fields too when providing a full preset. Unknown keys, invalid values and external `example` or `replacements` are rejected. A gallery URL must agree with its embedded component and chapter style. Use ChapterMarker-1 (number fill), -2 (keycap) or -3 (progress ring) as the key; the stored component is ChapterMarker and params.variant is 1, 2 or 3. The unsuffixed component starts at variant 1.
+
+Use a StyleBook ID such as `{"stylebook":"ember"}` or a link ending in `#Rise?style=ember`. The 32 IDs are in [the registry](https://github.com/krillinai/MotionBook/blob/main/src/core/stylebook.json). To use the original accent, remove `stylebook` from the full preset.
+
+## Original six IDs
 
 | ID | Parameters |
 | --- | --- |
@@ -15,7 +21,17 @@ Use schema 1, the exact component ID, a complete `params` object, `accent` and n
 - Speed: 0.5, 0.75, 1, 1.25, 1.5 or 2. At 30 fps, frame count is ceil(base frames / speed). Curve: Natural, Linear, Glide or Snap.
 - Accent: lime `#BCFC35`, ice `#75D9FF`, amber `#FFBE52`, mint `#52EAC1`, iris `#BEA4FF`, rose `#FF92C4`. Use uppercase.
 
-## Reproduce two briefs
+## Bilingual acceptance examples
+
+“&#x5b8c;&#x6210;&#x7387;&#x8fbe;&#x5230;87.5%” / “Completion reached 87.5%” → Rise, value 87.5, unit %. Use the original language for the label. “&#x4e03;&#x5c42; HBM” / “Seven HBM layers” → ChipExplode, label HBM, layers 7. The built-in layer count uses English. These examples assume the gallery styling except for the Chinese portrait example. Use fresh paths:
+
+```sh
+node "$SKILL/scripts/shot.mjs" list "Seven HBM layers"
+node "$SKILL/scripts/shot.mjs" Rise --patch "$SKILL/assets/completion-en.patch.json" --save presets/en.json --tsx src/en.tsx
+node "$SKILL/scripts/shot.mjs" ChipExplode --patch "$SKILL/assets/hbm.patch.json" --save presets/hbm.json --tsx src/hbm.tsx --render out/hbm.mp4
+```
+
+## Additional briefs
 
 “Make an editable mint portrait counter with a Chinese label for completion rate. Roll to 87.5% in 1.5 seconds and hold for the rest of the three-second clip.” One metric → [Rise](../assets/rise-zh.json), 90 frames. The preset uses standard JSON Unicode escapes for the label. Check that the rendered frame shows three Chinese characters above the percentage.
 

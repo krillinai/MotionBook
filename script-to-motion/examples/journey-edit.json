@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "component": "ChapterMarker",
+  "params": {"title":"\u5236\u4f5c","rank":2,"total":5,"variant":1},
+  "accent": "#52EAC1",
+  "speed": 1,
+  "format": "16:9",
+  "curve": "Natural"
+}

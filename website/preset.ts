@@ -3,6 +3,7 @@ import {hasRegion,readRegion} from './region';
 import {chapterStyles} from '../discovery';
 import {formats} from '../src/studies';
 
+import {paletteFor} from '../src/core/stylebook';
 import {demos} from './demo';
 
 const examples: Record<string, Preset['params']> = {
@@ -33,6 +34,10 @@ export function defaults(spec: Spec, key: string) {
 export function readLink(spec: Spec, key: string, config?: string): {preset:Preset;warning?:string} {
   const preset = defaults(spec, key);
   if (!config) return {preset};
+  if(config.startsWith('style=')){
+    const style=paletteFor(config.slice(6));
+    if(style)return {preset:{...preset,stylebook:style.id}};
+  }
   try {
     return {preset:importPreset(spec,preset,JSON.parse(decodeURIComponent(config)))};
   } catch { return {preset, warning: 'Invalid link. Default settings restored.'}; }
@@ -44,9 +49,10 @@ export function importPreset(spec:Spec,current:Preset,value:Preset|Preset['param
     validate(next);
     return next;
   }
-  const {component,schema,params,accent,speed,format,curve}=value as Preset;
+  const {component,schema,params,accent,speed,format,curve,stylebook}=value as Preset;
   if((component!==undefined&&component!==spec.id)||(schema!==undefined&&schema!==1))throw Error('Invalid preset format.');
-  const next:Preset={component:spec.id,schema:1,params:upgradeParams(spec,params),accent,speed,format,curve};
+  const next:Preset={component:spec.id,schema:1,params:upgradeParams(spec,params),accent,speed,format,curve,
+    ...(stylebook===undefined?{}:{stylebook})};
   validate(next);
   return next;
 }

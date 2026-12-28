@@ -1,0 +1,11 @@
+1
+00:00:00,000 --> 00:00:03,000
+Completion reached 87.5%
+
+2
+00:00:03,000 --> 00:00:09,400
+Seven HBM layers
+
+3
+00:00:09,400 --> 00:00:12,600
+From prototype to production

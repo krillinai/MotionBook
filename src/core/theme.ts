@@ -10,7 +10,8 @@ export const defaultPalette = {
   body: '"PingFang SC", "Noto Sans CJK SC", sans-serif',
   mono: 'Menlo, monospace',
 };
-export type Palette = Partial<typeof defaultPalette>;
+export type Palette = Partial<typeof defaultPalette> & {stylebook?:string;series1?:string;series2?:string;series3?:string;
+  canvas?:string;foreground?:string;surface?:string;overlayAccent?:string};
 
 export function blend(a:string,b:string,amount:number){
   return '#'+[1,3,5].map(i=>{
@@ -37,6 +38,7 @@ export function themeVars(palette: Palette) {
 }
 const token = (k: keyof typeof defaultPalette) => `var(--mb-${k}, ${defaultPalette[k]})`;
 export const S = {
+  overlayAccent: `var(--mb-overlayAccent, ${token('accent')})`,
   bg: token('bg'),
   ink: token('ink'),
   dark: token('bar'),

@@ -1,6 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {Preset, Spec} from './registry/catalog';
+import {scenePalette} from './core/stylebook';
 import {S,themeVars} from './core/theme';
 import {countState} from './charts/Data';
 import {q} from '../motion';
@@ -9,8 +10,9 @@ import {q} from '../motion';
 export function StackedScene({preset,spec}:{preset:Preset;spec:Spec}) {
   const t=useCurrentFrame()/useVideoConfig().fps;
   const {height:h}=useVideoConfig();
-  const {params:p,accent}=preset;
-  const common={...themeVars({accent}),background:S.bg,color:S.ink,fontFamily:S.body};
+  const {params:p}=preset;
+  const palette=scenePalette(preset),accent=palette.accent!;
+  const common={...themeVars(palette),background:S.bg,color:S.ink,fontFamily:S.body};
   if(spec.id==='ChapterMarker')return <AbsoluteFill style={common}>{spec.draw(p)}</AbsoluteFill>;
   if(spec.id==='StarGain'){
     const {count,open}=countState(t,0,+p.value,+p.roll/1000);
@@ -34,7 +36,7 @@ export function StackedScene({preset,spec}:{preset:Preset;spec:Spec}) {
           const start=values.slice(0,i).reduce((s,n)=>s+n,0);
           const angle=(start+v/2)*Math.PI/50-Math.PI/2,offset=i===pick?28*focus:0;
           const span=Math.max(0,Math.min(v,100*q(t,.15,1.57)-start)-.38);
-          return <circle key={i} r={r} stroke={i===pick?accent:i===(pick+1)%3?S.line:S.muted} strokeWidth="46"
+          return <circle key={i} r={r} stroke={i===pick?accent:i===(pick+1)%3?palette.series1??S.line:palette.series2??S.muted} strokeWidth="46"
             fill="none" pathLength="100" strokeDasharray={`${span} 101`}
             transform={`translate(${offset*Math.cos(angle)} ${offset*Math.sin(angle)}) rotate(${start*3.6-90})`}/>;
         })}

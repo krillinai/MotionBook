@@ -1,6 +1,6 @@
 # From a MotionBook preset to a Remotion video
 
-Choose one of the first five motions in **All** or [Chart Focus](https://krillinai.github.io/MotionBook/#Orbit) in the [playground](https://krillinai.github.io/MotionBook/). Edit the shot and click **Remotion project** next to **Settings**. Extract the ZIP into an empty folder. With Node.js 24 and npm, run:
+Choose any motion, such as [Chart Focus](https://krillinai.github.io/MotionBook/#Orbit), in the [playground](https://krillinai.github.io/MotionBook/). Edit the shot and click **Remotion project** next to **Settings**. Extract the ZIP into an empty folder. With Node.js 24 and npm, run:
 
 ```sh
 npm install
@@ -51,6 +51,8 @@ npx --no-install remotion render src/Orbit.tsx Orbit out/chart.mp4 --muted
 
 The CLI reads the URL locally. It writes a standalone TSX entry containing the preset, without editing the host root or configuration. It refuses to replace an existing file. Pass a new output path to keep multiple versions. The motion ID remains the composition ID. A bare ID uses the current gallery example; a preset keeps your own settings.
 
+Run `npx --no-install motionbook list` for all 99 keys. Here are six examples:
+
 | Motion | ID | Frames at 1× | Editable fields |
 | --- | --- | ---: | --- |
 | [Chapter Fan](https://krillinai.github.io/MotionBook/#Folio) | Folio | 108 | Title, chapter number, total chapters |
@@ -60,7 +62,7 @@ The CLI reads the URL locally. It writes a standalone TSX entry containing the p
 | [Exploded Layers](https://krillinai.github.io/MotionBook/#ChipExplode) | ChipExplode | 192 | Chip label, 3–9 layers, optional secondary label |
 | [Chart Focus](https://krillinai.github.io/MotionBook/#Orbit) | Orbit | 120 | Three labels, two percentages, focus index (0, 1 or 2). The third share is the remainder. |
 
-The composition follows the preset's aspect ratio, accent, easing and speed. Duration is rounded up to the next whole frame. Supported sizes are 1920×1080, 1080×1920 and 1080×1080.
+The composition follows the preset's aspect ratio, StyleBook palette or accent, easing and speed. Duration is rounded up to the next whole frame. Supported sizes are 1920×1080, 1080×1920 and 1080×1080.
 
 ## Use an existing root
 

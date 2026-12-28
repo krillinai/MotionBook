@@ -1,0 +1,9 @@
+1
+00:00:00,400 --> 00:00:04,900
+&#x6392;&#x540d;&#x53d8;&#x5316;&#xff1a;&#x8054;&#x8d5b;&#x79ef;&#x5206;&#xff08;&#x5206;&#xff09;&#x6625;&#x5b63;&#x81f3;&#x79cb;&#x5b63;&#xff1b;
+&#x9752;&#x5c71; 32&#x81f3;46&#xff0c;&#x6d77;&#x6e2f; 41&#x81f3;31&#xff0c;&#x767d;&#x4e91; 29&#x81f3;38&#xff0c;&#x661f;&#x6cb3; 25&#x81f3;27
+
+2
+00:00:05,100 --> 00:00:09,100
+Rank changes: League points (pts) Spring to Fall;
+Hills 32 to 46, Port 41 to 31, Cloud 29 to 38, River 25 to 27

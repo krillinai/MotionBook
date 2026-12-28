@@ -1,0 +1,20 @@
+{
+  "name": "motionbook-script-to-motion",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "postinstall": "npm run build",
+    "test": "node --test test/*.test.mjs",
+    "verify": "node test/verify.mjs"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.515",
+    "@remotion/renderer": "4.0.515",
+    "esbuild": "0.27.2",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "remotion": "4.0.515",
+    "three": "0.180.0"
+  }
+}

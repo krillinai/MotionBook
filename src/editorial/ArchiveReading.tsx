@@ -8,7 +8,7 @@ import type {Params} from '../registry/catalog';
 
 type Props={data:Params; marks?:number[]};
 const stage:React.CSSProperties={position:'absolute',inset:0,perspective:2400,fontFamily:S.body,
-  background:'radial-gradient(ellipse at 46% 40%,#273332,#101615 58%,#090d0d)',color:S.ink};
+  background:'var(--mb-canvas, radial-gradient(ellipse at 46% 40%,#273332,#101615 58%,#090d0d))',color:S.ink};
 const paper:React.CSSProperties={position:'absolute',width:620,height:820,left:650,top:130,color:'#18211e',
   background:'linear-gradient(102deg,#c3cac8 0%,#f4f6f4 7%,#e4e9e6 93%,#cfd7d3)',
   boxShadow:'1px 3px #9ca6a2,2px 6px #dfe6e3,0 23px 55px #0006'};
@@ -65,7 +65,7 @@ export function ListExpand({data:d,marks}:Props){
     return <div key={i} style={{position:'absolute',left:505,top:474+start*(1-pull)+finish*pull,width:910,height:132,
       display:'flex',alignItems:'center',paddingLeft:68,borderTop:'2px solid #afc6be40',fontWeight:600,
       fontSize:fit(name,785,66),opacity:keep?1:.72*(1-pull),transform:`scale(${1+.24*pull})`,
-      background:keep?'linear-gradient(98deg,#30403e,#192322)':'transparent',boxShadow:keep?`0 ${pull*18}px 38px #0004`:'none'}}>
+      background:keep?'var(--mb-surface, linear-gradient(98deg,#30403e,#192322))':'transparent',boxShadow:keep?`0 ${pull*18}px 38px #0004`:'none'}}>
       {keep&&<div style={{position:'absolute',left:0,width:9,height:'100%',background:S.accent,transform:`scaleY(${light})`}}/>}{name}
     </div>;
   })}</div>;

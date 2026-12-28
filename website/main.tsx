@@ -11,6 +11,9 @@ const Live=lazy(()=>import('./Live'));
 const Compare=lazy(()=>import('./Live').then(m=>({default:m.Compare})));
 import './style.css';
 import './collections.css';
+import './reel.css';
+import {AgentInstall} from './AgentInstall';
+const Showreel=lazy(()=>import('./Showreel'));
 
 const Editor = lazy(() => import('./Editor'));
 const repo = 'https://github.com/krillinai/MotionBook';
@@ -39,7 +42,7 @@ function Card({item,saved,toggle,play}:{item:Entry;saved:boolean;toggle:()=>void
   const ref=useRef<HTMLElement>(null);
   const study=studyFor(item.id);
   // Show the stepped edge before it crosses the word.
-  const demo=demos[item.key];
+  const demo=demos[item.key]??(!item.asset&&!study?{}:undefined);
   const art=study&&studyPreset(study);
   if(art&&demo)Object.assign(art.params,demo);
   const poster=Math.round((item.key==='Traverse'?1.05:study?.poster??0)*30);
@@ -88,6 +91,7 @@ function App() {
   const [category,setCategory]=useState<Category>('All');
   const [saved, setSaved] = useState(savedKeys);
   const [view,setView]=useState<View>(currentView);
+  const gallery=useRef<HTMLDivElement>(null);
   function navigate(next:View) {
     const url=new URL(location.href);
     if(next==='Gallery')url.searchParams.delete('view');
@@ -95,6 +99,7 @@ function App() {
     history.replaceState(null,'',url);
     setView(next); setCategory('All'); setQuery('');
     start(reduced()?'':collections.All[0].key);
+    if(next==='Gallery')requestAnimationFrame(()=>gallery.current?.scrollIntoView({behavior:reduced()?'instant':'smooth'}));
   }
   const onlySaved=view==='Saved';
   const words=query.trim().toLowerCase();
@@ -146,6 +151,13 @@ function App() {
         <a href={repo} target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={18}/><span>GitHub</span></a></div>
     </div></header>
     <main className="wrap">
+      {view==='Gallery'&&<>
+        <Suspense fallback={<div className="reel loading">{t('Loading preview...')}</div>}>
+          <Showreel blocked={!!selected}/>
+        </Suspense>
+        <AgentInstall/>
+      </>}
+      <div className="shelf" ref={gallery}>
       <div className="heading">
         <h1>{t(onlySaved?'Saved motions':view==='Compare'?'Compare motions':words?'Search results':category==='All'?'All motions':category)}{view!=='Compare'&&<sup>{matching.length}</sup>}</h1>
         {view!=='Compare'&&<div className="search"><Search size={18}/><input ref={search} aria-label={t('Search motions')} placeholder={t('Search motions')} value={query} onChange={e=>setQuery(e.target.value)}
@@ -164,6 +176,7 @@ function App() {
       <div className={showcase?'grid signature':'grid'}>{matching.map(item=><Card key={item.key} item={item} saved={saved.includes(item.key)} toggle={()=>toggle(item.key)} play={{active,start,rate,loop,blocked:!!selected}}/>)}</div>
       {!matching.length&&<div className="empty">{t(onlySaved&&!saved.length?'No saved motions yet':'No matching motions')}
         <button onClick={()=>navigate('Gallery')}>{t('Show all motions')}</button></div>}</>}
+      </div>
     </main>
     <dialog ref={dialog} aria-label={selected&&t(selected.name)} onCancel={e => {e.preventDefault(); close();}}
       onClick={e => {if (e.target === dialog.current) close();}}>

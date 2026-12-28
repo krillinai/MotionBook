@@ -134,12 +134,12 @@ export function KeywordCaption({
   const position=compact?(lower?{bottom:video.height*.115}:{top:'50%',transform:'translateY(-50%)'}):{top:y};
   return <div style={{position:'absolute',left:0,width,...position,display:'flex',justifyContent:'center',zIndex:50}}>
     <div style={{maxWidth:room+64,boxSizing:'border-box',background:lower?'rgba(9,12,10,.94)':'transparent',
-      borderRadius:16,fontSize,fontWeight:700,lineHeight:1.43,color:'#fff',padding:'5px 30px 19px',
+      borderRadius:16,fontSize,fontWeight:700,lineHeight:1.43,color:lower?'#fff':'var(--mb-foreground, #fff)',padding:'5px 30px 19px',
       whiteSpace:'pre-wrap',textAlign:'center',textWrap:'balance',overflowWrap:'anywhere'}}>
       {parts.map(({prefix,word,at},i)=>{
         const stroke=q(t,at,at+.23);
         return <React.Fragment key={i}>{prefix}<span style={{display:'inline-block',position:'relative',
-          color:t>=at?S.accent:'inherit',whiteSpace:'pre'}}>
+          color:t>=at?(lower?S.overlayAccent:S.accent):'inherit',whiteSpace:'pre'}}>
           {word}
           <span style={{position:'absolute',left:0,bottom:-Math.max(6,fontSize*.078),height:Math.max(5,fontSize*.078),width:'100%',
             borderRadius:fontSize*.04,background:S.accent,transformOrigin:'left',transform:`scaleX(${stroke})`}}/>

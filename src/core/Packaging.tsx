@@ -22,7 +22,7 @@ export function ProjectTag({ rank, children, value, style }: {
   return (
     <div style={{
       display: 'flex', alignItems: 'center', whiteSpace: 'nowrap', overflow: 'hidden',
-      background: S.dark, color: '#fff', fontWeight: 900, fontSize: 44,
+      background: S.dark, color: 'var(--mb-foreground, #fff)', fontWeight: 900, fontSize: 44,
       height: tag.height, gap: tag.gap, paddingRight: 34, boxSizing: 'border-box',
       ...(numbered ? { borderRadius: tag.radius } : { ...focusNote, paddingLeft: 24 }),
       ...style,

@@ -1,23 +1,42 @@
 # Install and run
 
-Use Node.js 24 and npm. From the [MotionBook source](https://github.com/krillinai/MotionBook) root, use the skill in place:
+Use Node.js 24 and npm. Start in the MotionBook checkout containing this skill and `packages/remotion/audit.mjs`. The published v0.2.0 tag and older project archives only support six motions. Use the current main branch or a matching project archive.
 
 ```sh
-SKILL="$PWD/skills/motionbook"
+CHECKOUT="$PWD"
+SKILL="$CHECKOUT/skills/motionbook"
 node "$SKILL/scripts/prepare.mjs" ../motionbook-host
 cd ../motionbook-host
-node "$SKILL/scripts/shot.mjs" Rise
+node "$SKILL/scripts/shot.mjs" list "Completion reached 87.5%"
+node "$SKILL/scripts/shot.mjs" describe ChapterMarker-2
+node "$SKILL/scripts/shot.mjs" Rise --patch "$SKILL/assets/completion-en.patch.json" --save presets/completion.json --tsx src/completion.tsx
 ```
 
-For project discovery in Codex, copy the whole `skills/motionbook` folder into the target project's `.agents/skills/` directory, then start a new session and invoke `$motionbook`. In another agent, use its skill directory. Set `SKILL` to the absolute path of that copy before changing directories. For a detached skill, pass the checkout or a local archive explicitly, **choosing one**:
+The new host contains a local `motionbook.tgz`, pinned React/Remotion dependencies, CLI, TypeScript, manifest and lockfile. Keep them together. The source build runs npm ci and npm pack in a temporary copy, preserving the checkout. Use a new host directory under an existing parent. npm needs network or a populated cache. On a cache permission error, set `npm_config_cache="$(mktemp -d)"` as a prefix to the prepare command with a **new** host name. To retry just the host install, run `npm install --include=dev` inside the host if it already has the archive and manifest.
+
+## Install for an agent
+
+From this checkout, copy the skill to a project for Codex discovery. Use a project with no existing motionbook skill. Restart the agent session and invoke `$motionbook`. Another agent can use its own skills directory. A detached skill needs either this checkout or a matching local archive.
 
 ```sh
-node "$SKILL/scripts/prepare.mjs" my-host ../MotionBook
-node "$SKILL/scripts/prepare.mjs" my-host ./extracted-project/motionbook.tgz
+CHECKOUT="$PWD"
+PROJECT="$CHECKOUT/../my-project"
+mkdir -p "$PROJECT/.agents/skills"
+cp -R "$CHECKOUT/skills/motionbook" "$PROJECT/.agents/skills/"
+SKILL="$PROJECT/.agents/skills/motionbook"
+node "$SKILL/scripts/prepare.mjs" "$PROJECT/host" "$CHECKOUT"
+cd "$PROJECT/host"
+node "$SKILL/scripts/shot.mjs" list
 ```
 
-Use a new directory under an existing parent. The second command accepts the archive from an extracted **Remotion project** ZIP in the [playground](https://krillinai.github.io/MotionBook/). An extracted project with `npm install` already completed also works directly as the host. Run `shot.mjs` from its root.
+For archive installation, substitute an absolute path to the matching `motionbook.tgz` for the **last** argument to prepare. A matching extracted Remotion project ZIP after `npm install` can serve as a host. Verify the installed version by running `list` (99 keys, 97 component IDs). Do not request MotionBook from the npm registry.
 
-The source path builds in a temporary copy with `npm ci` and `npm pack`. Both paths install MotionBook from `file:./motionbook.tgz`. Keep that archive with the host and its lockfile; never request MotionBook from the npm registry. The host uses React and React DOM 19.2.4, Remotion and its CLI 4.0.515, Three.js 0.180.0, TypeScript and React types. npm needs network or a populated cache. On a cache permissions error, set `npm_config_cache` to a writable temporary directory for that invocation. If the host manifest and archive were already created, retry `npm install --include=dev` inside that host.
+## Preview and render
 
-Rendering may download a browser. To use installed Chrome, append `--browser "/path/to/chrome"` to the render command. Use a host with fonts for the chosen language; fonts are not embedded. ChipExplode falls back to a flat view without WebGL 2. [Remotion licensing](https://www.remotion.dev/docs/license) is separate from MotionBook's MIT license.
+From the first host, run `npx --no-install remotion studio src/completion.tsx` or:
+
+```sh
+node "$SKILL/scripts/shot.mjs" presets/completion.json --tsx src/render.tsx --render out/completion.mp4
+```
+
+Rendering may download a browser. To use installed Chrome, append `--browser "/path/to/chrome"`. Fonts are supplied by the host. The helper requests ANGLE for WebGL shots. For a frame audit, run `node "$CHECKOUT/packages/remotion/audit.mjs" audit` from the host after `npm ci` in the checkout. [Remotion licensing](https://www.remotion.dev/docs/license) is separate from MotionBook's MIT license.

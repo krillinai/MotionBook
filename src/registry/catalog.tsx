@@ -1,6 +1,9 @@
 import React from 'react';
+import {documentaries,isDocumentary} from '../editorial/documentary';
+import {Documentary} from '../editorial/DocumentaryArt';
 import {textWidth} from '../../motion';
 import { AbsoluteFill, Freeze, Img, OffthreadVideo, useCurrentFrame, useVideoConfig } from 'remotion';
+import {paletteFor,scenePalette,overlayAccent} from '../core/stylebook';
 import {StudyArt} from '../StudyArt';
 import {curves, ease, formats, reflows, studies, studyFor, studyPreset, type Curve, type Format} from '../studies';
 import {StackedScene} from '../StackedScene';
@@ -97,6 +100,9 @@ export type MotionMeta = {
 };
 
 export const motionMeta: Record<string, MotionMeta> = {
+  DistanceScale:{usage:'Compare distances',description:'Plot a distance interval and the farthest point on one ruler.',adaptation:'Use one unit and 0 ≤ low < high ≤ limit.',tags:['distance','range','scale','ruler','\u7eaa\u5f55\u7247','\u53e3\u64ad','\u533a\u95f4','\u8ddd\u79bb','\u6807\u5c3a']},
+  JourneyPath:{usage:'Trace a journey',description:'Connect a departure and arrival with a moving marker.',adaptation:'The arc shows direction, not geography or scale.',tags:['route','trajectory','journey','\u7eaa\u5f55\u7247','\u53e3\u64ad','\u8d77\u70b9','\u7ec8\u70b9','\u8def\u7ebf','\u8f68\u8ff9']},
+  SpeakerProfile:{usage:'Introduce a speaker',description:'Reveal a name, role and note over an interview.',adaptation:'Position is the speaker side. Use a line break for a deliberate name split.',tags:['documentary','lower third','interview','\u53e3\u64ad','\u4eba\u7269\u4ecb\u7ecd','\u4eba\u540d\u6761']},
   MotionWall: { usage: 'Move between a clip and a collection', description: 'Pull a playing clip into a tilted wall, then return it to full screen.', adaptation: 'Keep the same subject playing. Background tiles may repeat and do not indicate quantity.', tags: ['tilted gallery','media wall','continuous zoom'] },
   PageTurn: { usage: 'Review selected pages', description: 'Flip through selected page numbers and hold on the last one.', adaptation: 'Use ascending page numbers and a matching image for each page when citing evidence.', tags: ['archive reading','page turn','book'] },
   ListExpand: { usage: 'Adjacent list entries', description: 'Pull two neighboring entries out of a list without reordering them.', adaptation: 'Keep the original order and do not add ranks.', tags: ['archive reading','list','neighbors'] },
@@ -273,7 +279,8 @@ function Signal({ name, index = 0 }: { name: string; index?: number }) {
     <AbsoluteFill
       style={{
         ...center,
-        background: ['#152325', '#1d2233', '#242d1b', '#29241e'][index % 4],
+        backgroundColor:`var(--mb-surface, ${['#152325', '#1d2233', '#242d1b', '#29241e'][index % 4]})`,
+        color:'var(--mb-foreground, inherit)',
         containerType: 'inline-size',
       }}
     >
@@ -286,7 +293,7 @@ function Signal({ name, index = 0 }: { name: string; index?: number }) {
             key={j}
             fill="none"
             stroke={
-              j % 4 === 0 ? S.accent : ['#75D9FF', '#9faaff', '#b8db9a', '#ffbe52'][index % 4]
+              j % 4 === 0 ? S.accent : `var(--mb-series1, ${['#75D9FF', '#9faaff', '#b8db9a', '#ffbe52'][index % 4]})`
             }
             strokeWidth={2}
             opacity={0.35 + j / 34}
@@ -1141,6 +1148,7 @@ export const catalog: Spec[] = [
 
 export type Preset = {
   schema: 1;
+  stylebook?: string;
   format?: Format;
   curve?: Curve;
   example?: string;
@@ -1195,7 +1203,8 @@ function StudyScene({preset}:{preset:Preset}) {
 
 // Keep the published library index stable; studies are live, without GIF assets.
 export const studioCatalog: Spec[] = [...studies.map(s => ({...s, draw:(params:Params) =>
-  <StudyScene preset={{...studyPreset(s),params}}/>})), ...catalog];
+  <StudyScene preset={{...studyPreset(s),params}}/>})), ...catalog,
+  ...documentaries.map(s=>({...s,draw:(params:Params)=><Documentary preset={{schema:1,component:s.id,params,accent:colors[2].accent,speed:1}} seconds={s.seconds}/>}))];
 
 export function initial(spec: Spec, example?: Example): Preset {
   const study=studyFor(spec.id);
@@ -1207,7 +1216,7 @@ export function initial(spec: Spec, example?: Example): Preset {
     params:
       example ? upgradeParams(spec,example.params) :
       Object.fromEntries(Object.entries(spec.fields).map(([k, f]) => [k, f.value])),
-    accent: colors[0].accent,
+    accent: colors[isDocumentary(spec.id)?2:0].accent,
     speed: 1,
   };
 }
@@ -1238,6 +1247,7 @@ export function validate(input: Preset, example?: Example) {
   if (
     !spec ||
     input.schema !== 1 ||
+    (input.stylebook !== undefined && !paletteFor(input.stylebook)) ||
     (input.curve !== undefined && !curves.includes(input.curve)) ||
     (input.format !== undefined && (typeof input.format !== 'string' || !Object.hasOwn(formats,input.format))) ||
     !colors.some((c) => c.accent === input.accent) ||
@@ -1258,6 +1268,9 @@ export function validate(input: Preset, example?: Example) {
   if (spec.id==='Folio' && +params.rank>+params.total) throw Error('Chapter cannot exceed the total.');
   if (spec.id==='Orbit' && +params.a + +params.b >= 100) throw Error('Leave at least 1% for the third share.');
   validateExplanation(spec.id,params);
+  if(spec.id==='DistanceScale'&&!(+params.low<+params.high&&+params.high<=+params.limit))throw Error('Check distances: low < high ≤ farthest.');
+  if(spec.id==='JourneyPath'&&String(params.from).trim()===String(params.to).trim())throw Error('Choose distinct endpoints.');
+  if(spec.id==='SpeakerProfile'&&String(params.name).trim().split(/\r?\n/).length>2)throw Error('Use at most two lines for the name.');
   if(spec.id==='KeywordReveal' && textWidth(String(params.lead)+params.keyword,1)>20)
     throw Error('The combined width of the lead-in and keyword cannot exceed 20 full-width characters.');
   if(spec.id==='GitHubTrendOpening') rankingData(String(params.rows));
@@ -1295,8 +1308,10 @@ export function Composition({
   example,
   still = false,
   playing = true,
+  transparent = false,
 }: {
   preset: Preset;
+  transparent?: boolean;
   example?: Example;
   still?: boolean;
   playing?: boolean;
@@ -1304,6 +1319,8 @@ export function Composition({
   const spec = validate(preset, example);
   const frame = useCurrentFrame();
   if (studyFor(spec.id)) return <StudyScene preset={preset}/>;
+  const style=paletteFor(preset.stylebook);
+  if (isDocumentary(spec.id)) return <Documentary preset={style?{...preset,accent:overlayAccent(style)}:preset} seconds={spec.seconds} transparent={transparent}/>;
   const params=upgradeParams(spec,preset.params);
   const input=example && {
     ...example,
@@ -1316,10 +1333,10 @@ export function Composition({
   };
   const scene=spec.draw(params,input);
   const original = !preset.format || preset.format==='16:9' || !reflows(spec.id)
-    ? <Frame palette={{accent:preset.accent}} fit={!!preset.format}>{scene}</Frame>
+    ? <Frame palette={scenePalette(preset)} fit={!!preset.format}>{scene}</Frame>
     : ['StarGain','ChapterMarker','ShareRing'].includes(spec.id)
       ? <StackedScene spec={spec} preset={{...preset,params}}/>
-      : <CompactScene spec={spec} params={params} accent={preset.accent} media={!!example?.media.length}
+      : <CompactScene stylebook={preset.stylebook} spec={spec} params={params} accent={preset.accent} media={!!example?.media.length}
           backdrop={spec.id==='KeywordReveal' && input ? <Footage input={input}/> : null}>{scene}</CompactScene>;
   if (!preset.curve || preset.curve==='Natural' || preset.curve==='Linear') return original;
   const last=Math.round(spec.seconds*fps)-1;

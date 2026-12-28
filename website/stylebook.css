@@ -1,0 +1,14 @@
+.stylebook {margin:12px 0 18px;font-size:13px}
+.stylebook>div:first-child {display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.stylebook span {color:var(--muted)}
+.stylebook>div:first-child button {margin-left:auto;min-height:24px;border-radius:5px;padding:2px 7px}
+.stylebook>div:first-child button:is(:hover,[aria-pressed=true]) {background:#e8eae5}
+.stylebookGrid {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}
+.stylebookGrid button {height:29px;padding:0;overflow:hidden;border-radius:6px;justify-content:center;position:relative}
+.stylebookGrid button::after {content:"";position:absolute;inset:0;border:1px solid #12191624;border-radius:inherit}
+.stylebookGrid i {display:grid;place-items:center;width:15px;height:15px;border-radius:50%}
+.legacyLooks {font-size:13px;color:var(--muted);margin:0 0 14px}
+.legacyLooks summary {cursor:pointer}
+.stylebookGrid button:hover {outline:1px solid var(--muted);outline-offset:1px}
+.stylebookGrid button[aria-pressed=true] {outline:2px solid var(--ink);outline-offset:2px}
+.stylebookGrid button:focus-visible {outline:2px dashed var(--ink);outline-offset:2px}

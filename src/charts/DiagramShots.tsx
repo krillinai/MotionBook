@@ -48,7 +48,7 @@ export const AreaLayers=sheet([.08,1.3,2.54,3.96],(c,d,k,hi)=>{
   text(c,d.start,X(0),925,43,424,study.muted,'left');
   text(c,d.end,X(11),925,43,424,study.muted,'right');
   series.forEach((a,j)=>{
-    const r=k(j,1.04),clr=[study.line,study.muted,hi.accent][j],y=375+j*124;
+    const r=k(j,1.04),clr=hi.series?.[2-j]??[study.line,study.muted,hi.accent][j],y=375+j*124;
     c.save();c.beginPath();c.rect(X(0),Y(max)-1,1051*(j?r:.18+.82*r),594);c.clip();
     c.beginPath();base.forEach((b,i)=>c.lineTo(X(i),Y(b)));
     for(let i=11;i>=0;i--)c.lineTo(X(i),Y(base[i]+a[i]));

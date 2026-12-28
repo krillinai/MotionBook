@@ -1,0 +1,11 @@
+1
+00:00:00,000 --> 00:00:07,300
+My name is Mei Chen, a photographer, tracking migration
+
+2
+00:00:07,300 --> 00:00:16,233
+Survey range is 3.5 to 6 km, up to 18 km
+
+3
+00:00:16,233 --> 00:00:23,733
+The expedition traveled from Lima to Cusco

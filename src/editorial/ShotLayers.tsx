@@ -42,7 +42,7 @@ export function EvidenceBoundary({box,boundary,marks=[],children,source}:{box:Re
     <AbsoluteFill style={{transformOrigin:'0 0',transform:`translate(${left-x*scale}px,${top-y*scale}px) scale(${scale})`}}>
       {source?<div style={{position:'absolute',left:dx,top:dy,width,height}}>{children}</div>:children}
       <div style={{position:'absolute',left:x,top:y,width:w,height:h,borderRadius:9*focus,
-        boxShadow:`0 0 0 2500px rgba(16,19,16,${.55*focus+.45*lift})`}}/>
+        boxShadow:`0 0 0 2500px ${S.bg}`,opacity:.55*focus+.45*lift}}/>
     </AbsoluteFill>
     <Locator box={[left/1920,top/1080,w*scale/1920,h*scale/1080]} amount={focus*(1-lift)}/>
     <div style={{position:'absolute',left:1160,top:468,width:640,height:2,background:S.dark,transformOrigin:'left',
@@ -63,7 +63,7 @@ export function EvidenceBoundary({box,boundary,marks=[],children,source}:{box:Re
 export function EvidenceDates({dates,reveal=.8,children}:{dates:DatePair;reveal?:number;children:ReactNode}) {
   const {fps}=useVideoConfig(),t=useCurrentFrame()/fps;
   const enter=q(t,-.12,.32),trace=q(t,.16,reveal),show=q(t,reveal-.08,reveal+.24);
-  return <AbsoluteFill style={{background:'#101514',fontFamily:S.body,color:'#f5f6f1'}}>
+  return <AbsoluteFill style={{background:'var(--mb-canvas, #101514)',fontFamily:S.body,color:'var(--mb-foreground, #f5f6f1)'}}>
     <div style={{position:'absolute',left:542,top:98,width:1312,height:738,overflow:'hidden',
       boxShadow:'0 14px 48px #0004',transform:`translateX(${14*(1-enter)}px)`}}>{children}</div>
     <svg width={1920} height={1080} style={{position:'absolute'}}>

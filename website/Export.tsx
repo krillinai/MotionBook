@@ -4,12 +4,13 @@ import {Download,FileDown,X} from 'lucide-react';
 import {fps,type Preset,type Example} from '../catalog';
 import {formats,type Format} from '../src/studies';
 import type {FileType} from './render';
+import {isDocumentary} from '../src/editorial/documentary';
 
 // Only offer alpha where the artwork has a single removable backdrop.
 const overlays=new Set(['Rise','Folio','Orbit','Aftertype','Typeset','Signal','Relief','StarGain','ShareRing']);
 
 type Props={
-  scene:{preset:Preset;example?:Example};frames:number;disabled:boolean;
+  scene:{preset:Preset;example?:Example;footage?:import('./footage').Footage};frames:number;disabled:boolean;
   busy:boolean;setBusy:(busy:boolean)=>void;all:boolean;
 };
 export function Export({scene,frames,disabled,busy,setBusy,all}:Props){
@@ -75,7 +76,7 @@ export function Export({scene,frames,disabled,busy,setBusy,all}:Props){
     {download&&<a href={download} download={filename} className="icon" title={t('Download again')}><FileDown size={17}/></a>}
     <select aria-label={t('Export format')} title={`${width*scale} × ${height*scale} · ${fps*scale} fps`} value={type} onChange={e=>setType(e.target.value as FileType)}>
       <option value="mp4">MP4</option>
-      {overlays.has(component)&&<option value="webm">{t('WebM (alpha)')}</option>}
+      {(overlays.has(component)||isDocumentary(component))&&<option value="webm">{t('WebM (alpha)')}</option>}
       <option value="gif">{all?'GIF':`GIF · ${width/2}×${height/2}`}</option>
     </select>
     <button className="primary" disabled={disabled} title={all?t('Export all formats as ZIP'):undefined} onClick={start}><Download size={16}/>{t(all?'Export all':'Export')}</button>

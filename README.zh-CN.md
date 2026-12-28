@@ -6,7 +6,7 @@
 
 **在浏览器里编辑动效，直接导出视频，或下载工程在 Remotion 里继续创作。**
 
-[**浏览 96 个动效**](https://krillinai.github.io/MotionBook/) · [试用竖屏计数器](https://krillinai.github.io/MotionBook/#Rise?%7B%22component%22%3A%22Rise%22%2C%22params%22%3A%7B%22label%22%3A%22Retention%22%2C%22value%22%3A87.5%2C%22unit%22%3A%22%25%22%2C%22roll%22%3A1500%7D%2C%22accent%22%3A%22%2375D9FF%22%2C%22speed%22%3A1%2C%22format%22%3A%229%3A16%22%2C%22curve%22%3A%22Natural%22%7D) · [Remotion 工程](#remotion-工程) · [组件索引](docs/catalog.md)
+[**浏览 99 个动效**](https://krillinai.github.io/MotionBook/) · [试用竖屏计数器](https://krillinai.github.io/MotionBook/#Rise?%7B%22component%22%3A%22Rise%22%2C%22params%22%3A%7B%22label%22%3A%22Retention%22%2C%22value%22%3A87.5%2C%22unit%22%3A%22%25%22%2C%22roll%22%3A1500%7D%2C%22accent%22%3A%22%2375D9FF%22%2C%22speed%22%3A1%2C%22format%22%3A%229%3A16%22%2C%22curve%22%3A%22Natural%22%7D) · [Remotion 工程](#remotion-工程) · [组件索引](docs/catalog.md)
 
 <p>
   <a href="https://krillinai.github.io/MotionBook/#Folio"><img src="docs/previews/chapter-fan.gif" width="32%" alt="蓝色扇页在章节编号旁展开"></a>
@@ -24,7 +24,7 @@
 
 | 想做什么 | 在编辑器里怎么做 |
 | --- | --- |
-| 导出视频或循环动图 | 选择 **16:9**、**9:16** 或 **1:1**，再导出 MP4 或 GIF。另有 9 款动效支持透明背景 WebM。 |
+| 导出视频或循环动图 | 选择 **16:9**、**9:16** 或 **1:1**，再导出 MP4 或 GIF。其中 12 款动效支持透明背景 WebM。 |
 | 一次导出三种画幅 | 点击 **对比 → 导出三份**，下载含三份成片和对应 JSON 预设的 ZIP。 |
 | 突出截图中的细节 | 打开 [Region Lift](https://krillinai.github.io/MotionBook/#RegionLift)，选择图片，在原图上拖出选区，点击 **完成**。**替换图片** 会保留选区的百分比坐标。[支持的动效和 JSON 格式](website/README.md#select-a-screenshot-region) |
 | 把修改后的版本发给别人 | 点击 **复制链接** 分享当前设置。**收藏** 只在本机浏览器里记录这款动效。 |
@@ -32,9 +32,17 @@
 
 导出的视频不含音频。你替换的本地图片会出现在成片里，但不会随链接、预设或代码分享。[导出格式与浏览器支持](website/README.md#export-a-file)
 
+## StyleBook 与纪录片口播
+
+试试[冰川深色](https://krillinai.github.io/MotionBook/#Rise?style=glacier)或[瓷器浅色](https://krillinai.github.io/MotionBook/#Rise?style=porcelain)。编辑器精选 8 套深色、8 套浅色，点击 **原色** 可恢复原有强调色。预览和导出共用同一预设。[全部 32 套配色](src/core/stylebook.json)都可用 JSON 字段 `"stylebook":"ember"` 或直链调用，包括未放入色板的 16 套，如 [Ember](https://krillinai.github.io/MotionBook/#Rise?style=ember)。
+
+打开[人物介绍](https://krillinai.github.io/MotionBook/#SpeakerProfile)、[距离标尺](https://krillinai.github.io/MotionBook/#DistanceScale)或[行程路线](https://krillinai.github.io/MotionBook/#JourneyPath)，点击 **选择本人视频**。无声 MP4 和 GIF 包含本地画面，透明 WebM、链接、预设和工程不包含视频。[口播使用说明](docs/documentary.md)
+
+在首页导入中英文 TXT 或 SRT，预览配镜并下载 JSON。本地规则会将缺少数据或素材的镜头标为待处理。请先核对匹配结果，再用[配镜命令行工具](script-to-motion/README.md)渲染。
+
 ## Remotion 工程
 
-以下六款动效都能下载独立工程。打开其中一款，调好参数，点击 **设置** 旁的 **Remotion 工程**。ZIP 里包含你的设置和可编辑的 React 工程，无需克隆 MotionBook。
+99 款动效均可下载独立工程，底层共 97 个组件，其中 ChapterMarker 有 3 个变体。打开其中一款，调好参数，点击 **设置** 旁的 **Remotion 工程**。ZIP 里包含你的设置和可编辑的 React 工程，无需克隆 MotionBook。
 
 [章节扇页](https://krillinai.github.io/MotionBook/#Folio) · [等高线](https://krillinai.github.io/MotionBook/#Relief) · [百叶窗转场](https://krillinai.github.io/MotionBook/#Traverse) · [增长计数器](https://krillinai.github.io/MotionBook/#Rise) · [芯片分层](https://krillinai.github.io/MotionBook/#ChipExplode) · [图表聚焦](https://krillinai.github.io/MotionBook/#Orbit)
 
@@ -52,7 +60,7 @@ npm run render
 
 ## MotionBook Skill
 
-以上六款动效也支持通过智能体将中英文需求转成预设、带类型的 Remotion 入口或无声 MP4。[安装 Skill](skills/motionbook/references/install.md) 后，可以这样试：「$motionbook，做一个竖屏留存率计数器，1.5 秒滚到 87.5%，保留可编辑的预设。」[Skill 说明](skills/motionbook/SKILL.md) · [示例与字段范围](skills/motionbook/references/fields.md)
+可从 99 款动效中选取镜头，通过智能体将中英文需求转成预设、带类型的 Remotion 入口或无声 MP4。[安装 Skill](skills/motionbook/references/install.md) 后，可以这样试：「$motionbook，做一个竖屏留存率计数器，1.5 秒滚到 87.5%，保留可编辑的预设。」[Skill 说明](skills/motionbook/SKILL.md) · [示例与字段范围](skills/motionbook/references/fields.md)
 
 ## 动效预览
 

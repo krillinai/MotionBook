@@ -8,6 +8,10 @@
 2. Select **9:16**. Play or scrub the timeline to check the final reading. If a field is invalid, the preview keeps the last valid settings.
 3. Choose **MP4** and click **Export**. At 1× the file is 1080 × 1920 and runs for three seconds. To share editable settings instead, choose **Copy link**.
 
+## Palette and footage
+
+Choose one of 16 StyleBook swatches or **Original**. [All 32 IDs](../src/core/stylebook.json) work in links such as [Ember](https://krillinai.github.io/MotionBook/#Rise?style=ember) and in the `stylebook` preset field. The choice carries over within the tab. [Documentary overlays](../docs/documentary.md) accept local video in the editor. The homepage [script planner](../script-to-motion/README.md) can preview against a local video separately; that clip stays in the planner.
+
 ## Select a screenshot region
 
 Open [Region Lift](https://krillinai.github.io/MotionBook/#RegionLift), [Focus](https://krillinai.github.io/MotionBook/#Focus), [ScreenshotSpot](https://krillinai.github.io/MotionBook/#ScreenshotSpot) or [EvidenceBoundary](https://krillinai.github.io/MotionBook/#EvidenceBoundary). Choose a PNG, JPEG or WebP. Draw on the original, drag the box or resize it, then click **Done**. Use **Select region** to adjust it again. **Replace image** keeps the coordinates relative to the new image.
@@ -23,7 +27,7 @@ Choose **Compare** in the editor to preview all three aspect ratios at the same 
 | Format | Output |
 | --- | --- |
 | MP4 | H.264 at 30 fps, 1920 × 1080, 1080 × 1920 or 1080 × 1080. |
-| WebM (alpha) | VP9 with a transparent background at the same sizes and frame rate. Available on nine motions, including Growth Counter, Chapter Fan and Chart Focus. Use a player or editor that supports VP9 alpha. |
+| WebM (alpha) | VP9 with a transparent background at the same sizes and frame rate. Available on twelve motions, including Growth Counter, Chapter Fan and Chart Focus. Use a player or editor that supports VP9 alpha. |
 | GIF | Looping animation at half the width and height, about 15 fps, up to 256 colors per frame. |
 
 Video export needs HTTPS or localhost and a browser with the corresponding WebCodecs encoder. Try a current desktop Chrome or Edge, or choose GIF if video encoding is unavailable. Keep the tab open while it renders. **Cancel** returns to editing; **Download again** saves another copy before you change the settings. Fonts depend on your device.
@@ -32,7 +36,7 @@ A link contains the text and numbers you enter. Local image replacements stay in
 
 ## Use a scene in Remotion
 
-For the first five motions in **All** and Chart Focus, click **Remotion project** next to **Settings** to download an editable ZIP with your current settings. Follow the [project and CLI guide](../docs/developer-quickstart.md) to render it locally.
+For any of the 99 gallery motions, click **Remotion project** next to **Settings** to download an editable ZIP with your current settings. Follow the [project and CLI guide](../docs/developer-quickstart.md) to render it locally.
 
 **Copy code** generates a TSX scene that imports MotionBook's `./catalog`. It needs the source tree and an existing Remotion project.
 

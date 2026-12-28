@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
 import {fileURLToPath} from 'node:url';
-import {readPreset} from './dist/index.js';
+import {readPreset, listMotions, describeMotion} from './dist/index.js';
 
 const cli = fileURLToPath(new URL('./cli.mjs', import.meta.url));
 
@@ -42,6 +42,43 @@ test('invalid data cannot silently produce another motion or misleading shares',
   assert.throws(() => readPreset({...chart, speed: 0}), /Invalid preset/);
   const chip = readPreset('ChipExplode');
   assert.throws(() => readPreset({...chip, params: {...chip.params, layers: 10}}), /Layer count/);
-  assert.throws(() => readPreset('ShareRing'), /Choose/);
+  assert.throws(() => readPreset('UnknownRing'), /Choose/);
   assert.throws(() => readPreset({...readPreset('Folio'), params: {rank: 8, total: 2, title: 'Test'}}), /Chapter/);
+});
+
+test('each gallery key has a bilingual identity, strict preset and the correct variant', () => {
+  const entries = listMotions();
+  assert.equal(new Set(entries.map(e => e.key)).size, 99);
+  assert.equal(new Set(entries.map(e => e.component)).size, 97);
+  for (const {key, name, zh, component} of entries) {
+    assert.ok(zh && name);
+    for (const query of [key, name, zh]) assert.equal(listMotions(query)[0]?.key, key);
+    const {preset, fields} = describeMotion(key);
+    assert.equal(preset.component, component);
+    assert.deepEqual(readPreset(preset), preset);
+    if (component === 'ChapterMarker') assert.equal('ChapterMarker-' + preset.params.variant, key);
+    const params = {...preset.params};
+    delete params[Object.keys(fields)[0]];
+    assert.throws(() => readPreset({...preset, params}), /Missing/);
+    assert.throws(() => readPreset({...preset, example: 'external'}), /media/);
+  }
+  for (const q of ['\u5b8c\u6210\u7387\u8fbe\u523087.5%', 'Completion reached 87.5%']) assert.equal(listMotions(q)[0].key, 'Rise');
+  for (const q of ['\u4e03\u5c42 HBM', 'Seven HBM layers']) assert.equal(listMotions(q)[0].key, 'ChipExplode');
+  assert.deepEqual(listMotions('no counter'), []);
+  assert.deepEqual(listMotions('\u4e0d\u8981\u82af\u7247'), []);
+  assert.deepEqual(listMotions('zzzz-missing'), []);
+});
+
+test('share links keep chapter identity and reject invalid input instead of using defaults', t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'motionbook-variants-'));
+  t.after(() => rmSync(cwd, {recursive: true, force: true}));
+  const validate = source => spawnSync(process.execPath, [cli, 'validate', source], {cwd, encoding: 'utf8'});
+  const preset = readPreset('ChapterMarker-2');
+  const config = encodeURIComponent(JSON.stringify(preset));
+  const base = 'https://example.com/#ChapterMarker-';
+  assert.deepEqual(JSON.parse(validate(base + '2?' + config).stdout), preset);
+  assert.deepEqual(JSON.parse(validate(base + '2?style=ember').stdout), {...preset, stylebook: 'ember'});
+  for (const bad of [base + '2?style=unknown', base + '1?' + config, base + '2?', base + '4', base + '1?%GG']) assert.equal(validate(bad).status, 1);
+  writeFileSync(join(cwd, 'bad.json'), '"Rise"');
+  assert.equal(validate('bad.json').status, 1);
 });

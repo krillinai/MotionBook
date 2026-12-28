@@ -6,7 +6,7 @@
 
 **Edit motion graphics in your browser. Export a video or keep working in Remotion.**
 
-[**Browse 96 motions**](https://krillinai.github.io/MotionBook/) · [Try a vertical counter](https://krillinai.github.io/MotionBook/#Rise?%7B%22component%22%3A%22Rise%22%2C%22params%22%3A%7B%22label%22%3A%22Retention%22%2C%22value%22%3A87.5%2C%22unit%22%3A%22%25%22%2C%22roll%22%3A1500%7D%2C%22accent%22%3A%22%2375D9FF%22%2C%22speed%22%3A1%2C%22format%22%3A%229%3A16%22%2C%22curve%22%3A%22Natural%22%7D) · [Remotion projects](#remotion-projects) · [Component index](docs/catalog.md)
+[**Browse 99 motions**](https://krillinai.github.io/MotionBook/) · [Try a vertical counter](https://krillinai.github.io/MotionBook/#Rise?%7B%22component%22%3A%22Rise%22%2C%22params%22%3A%7B%22label%22%3A%22Retention%22%2C%22value%22%3A87.5%2C%22unit%22%3A%22%25%22%2C%22roll%22%3A1500%7D%2C%22accent%22%3A%22%2375D9FF%22%2C%22speed%22%3A1%2C%22format%22%3A%229%3A16%22%2C%22curve%22%3A%22Natural%22%7D) · [Remotion projects](#remotion-projects) · [Component index](docs/catalog.md)
 
 <p>
   <a href="https://krillinai.github.io/MotionBook/#Folio"><img src="docs/previews/chapter-fan.gif" width="32%" alt="Blue pages unfold beside the chapter number"></a>
@@ -24,7 +24,7 @@
 
 | What you need | In the editor |
 | --- | --- |
-| A video or looping GIF | Choose **16:9**, **9:16** or **1:1**, then export MP4 or GIF. Nine motions also support transparent WebM. |
+| A video or looping GIF | Choose **16:9**, **9:16** or **1:1**, then export MP4 or GIF. Twelve motions also support transparent WebM. |
 | All three sizes | Choose **Compare → Export all** for one ZIP with three renders and their JSON presets. |
 | A screenshot detail | Open [Region Lift](https://krillinai.github.io/MotionBook/#RegionLift), choose an image, drag a box on the original and click **Done**. **Replace image** keeps the same percentages. [Supported motions and JSON](website/README.md#select-a-screenshot-region) |
 | A version someone else can edit | **Copy link** shares the current settings. **Saved** bookmarks the motion in this browser. |
@@ -32,9 +32,17 @@
 
 Exports are silent. Local images appear in your export but stay out of shared links, presets and code. [Browser support and export formats](website/README.md#export-a-file)
 
+## StyleBook and documentary shots
+
+Try [Glacier](https://krillinai.github.io/MotionBook/#Rise?style=glacier) or [Porcelain](https://krillinai.github.io/MotionBook/#Rise?style=porcelain). The editor shows eight dark and eight light palettes. **Original** restores the underlying accent. Preview and export use the same preset. All [32 palette IDs](src/core/stylebook.json) work in JSON (`"stylebook":"ember"`) and links, including the 16 outside the picker, such as [Ember](https://krillinai.github.io/MotionBook/#Rise?style=ember).
+
+Choose a local video in [Speaker Profile](https://krillinai.github.io/MotionBook/#SpeakerProfile), [Distance Scale](https://krillinai.github.io/MotionBook/#DistanceScale) or [Journey Path](https://krillinai.github.io/MotionBook/#JourneyPath). Silent MP4 and GIF include the picture. Alpha WebM, links, presets and projects exclude it. [Documentary guide](docs/documentary.md)
+
+Import English or Chinese TXT or SRT on the homepage to preview a shot plan and download JSON. Local rules can leave cues pending for missing data or media. Review the matches before rendering with the [script CLI](script-to-motion/README.md).
+
 ## Remotion projects
 
-Open any of these six motions, make your edits and click **Remotion project** beside **Settings**. The ZIP contains your settings and an editable React project. You don’t need to clone MotionBook.
+Open any of the 99 gallery motions (97 components including three variants of ChapterMarker), make your edits and click **Remotion project** beside **Settings**. The ZIP contains your settings and an editable React project. You don’t need to clone MotionBook.
 
 [Chapter Fan](https://krillinai.github.io/MotionBook/#Folio) · [Contour Field](https://krillinai.github.io/MotionBook/#Relief) · [Shutter Wipe](https://krillinai.github.io/MotionBook/#Traverse) · [Growth Counter](https://krillinai.github.io/MotionBook/#Rise) · [Exploded Layers](https://krillinai.github.io/MotionBook/#ChipExplode) · [Chart Focus](https://krillinai.github.io/MotionBook/#Orbit)
 
@@ -52,7 +60,7 @@ Open `out/video.mp4`. To change the shot, edit `src/preset.json` and render agai
 
 ## MotionBook Skill
 
-Ask an agent to turn an English or Chinese brief into a preset, a typed Remotion entry or a silent MP4 for the same six motions. [Install the Skill](skills/motionbook/references/install.md), then try: “$motionbook, make a vertical retention counter that rolls to 87.5% in 1.5 seconds. Keep the editable preset.” [Skill instructions](skills/motionbook/SKILL.md) · [Examples and field limits](skills/motionbook/references/fields.md)
+Ask an agent to turn an English or Chinese brief into a preset, a typed Remotion entry or a silent MP4 from the gallery. Local media must be supplied separately. [Install the Skill](skills/motionbook/references/install.md), then try: “$motionbook, make a vertical retention counter that rolls to 87.5% in 1.5 seconds. Keep the editable preset.” [Skill instructions](skills/motionbook/SKILL.md) · [Examples and field limits](skills/motionbook/references/fields.md)
 
 ## Gallery
 

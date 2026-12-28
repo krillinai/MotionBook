@@ -77,7 +77,7 @@ export const ShareRing=flat([.15,2.4,3.05],(c,d,t,k,hi)=>{
   let angle=-Math.PI/2;
   parts.forEach((part,i)=>{
     const span=part*.02*Math.PI,mid=angle+span/2,offset=i===pick?28*focus:0;
-    const col=i===pick?hi.accent:i===(pick+1)%3?study.line:study.muted;
+    const col=hi.series?.[(i-pick+3)%3]??(i===pick?hi.accent:i===(pick+1)%3?study.line:study.muted);
     const len=clamp((show*2*Math.PI-angle-Math.PI/2)/span)*span;
     if(len>0){
       c.beginPath();c.arc(x+offset*Math.cos(mid),y+offset*Math.sin(mid),r,angle,angle+len-Math.min(len*.09,.022));
@@ -165,7 +165,7 @@ export const LimitLine=seriesChart(true);
 
 export const AllocationShift=flat([.55,1.92,3.15],(c,d,t,k,hi)=>{
   clear(c);
-  const values=shares(d),colors=[hi.accent,study.silver,study.line];
+  const values=shares(d),colors=hi.series??[hi.accent,study.silver,study.line];
   if(d.showTitle)text(c,d.title,158,130,72,1500,study.text,'left');
   text(c,d.whole,960,327,72,1300);
   const left=162,width=1596;

@@ -31,12 +31,12 @@ const grouped = {
 };
 for (const key of independent) assert.equal(entries.find(e=>e.key===key)?.family,key,key);
 for (const [key,parent] of Object.entries(grouped)) assert.equal(entries.find(e=>e.key===key)?.family,parent,key);
-assert.equal(new Set(entries.map(e=>e.family)).size,70);
+assert.equal(new Set(entries.map(e=>e.family)).size,73);
 const {Signature:featured,Essentials,Library,All}=collections;
 for (const item of All) {
   assert(categories.some(c=>c!=='All'&&matchesCategory(item.key,c)), 'Missing gallery category: '+item.key);
 }
-assert.deepEqual([featured.length,Essentials.length,Library.length],[5,48,43]);
+assert.deepEqual([featured.length,Essentials.length,Library.length],[5,51,43]);
 assert.deepEqual(All.map(e=>e.key).sort(),entries.map(e=>e.key).sort(),'Each style must appear in exactly one tier');
 for (const variant of [1,2,3]) {
   const chapter=studioCatalog.find(s=>s.id==='ChapterMarker')!;

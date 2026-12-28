@@ -1,0 +1,48 @@
+Rise|render|&#x63d0;&#x4ea4;&#x6210;&#x529f;&#x7387;&#x5347;&#x81f3;92.3%
+Rise|render|Retention hit 64%
+ChipExplode|render|&#x628a;&#x516b;&#x5c42; HBM &#x62c6;&#x5f00;&#x6765;&#x770b;
+ChipExplode|render|Show the six layers of HBM
+Folio|render|&#x5168;&#x4e66;&#x5171;&#x516d;&#x7ae0;&#xff0c;&#x73b0;&#x5728;&#x662f;&#x7b2c;&#x56db;&#x7ae0;&#xff1a;&#x51ac;&#x65e5;
+Folio|render|We are at chapter 4 of 6: Winter
+Orbit|render|&#x6b65;&#x884c; 22%&#xff0c;&#x516c;&#x4ea4; 28%&#xff0c;&#x6253;&#x8f66; 50%&#xff0c;&#x9ad8;&#x4eae;&#x6b65;&#x884c;
+Orbit|render|Car 51%, Rail 37%, Air 12%, focus on Rail
+Traverse|render|&#x4ece;&#x539f;&#x6599;&#x8fc7;&#x6e21;&#x5230;&#x6210;&#x54c1;
+Traverse|render|Wipe from Idea to Test
+RankShift|render|&#x8054;&#x8d5b;&#x5f97;&#x5206;&#xff08;&#x5206;&#xff09;&#x4e0a;&#x5468;&#x5230;&#x672c;&#x5468;&#xff0c;&#x7532; 15&#x5230;20&#xff0c;&#x4e59; 20&#x5230;17&#xff0c;&#x4e19; 11&#x5230;14&#xff0c;&#x4e01; 13&#x5230;15
+RankShift|render|League (pts) June to July; Red 9 to 12, Blue 14 to 16, Gold 7 to 18, Grey 3 to 4
+RateCalendar|render|&#x6bcf;&#x5929;&#x80fd;&#x770b;15&#x9875;&#xff0c;&#x8981;&#x770b;&#x5b8c;300&#x9875;&#x5f97;&#x591a;&#x4e45;
+RateCalendar|render|We process 12 files per day out of 360 files
+ScaleGrid|render|&#x4e00;&#x5171;5000&#x4ef6;&#xff0c;&#x6bcf;&#x4e2a;&#x65b9;&#x5757;&#x4ee3;&#x8868;100&#x4ef6;
+ScaleGrid|render|We have 1200 items; each square represents 30
+StarGain|render|Aurora gained 4200 stars
+StarGain|render|&#x5317;&#x6597;&#x65b0;&#x589e;3200&#x661f;&#x6807;
+CompareBars|render|&#x5bf9;&#x6bd4;&#x8017;&#x65f6;&#xff1a;&#x7532;&#x7ec4;12&#x79d2;&#xff0c;&#x4e59;&#x7ec4;18&#x79d2;
+CompareBars|render|Compare delays: East 45 ms versus West 28 ms
+StepChain|render|&#x5236;&#x4f5c;&#x5206;&#x4e09;&#x6b65;&#xff1a;&#x5148;&#x5207;&#x7247;&#xff0c;&#x518d;&#x8c03;&#x8272;&#xff0c;&#x6700;&#x540e;&#x5bfc;&#x51fa;
+StepChain|render|To publish, first write, then check, finally post
+EvidenceChecklist|render|&#x9010;&#x9879;&#x786e;&#x8ba4;&#xff1a;&#x7f72;&#x540d;&#x3001;&#x94fe;&#x63a5;&#x3001;&#x6388;&#x6743;
+EvidenceChecklist|render|Check off names, dates and prices
+InterviewHook|render|&#x9648;&#x8001;&#x5e08;&#x8bf4;&#xff1a;&#x5931;&#x8d25;&#x4e5f;&#x662f;&#x6536;&#x83b7;
+InterviewHook|render|Avery said: Less is enough
+Aftertype|render|&#x7ed9;“&#x75be;&#x98ce;”&#x52a0;&#x4e00;&#x70b9;&#x62d6;&#x5f71;
+Signal|render|Animate “Broadcast” with a waveform
+Aperture|render|&#x7528;&#x5706;&#x5f62;&#x628a;“&#x79cb;”&#x6536;&#x62e2;&#xff0c;&#x518d;&#x6253;&#x5f00;“&#x51ac;”
+Typeset|render|Put “Stop” on top and “Listen” on the next line
+TerminalRun|render|&#x5728;&#x63a7;&#x5236;&#x53f0;&#x6267;&#x884c;“pnpm lint”&#xff0c;&#x663e;&#x793a;“&#x67e5;&#x9519;”&#xff0c;&#x6700;&#x540e;“&#x6ca1;&#x6709;&#x9519;&#x8bef;”
+LimitLine|render|The ceiling for “Speed” in “km” per “hr” is 60; samples 50,55,62,61,58,54
+TrendBand|render|&#x67e5;&#x770b;“&#x5ba2;&#x6d41;”&#x5355;&#x4f4d;“&#x4eba;”&#x6309;“&#x5929;”&#xff0c;&#x91cd;&#x70b9;&#x770b;&#x7b2c;2&#x81f3;&#x7b2c;4&#x5929;&#xff0c;&#x8bb0;&#x5f55;12&#x3001;14&#x3001;18&#x3001;25&#x3001;31&#x3001;22
+ChapterMarker-2|render|Press the glowing key for part 5 of 9 called “Fieldwork”
+ChapterMarker-3|render|&#x7528;&#x5706;&#x5468;&#x8fdb;&#x5ea6;&#x6307;&#x793a;&#x7b2c;6&#x8282;&#x5171;9&#x8282;“&#x843d;&#x65e5;”
+ChapterMarker-1|render|An oversized numeral marks section 4 of 9, “Shelter”
+ScreenshotSpot|pending|&#x6846;&#x51fa;&#x622a;&#x56fe;&#x4e0a;&#x7684;&#x4e0b;&#x8f7d;&#x6309;&#x94ae;
+RegionLift|pending|&#x628a;&#x8fd9;&#x5f20;&#x9875;&#x9762;&#x7684;&#x9009;&#x533a;&#x62ce;&#x51fa;&#x6765;
+Focus|pending|Magnify the total on this receipt
+EvidenceBoundary|pending|Can the evidence prove this result
+StockWindow|pending|&#x5bf9;&#x7167;&#x5927;&#x76d8;&#x770b;&#x770b;&#x8fd9;&#x53ea;&#x80a1;&#x7684;&#x8868;&#x73b0;
+StockEvent|pending|Which day did the share price fall
+TokenPrice|pending|&#x540c;&#x6837;&#x9884;&#x7b97;&#x80fd;&#x4e70;&#x5230;&#x66f4;&#x591a;&#x5417;
+CapRace|pending|Which company led by market capitalization
+-|pending|&#x5929;&#x4eae;&#x4e4b;&#x524d;&#x6211;&#x4eec;&#x5c31;&#x8d70;&#x4e86;
+-|pending|It was lovely seeing you yesterday
+-|pending|I like the sea
+-|skip|&#x4e0d;&#x8981;&#x7ed9;&#x8fd9;&#x4e00;&#x53e5;&#x52a0;&#x753b;&#x9762;
